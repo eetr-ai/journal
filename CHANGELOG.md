@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.22](https://github.com/eetr-ai/journal/compare/v0.0.21...v0.0.22) (2026-12-02)
+
+
+### Features
+
+* **agent:** a classifier decides what the journal remembers about its writer ([#85](https://github.com/eetr-ai/journal/issues/85)) ([130d52b](https://github.com/eetr-ai/journal/commit/130d52b21c2c6fc438d3c55fa25f7492d665cb92))
+
 ## [0.0.21](https://github.com/eetr-ai/journal/compare/v0.0.20...v0.0.21) (2026-11-04)
 
 
