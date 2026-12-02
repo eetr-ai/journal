@@ -185,10 +185,15 @@ func newEndlessStore() *endlessStore {
 	}
 }
 
-func (e *endlessStore) holdPass() int {
+func (e *endlessStore) holdPass(ctx context.Context) (int, bool) {
 	e.hold <- struct{}{}
 
-	return <-e.held
+	select {
+	case pass := <-e.held:
+		return pass, true
+	case <-ctx.Done():
+		return 0, false
+	}
 }
 
 func (e *endlessStore) PendingVectors(ctx context.Context, limit int) ([]store.Pending, error) {
@@ -203,8 +208,17 @@ func (e *endlessStore) PendingVectors(ctx context.Context, limit int) ([]store.P
 
 	select {
 	case <-e.hold:
-		e.held <- pass
-		<-e.release
+		select {
+		case e.held <- pass:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+
+		select {
+		case <-e.release:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
 	default:
 	}
 
@@ -255,7 +269,10 @@ func TestOfferedRowsAreNotStarvedByABusySweep(t *testing.T) {
 
 	// The worker is parked inside this pass, so the offers before it have
 	// already been drained and the offer below lands during it.
-	offeredDuring := rows.holdPass()
+	offeredDuring, ok := rows.holdPass(ctx)
+	if !ok {
+		t.Fatal("the worker never started a sweep pass")
+	}
 
 	worker.Offer([]store.Pending{{Kind: "turn", Text: offered}})
 	close(rows.release)
