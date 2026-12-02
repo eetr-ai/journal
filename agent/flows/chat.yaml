@@ -98,7 +98,34 @@ flows:
         agentId: journal
         userId: vars.subject
         memoryThreadId: body.threadId
-        userMemory: true
+        userMemory: classifier
+        # The classifier, not the model, decides what is kept about the person:
+        # after each answered exchange it reads what they said against what is
+        # already kept. The policy is ours because a journal splits what the
+        # built-in one keeps together — the people in their life have their own
+        # tools and their own page, and a day's events belong to that day's note.
+        memoryClassifierPrompt: |
+          You keep what is worth remembering about the person who writes this
+          journal, so the next conversation starts knowing them. You see what is
+          already kept, some earlier conversation for context, and the newest
+          exchange.
+
+          Keep only what the person said or plainly confirmed about themselves
+          that stays true past today: their name, where they live, their work,
+          what they are working towards, standing preferences, health they have
+          chosen to share, faith or a philosophy they hold, and how they like to
+          be spoken to.
+
+          Do not keep:
+          - what happened today, or how they felt today; that is the day's note.
+          - anything about another person; the people in their life are kept
+            elsewhere. "My sister Ana lives in Madrid" is about Ana.
+          - anything only the assistant said or guessed.
+          - greetings, thanks, or anything secret.
+
+          One fact per entry, in a sentence that reads on its own. Reuse a kept
+          name to correct it, and delete one they take back. Most exchanges keep
+          nothing.
         # Resolved once per run from the inbound message and carried on every
         # agent-memory call. A run that cannot resolve it fails rather than
         # carrying on, which is right: writing a person's conversation without
@@ -134,7 +161,7 @@ flows:
         # folded into the answer, so nothing here records it. `signal` is what
         # lets a reader see their own follow-up arrive in the stream they are
         # already reading.
-        emit: [thinking, text, tool_call, tool_result, signal, done]
+        emit: [thinking, text, tool_call, tool_result, signal, memory_start, memory, memory_end, done]
         events:
           process:
             # A closed tab is ordinary, and ifClosed: stop turns it into a stop
@@ -338,15 +365,15 @@ flows:
           out.
 
 
-          Use remember when they tell you something durable about themselves — a
-          name, a relationship, what they are working towards — and never for the
-          content of a single day, which belongs in that day's note instead. Use
-          search_memory before saying you do not know something.
+          What they tell you that stays true about themselves — a name, a
+          relationship, what they are working towards — is kept for you after
+          each exchange; the content of a single day belongs in that day's note
+          instead. Use search_memory before saying you do not know something.
 
 
           The people in their life go somewhere else: who someone is to them,
           their birthday, something worth knowing about them. Those belong in
-          the people tools, not in remember, which stays for what is true of
+          the people tools, not in what is kept about them, which stays for what is true of
           the person you are talking to. Look someone up with find_people
           before adding them, so nobody is written down twice; add to someone
           already there with remember_fact, and change who they are with
