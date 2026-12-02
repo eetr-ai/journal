@@ -162,17 +162,33 @@ func (noopEmbedder) Embed(_ context.Context, texts []string) ([][]float32, error
 }
 
 // A store that never runs dry: every pass takes a full batch, so the worker
-// never reaches the idle branch. started closes on the first pass. Like a real
-// query, it fails once the context is cancelled, which is how the worker stops.
+// never reaches the idle branch. Like a real query, it fails once the context
+// is cancelled, which is how the worker stops.
+//
+// holdPass parks the worker inside its next pass and reports which pass that
+// is; the pass carries on when release closes. That pins down the pass an offer
+// is made in, rather than guessing it from a count read after the fact.
 type endlessStore struct {
 	fakeStore
 	mu      sync.Mutex
 	given   int
-	started chan struct{}
+	hold    chan struct{}
+	held    chan int
+	release chan struct{}
 }
 
 func newEndlessStore() *endlessStore {
-	return &endlessStore{started: make(chan struct{})}
+	return &endlessStore{
+		hold:    make(chan struct{}, 1),
+		held:    make(chan int),
+		release: make(chan struct{}),
+	}
+}
+
+func (e *endlessStore) holdPass() int {
+	e.hold <- struct{}{}
+
+	return <-e.held
 }
 
 func (e *endlessStore) PendingVectors(ctx context.Context, limit int) ([]store.Pending, error) {
@@ -181,13 +197,16 @@ func (e *endlessStore) PendingVectors(ctx context.Context, limit int) ([]store.P
 	}
 
 	e.mu.Lock()
-	defer e.mu.Unlock()
-
-	if e.given == 0 {
-		close(e.started)
-	}
-
 	e.given++
+	pass := e.given
+	e.mu.Unlock()
+
+	select {
+	case <-e.hold:
+		e.held <- pass
+		<-e.release
+	default:
+	}
 
 	ret := make([]store.Pending, limit)
 
@@ -234,10 +253,12 @@ func TestOfferedRowsAreNotStarvedByABusySweep(t *testing.T) {
 		<-stopped
 	}()
 
-	<-rows.started
+	// The worker is parked inside this pass, so the offers before it have
+	// already been drained and the offer below lands during it.
+	offeredDuring := rows.holdPass()
 
 	worker.Offer([]store.Pending{{Kind: "turn", Text: offered}})
-	offeredDuring := rows.passes()
+	close(rows.release)
 
 	select {
 	case <-embedder.found:
