@@ -30,11 +30,11 @@ export default function VerbatimView(params: ReactNodeViewProps) {
       spellCheck={false}
     >
       {/* Shrinks to a card that fits its content, so the way out stays on the card.
-          The way out sits on the card's edge, clear of a control in its corner. */}
+          The way out sits on its top edge, left of a control in its corner. */}
       <div className="relative mx-auto max-w-full has-[[data-fit]]:w-fit">
         <button
           aria-label={t.editor.remove}
-          className="absolute -top-2 -right-2 z-10 rounded-full border border-border bg-surface p-1 text-muted opacity-0 shadow-sm group-hover:opacity-100 hover:text-accent focus:opacity-100"
+          className="absolute -top-3 right-14 z-10 rounded-full border border-border bg-surface p-1 text-muted opacity-0 shadow-sm group-hover:opacity-100 hover:text-accent focus:opacity-100"
           onClick={() => params.deleteNode()}
           title={t.editor.remove}
           type="button"
