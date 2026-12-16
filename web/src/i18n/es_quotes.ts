@@ -4,7 +4,7 @@ const quotes: QuotesDictionary = {
   menu: "Citas y canciones",
   title: "Lo que te quedó",
   subtitle:
-    "Cada cita y cada canción que guardan tus entradas, y los días en que las guardaste. Se reúnen en este navegador cada vez que mirás; no se guarda nada sobre ellas en ningún lado.",
+    "Cada cita y cada canción que guardan tus entradas, y los días en que las guardaste. Se reúnen desde tus entradas cifradas en este navegador cada vez que mirás; no se guarda ninguna lista aparte.",
   opening: "Abriendo...",
   reading: "Releyendo {count} entradas...",
   quoteOne: "1 cita",
@@ -12,6 +12,7 @@ const quotes: QuotesDictionary = {
   songOne: "1 canción",
   songMany: "{count} canciones",
   since: "desde el {day}",
+  unreadable: "{count} entradas no se pudieron abrir con tu clave, así que falta lo que guardan.",
   none: "Todavía no guardaste nada. Cuando una cita o una canción entre en una entrada, va a aparecer acá.",
   failed:
     "No se pudo leer parte de tu diario, así que puede faltar algo. No cambió nada — probá en un momento.",

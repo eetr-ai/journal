@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer } from "react";
 import { archivePageAction } from "@/features/entries/actions";
-import type { ArchivePage } from "@/features/entries/archive";
+import type { ArchiveOutcome, ArchivedEntry, ArchivePage } from "@/features/entries/archive";
 import { openSealed } from "@/features/chat/sealed";
 import { useAgentKey } from "@/features/chat/use_agent_key";
 import { keptIn } from "./extract";
@@ -19,21 +19,33 @@ import type { Found } from "./collect";
  * on purpose, is opening every entry on every visit.
  */
 
-async function readPage(page: ArchivePage, key: string): Promise<Page> {
-  const found = await Promise.all(
-    page.entries.map(async (entry): Promise<Found[]> => {
-      const words = await openSealed(entry.content, key);
-      const use = { entryId: entry.id, date: entry.date };
+// Null for an entry the key will not open: it keeps nothing that can be read,
+// and the reader is told some are missing rather than shown a short list.
+async function cardsOf(entry: ArchivedEntry, key: string): Promise<Found[] | null> {
+  const words = await openSealed(entry.content, key);
+  const use = { entryId: entry.id, date: entry.date };
 
-      // An entry the key will not open keeps nothing that can be read.
-      return words ? keptIn(words).map((card) => ({ card, use })) : [];
-    }),
-  );
+  return words === null ? null : keptIn(words).map((card) => ({ card, use }));
+}
+
+async function readPage(page: ArchivePage, key: string): Promise<Page> {
+  const opened = await Promise.all(page.entries.map((entry) => cardsOf(entry, key)));
 
   return {
-    found: found.flat(),
+    found: opened.flatMap((cards) => cards ?? []),
     read: page.entries.length,
+    unreadable: opened.filter((cards) => cards === null).length,
   };
+}
+
+// A page that did not come back, whether the agent said so or the call itself
+// failed on the way.
+async function fetchPage(cursor: string): Promise<ArchiveOutcome> {
+  try {
+    return await archivePageAction(cursor);
+  } catch {
+    return { kind: "failed" };
+  }
 }
 
 export function useQuoteCollection(subject: string) {
@@ -52,7 +64,7 @@ export function useQuoteCollection(subject: string) {
       dispatch({ type: QuotesActionType.Started });
 
       do {
-        const outcome = await archivePageAction(cursor);
+        const outcome = await fetchPage(cursor);
 
         if (abandoned) {
           return;

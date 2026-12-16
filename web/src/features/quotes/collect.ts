@@ -37,11 +37,14 @@ export interface Found {
   use: Use;
 }
 
+// Marks and punctuation go without leaving a gap, so "don't" and "dont" match;
+// what separated words still separates them.
 function normal(text: string): string {
   return text
     .toLocaleLowerCase()
     .normalize("NFKD")
-    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .replaceAll(/[\p{M}\p{P}\p{S}]+/gu, "")
+    .replaceAll(/\s+/gu, " ")
     .trim();
 }
 

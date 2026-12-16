@@ -13,7 +13,8 @@ import {
   type SaveOutcome,
   type SearchOutcome,
 } from "./service";
-import { archivePage, type ArchiveOutcome } from "./archive_service";
+import { archivePage } from "./archive_service";
+import type { ArchiveOutcome } from "./archive";
 import type { Entry } from "./types";
 
 /**

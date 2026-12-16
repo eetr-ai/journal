@@ -3,7 +3,7 @@ const quotes = {
   menu: "Quotes & songs",
   title: "What stayed with you",
   subtitle:
-    "Every quote and song your entries keep, and the days you kept them. Gathered in this browser each time you look; nothing about them is stored anywhere.",
+    "Every quote and song your entries keep, and the days you kept them. Gathered from your encrypted entries in this browser each time you look; no separate list of them is kept.",
   opening: "Unlocking...",
   reading: "Reading back through {count} entries...",
   quoteOne: "1 quote",
@@ -11,6 +11,8 @@ const quotes = {
   songOne: "1 song",
   songMany: "{count} songs",
   since: "since {day}",
+  unreadable:
+    "{count} entries could not be unlocked with your key, so anything they keep is missing here.",
   none: "Nothing kept yet. When a quote or a song goes into an entry, it shows up here.",
   failed:
     "Part of your journal could not be read, so this may be missing some. Nothing changed — try again in a moment.",

@@ -16,6 +16,8 @@ export interface QuotesUiState {
   found: Found[];
   /** How many entries have been read so far. */
   read: number;
+  /** How many of those the key would not open, whose cards are missing. */
+  unreadable: number;
 }
 
 export enum QuotesActionType {
@@ -30,12 +32,14 @@ export type QuotesAction = ReducerAction<QuotesActionType>;
 export interface Page {
   found: Found[];
   read: number;
+  unreadable: number;
 }
 
 export const INITIAL_QUOTES_STATE: QuotesUiState = {
   status: "reading",
   found: [],
   read: 0,
+  unreadable: 0,
 };
 
 const handlers: Record<
@@ -51,6 +55,7 @@ const handlers: Record<
       ...state,
       found: [...state.found, ...page.found],
       read: state.read + page.read,
+      unreadable: state.unreadable + page.unreadable,
     };
   },
   [QuotesActionType.Finished]: (state) => ({ ...state, status: "done" }),

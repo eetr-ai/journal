@@ -1,9 +1,7 @@
 import "server-only";
 import { auth } from "@/auth";
-import { isArchiveCursor, type ArchivePage } from "./archive";
+import { isArchiveCursor, type ArchiveOutcome } from "./archive";
 import { entriesClient } from "./client";
-
-export type ArchiveOutcome = { kind: "page"; page: ArchivePage } | { kind: "failed" };
 
 /**
  * One page of everything this person has written, sealed. The subject is the

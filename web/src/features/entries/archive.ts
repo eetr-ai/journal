@@ -21,6 +21,8 @@ export interface ArchivePage {
   next: string;
 }
 
+export type ArchiveOutcome = { kind: "page"; page: ArchivePage } | { kind: "failed" };
+
 export interface ArchivedEntryEntity {
   id: string;
   entry_date: string;
