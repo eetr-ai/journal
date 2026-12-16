@@ -117,6 +117,30 @@ export function authors(resonances: Resonance[]): Author[] {
   );
 }
 
+/** Whether a search finds this card: in its words, who it is by, or where it is from. */
+export function matches(resonance: Resonance, query: string): boolean {
+  const wanted = normal(query);
+  const { card } = resonance;
+  const from = card.name === "quote" ? card.source : card.title;
+
+  return wanted === "" || normal(`${words(card)} ${card.by} ${from}`).includes(wanted);
+}
+
+/** The cards kept on more than one day, most kept first: what someone returns to. */
+export function returnedTo(resonances: Resonance[]): Resonance[] {
+  return ordered(
+    resonances.filter((resonance) => resonance.uses.length > 1),
+    "often",
+  );
+}
+
+/** How a card begins, to name it where there is no room for all of it. */
+export function openingOf(card: Kept, length: number): string {
+  const all = words(card).trim();
+
+  return all.length <= length ? all : `${all.slice(0, length).trimEnd()}…`;
+}
+
 /** The key an author is matched on, so a filter picks out every spelling of them. */
 export function authorKey(name: string): string {
   return normal(name);

@@ -3,6 +3,7 @@ import Link from "next/link";
 import LayoutSwitch from "./layout_switch";
 import NewEntryButton from "@/features/entries/components/new_entry_button";
 import PanelToggle from "./panel_toggle";
+import QuotesButton from "./quotes_button";
 import SearchButton from "./search_button";
 import UserMenu from "./user_menu";
 import { signOut } from "@/auth";
@@ -36,6 +37,7 @@ export default function ShellHeader(options: ShellHeaderOptions) {
 
       <NewEntryButton t={options.t} />
       <SearchButton t={options.t} />
+      <QuotesButton locale={options.locale} t={options.t} />
 
       {/* Shown where the toggle beside it is not: one is for columns, the other
           for covers, so the header never offers both. */}

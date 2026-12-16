@@ -25,11 +25,11 @@ export default function QuoteRow(options: QuoteRowOptions) {
   const count = resonance.uses.length;
 
   return (
-    <li className="flex flex-col gap-2">
+    <li className="mb-5 flex break-inside-avoid flex-col">
       {resonance.card.name === "quote" ? (
         <QuoteWidget place="entry" quote={resonance.card} t={t} />
       ) : (
-        <LyricsWidget lyrics={resonance.card} place="entry" t={t} />
+        <LyricsWidget fit={false} lyrics={resonance.card} place="entry" t={t} />
       )}
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
         <span className="mr-1">

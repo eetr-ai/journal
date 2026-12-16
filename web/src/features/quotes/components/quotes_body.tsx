@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { OverlayBody } from "@/components/overlay_dialog";
-import AuthorStrip from "./author_strip";
-import Choice from "./choice";
+import Clouds from "./clouds";
 import QuoteRow from "./quote_row";
-import { authorKey, authors, collect, ordered, type Order, type Resonance } from "../collect";
+import QuotesControls from "./quotes_controls";
+import { collect, ordered, type Order, type Resonance } from "../collect";
+import { NO_FILTERS, picked, type Filters } from "../filters";
 import { useQuoteCollection } from "../use_quote_collection";
 import type { QuotesUiState } from "../quotes_state";
 import { fullDayIn } from "@/features/entries/days";
@@ -17,21 +18,6 @@ export interface QuotesBodyOptions {
   subject: string;
   locale: Locale;
   t: Dictionary;
-}
-
-type Kind = "all" | "quote" | "lyrics";
-
-interface Filters {
-  kind: Kind;
-  author: string | null;
-}
-
-function picked(resonances: Resonance[], filters: Filters): Resonance[] {
-  return resonances.filter(
-    (resonance) =>
-      (filters.kind === "all" || resonance.card.name === filters.kind) &&
-      (filters.author === null || authorKey(resonance.card.by) === filters.author),
-  );
 }
 
 function counted(count: number, one: string, many: string): string {
@@ -91,48 +77,42 @@ export default function QuotesBody(options: QuotesBodyOptions) {
   const t = options.t;
   const state = useQuoteCollection(options.subject);
   const [order, setOrder] = useState<Order>("recent");
-  const [filters, setFilters] = useState<Filters>({ kind: "all", author: null });
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const all = useMemo(() => collect(state.found), [state.found]);
   const shown = useMemo(() => ordered(picked(all, filters), order), [all, filters, order]);
 
   return (
     <OverlayBody>
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <Summary all={all} locale={options.locale} state={state} t={t} />
         {all.length > 0 && (
           <>
-            <AuthorStrip
-              authors={authors(all)}
+            <Clouds
+              all={all}
+              author={filters.author}
+              card={filters.card}
               labels={t.quotes}
-              onPick={(author) => setFilters({ ...filters, author })}
-              picked={filters.author}
+              onAuthor={(author) => setFilters({ ...filters, author })}
+              onCard={(card) => setFilters({ ...filters, card })}
             />
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Choice
-                label={t.quotes.order.label}
-                onChange={setOrder}
-                options={(["recent", "often", "author"] as const).map((value) => ({
-                  value,
-                  label: t.quotes.order[value],
-                }))}
-                value={order}
-              />
-              <Choice
-                label={t.quotes.kinds.label}
-                onChange={(kind) => setFilters({ ...filters, kind })}
-                options={(["all", "quote", "lyrics"] as const).map((value) => ({
-                  value,
-                  label: t.quotes.kinds[value],
-                }))}
-                value={filters.kind}
-              />
-            </div>
+            <QuotesControls
+              filters={filters}
+              labels={t.quotes}
+              onFilters={setFilters}
+              onOrder={setOrder}
+              order={order}
+            />
           </>
         )}
         {state.status === "done" && all.length === 0 && (
           <p className="text-sm text-muted">{t.quotes.none}</p>
         )}
-        <ul className="flex flex-col gap-6">
+        {all.length > 0 && shown.length === 0 && (
+          <p className="text-sm text-muted">{t.quotes.noMatch}</p>
+        )}
+        {/* Columns rather than rows: cards are as tall as their words, and a
+            grid of rows would leave every short one beside a gap. */}
+        <ul className="columns-1 gap-5 md:columns-2 xl:columns-3">
           {shown.map((resonance) => (
             <QuoteRow key={resonance.key} locale={options.locale} resonance={resonance} t={t} />
           ))}

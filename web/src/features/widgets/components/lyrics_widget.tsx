@@ -8,12 +8,19 @@ import type { Place, Widget } from "../rules";
 import type { Dictionary } from "@/i18n/en";
 
 export interface LyricsWidgetOptions {
-  lyrics: Extract<Widget, { name: "lyrics" }>;
+  lyrics: Extract<
+    Widget,
+    {
+      name: "lyrics";
+    }
+  >;
   t: Dictionary;
   /** In an entry the words are already kept, so there is nothing to add them to. */
   place?: Place;
   /** Still streaming, so not yet whole enough to add. */
   live?: boolean;
+  /** As wide as its longest line; by default, only where an entry keeps it. */
+  fit?: boolean;
 }
 
 /**
@@ -25,7 +32,7 @@ export default function LyricsWidget(options: LyricsWidgetOptions) {
   const t = options.t.widgets.lyrics;
   const adding = options.place !== "entry";
   // Kept in an entry, a verse reads as an epigraph: no wider than its longest line.
-  const fit = options.place === "entry";
+  const fit = options.fit ?? options.place === "entry";
 
   return (
     <WidgetFrame

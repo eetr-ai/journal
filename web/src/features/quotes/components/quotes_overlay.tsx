@@ -24,7 +24,7 @@ export default function QuotesOverlay(options: QuotesOverlayOptions) {
       fill
       subtitle={t.quotes.subtitle}
       title={t.quotes.title}
-      width="narrow"
+      width="full"
     >
       <QuotesBody locale={options.locale} subject={options.subject} t={t} />
     </OverlayDialog>
