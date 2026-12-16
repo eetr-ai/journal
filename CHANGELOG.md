@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.24](https://github.com/eetr-ai/journal/compare/v0.0.23...v0.0.24) (2026-12-16)
+
+
+### Features
+
+* **quotes:** a fuller page of what stayed with you, one tap from the top bar ([#91](https://github.com/eetr-ai/journal/issues/91)) ([9be4d70](https://github.com/eetr-ai/journal/commit/9be4d70f6d7593197e67e8b936876b969fbbbfa0))
+* **quotes:** ask the journal what the quotes and songs you kept have in common ([#92](https://github.com/eetr-ai/journal/issues/92)) ([32036c9](https://github.com/eetr-ai/journal/commit/32036c9595c45f21cf0b3d1b64716ec6ae80d773))
+
+
+### Bug Fixes
+
+* **entries:** print every page of an entry, draw constellations in Word, copy a card's words ([#90](https://github.com/eetr-ai/journal/issues/90)) ([46b9d04](https://github.com/eetr-ai/journal/commit/46b9d042015fe9f8ef2a464ea811cf2207b5383a))
+
 ## [0.0.23](https://github.com/eetr-ai/journal/compare/v0.0.22...v0.0.23) (2026-12-16)
 
 
