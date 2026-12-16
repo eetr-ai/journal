@@ -1,5 +1,6 @@
 "use client";
 
+import CardCorner, { cornerRoom, useCardRemove } from "./card_corner";
 import type { ReactNode } from "react";
 
 // Shape only. The two looks below each own their colours, hover included:
@@ -37,25 +38,23 @@ const FIT = "mx-auto w-fit max-w-full";
  *
  * `not-prose` because it sits inside rendered markdown and is not markdown:
  * the reply's typography would otherwise restyle every line of it. A corner
- * control sits in the card's top-right corner, and the label stops short of it.
+ * control sits in the card's top-right corner, beside a trash button where the
+ * card can be taken out, and the label stops short of them.
  */
 export default function WidgetFrame(options: WidgetFrameOptions) {
+  const removable = useCardRemove() !== null;
+  const controls = Number(Boolean(options.corner)) + Number(removable);
+
   return (
     <article
       className={`not-prose relative my-3 flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 ${options.fit ? FIT : ""}`}
       data-fit={options.fit ? "" : undefined}
     >
-      <div
-        className={`flex items-center gap-1.5 text-xs text-muted ${options.corner ? "pr-8" : ""}`}
-      >
+      <div className={`flex items-center gap-1.5 text-xs text-muted ${cornerRoom(controls)}`}>
         {options.icon}
         <span className="min-w-0">{options.label}</span>
       </div>
-      {options.corner ? (
-        <div className="absolute top-2 right-2 flex max-w-[calc(100%-1rem)] justify-end">
-          {options.corner}
-        </div>
-      ) : null}
+      <CardCorner>{options.corner}</CardCorner>
       {options.children}
       {options.actions ? <div className="flex flex-wrap gap-2 pt-1">{options.actions}</div> : null}
     </article>
