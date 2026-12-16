@@ -74,6 +74,7 @@ const widgets: WidgetsDictionary = {
     write: "Empezaste a escribir a partir del recuerdo del {date}",
     open: "Abriste el recuerdo del {date}",
     birthdayTalk: "Pediste ayuda con el cumpleaños del {date}",
+    quotesThemes: "Preguntaste qué tienen en común las citas y canciones que guardaste",
     quoteAdd: "Pediste agregar la cita de {by} a la entrada",
     lyricsAdd: "Pediste agregar «{title}» de {by} a la entrada",
   },

@@ -361,5 +361,6 @@ export function useChatStream(options: ChatStreamOptions) {
     [agentKey, dispatch, entries, say],
   );
 
-  return { send, stop, tap };
+  // Whether a message can go now: the key it is sent with has been recalled.
+  return { send, stop, tap, ready: agentKey !== null };
 }

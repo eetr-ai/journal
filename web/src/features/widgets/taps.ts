@@ -41,6 +41,11 @@ export type Tap =
       date: string;
     }
   | {
+      /** From the page of what they kept: what do these have in common. */
+      widget: "quotes";
+      act: "themes";
+    }
+  | {
       widget: "quote" | "lyrics";
       act: "add";
       title: string;
@@ -52,6 +57,7 @@ export type Tap =
 const MEMORY_LINE =
   /^\[tap memory\.(talk|write|open) id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
 const BIRTHDAY_LINE = /^\[tap birthday\.talk id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
+const THEMES_LINE = "[tap quotes.themes]";
 const ADD_LINE =
   /^\[tap (quote|lyrics)\.add title="([^"\]\n]*)" by="([^"\]\n]*)" start="([^"\]\n]*)"\]$/u;
 
@@ -65,6 +71,8 @@ export function tapLine(tap: Tap): string {
     case "memory":
     case "birthday":
       return `[tap ${tap.widget}.${tap.act} id=${tap.id} date=${tap.date}]`;
+    case "quotes":
+      return THEMES_LINE;
     default:
       return `[tap ${tap.widget}.add title="${quoted(tap.title)}" by="${quoted(tap.by)}" start="${quoted(tap.start)}"]`;
   }
@@ -111,7 +119,9 @@ function addFrom(line: string): Tap | null {
 // The line exactly as tapLine writes it. Not trimmed: an indented line is one
 // somebody typed, and what they typed is never mistaken for a tap.
 export function tapFrom(line: string): Tap | null {
-  return memoryFrom(line) ?? birthdayFrom(line) ?? addFrom(line);
+  const themes: Tap | null = line === THEMES_LINE ? { widget: "quotes", act: "themes" } : null;
+
+  return themes ?? memoryFrom(line) ?? birthdayFrom(line) ?? addFrom(line);
 }
 
 /** A message as it is sent: the taps first, one per line, then what was typed. */
@@ -153,6 +163,8 @@ export function tapText(tap: Tap, t: WidgetsDictionary["taps"], locale: string):
       return format(t[tap.act], { date: dayText(tap.date, locale, "long") });
     case "birthday":
       return format(t.birthdayTalk, { date: dayText(tap.date, locale, "long") });
+    case "quotes":
+      return t.quotesThemes;
     case "quote":
       return format(t.quoteAdd, { by: tap.by });
     default:

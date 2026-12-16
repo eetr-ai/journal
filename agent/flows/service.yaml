@@ -35,6 +35,8 @@ resources:
       as: counselling
     - resource: skills/widgets.md
       as: widgets
+    - resource: skills/resonance.md
+      as: resonance
 
 connectors:
   - name: api

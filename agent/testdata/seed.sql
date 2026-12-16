@@ -106,7 +106,9 @@ VALUES
   ('dolphin-entries-write', 'entries-w@example.com', 'Entries Write', '{}'::jsonb),
   ('dolphin-entries-other', 'entries-o@example.com', 'Entries Other', '{}'::jsonb),
   ('dolphin-entries-delete', 'entries-d@example.com', 'Entries Delete', '{}'::jsonb),
-  ('dolphin-archive',       'archive@example.com',   'Archive',       '{}'::jsonb)
+  ('dolphin-archive',       'archive@example.com',   'Archive',       '{}'::jsonb),
+  ('dolphin-kept',          'kept@example.com',      'Kept',          '{}'::jsonb),
+  ('dolphin-kept-none',     'kept-n@example.com',    'Kept None',     '{}'::jsonb)
 ON CONFLICT (oidc_subject) DO UPDATE SET
   email = EXCLUDED.email,
   name = EXCLUDED.name;
@@ -166,6 +168,26 @@ VALUES
    'enc1:YXJjaGl2ZS10aXRsZS00', 'enc1:YXJjaGl2ZS1jb250ZW50LTQ=', TIMESTAMPTZ '2026-10-02 12:00:00.000001+00'),
   (UUID 'a1a1a1a1-0000-4000-8000-000000000005', 'dolphin-archive', '', DATE '2026-09-30',
    'enc1:YXJjaGl2ZS10aXRsZS01', 'enc1:YXJjaGl2ZS1jb250ZW50LTU=', TIMESTAMPTZ '2026-09-30 08:00:00+00');
+
+-- What a journal keeps: two cards on one day, a day with none, a constellation
+-- and a card-shaped sentence that are not quotes, and an older quote. Written
+-- in the clear, which the flow reads as it is; one more row is sealed under a
+-- key nobody has, and has to be set aside without losing the rest.
+INSERT INTO journal_entry (id, oidc_subject, thread_key, entry_date, title, content, created_at)
+VALUES
+  (UUID 'a2a2a2a2-0000-4000-8000-000000000001', 'dolphin-kept', '', DATE '2026-11-02', 'Walk',
+   E'Walked.\n\n:::quote{by="Mary Oliver" source="The Summer Day"}\nTell me, what is it you plan to do\n:::\n\nThen home.\n\n:::lyrics{title="Here Comes the Sun" by="The Beatles"}\nLittle darling\nIt''s been a long cold lonely winter\n:::\n',
+   TIMESTAMPTZ '2026-11-02 10:00:00+00'),
+  (UUID 'a2a2a2a2-0000-4000-8000-000000000002', 'dolphin-kept', '', DATE '2026-10-01', 'Quiet',
+   E'Nothing kept. Someone said :::quote{by="x"} in passing.\n\n:::constellation{title="Us"}\nme -- Ana (5)\n:::',
+   TIMESTAMPTZ '2026-10-01 10:00:00+00'),
+  (UUID 'a2a2a2a2-0000-4000-8000-000000000003', 'dolphin-kept', '', DATE '2026-09-01', 'Worry',
+   E':::quote{by="Seneca"}\nWe suffer more often in imagination than in reality.\n:::',
+   TIMESTAMPTZ '2026-09-01 10:00:00+00'),
+  (UUID 'a2a2a2a2-0000-4000-8000-000000000005', 'dolphin-kept', '', DATE '2026-10-15', 'enc1:x',
+   'enc1:bm90LXNlYWxlZC11bmRlci10aGlzLWtleQ==', TIMESTAMPTZ '2026-10-15 10:00:00+00'),
+  (UUID 'a2a2a2a2-0000-4000-8000-000000000004', 'dolphin-kept-none', '', DATE '2026-09-01', 'Plain',
+   'Just words today.', TIMESTAMPTZ '2026-09-01 10:00:00+00');
 
 -- One row per versioned write case. Cases run concurrently, and a write that
 -- lands moves the version, so no two cases may share a row they expect to win.
