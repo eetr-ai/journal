@@ -1,0 +1,95 @@
+# Run against a real Postgres holding sql/ and agent/testdata/seed.sql. Cases
+# run concurrently and share one database, so each suite owns its own subjects.
+#
+# The whole journal, a page at a time. Five rows: one on 2026-10-03, three on
+# 2026-10-02 (two written in the same microsecond), one on 2026-09-30. Newest
+# first, ties on the instant broken by id, so the order is 1, 4, 3, 2, 5.
+flow: entries-archive
+
+env:
+  POSTGRES_DSN: postgres://journal:journal@localhost:5432/journal?sslmode=disable
+
+cases:
+  - name: with no page size every entry comes back, newest first and still sealed
+    input:
+      data: {}
+      vars: { method: GET, subject: dolphin-archive }
+    expect:
+      that:
+        - body.entries.size() == 5
+        - body.entries[0].id == "a1a1a1a1-0000-4000-8000-000000000001"
+        - body.entries[4].id == "a1a1a1a1-0000-4000-8000-000000000005"
+        - body.entries[0].entry_date == "2026-10-03"
+        - body.entries[0].content.startsWith("enc1:")
+        - '!has(body.entries[0].title)'
+        - body.next == ""
+
+  - name: a page that is full names the row to carry on from
+    input:
+      data: {}
+      vars:
+        method: GET
+        subject: dolphin-archive
+        query: { limit: "2" }
+    expect:
+      that:
+        - body.entries.size() == 2
+        - body.entries[0].id == "a1a1a1a1-0000-4000-8000-000000000001"
+        - body.entries[1].id == "a1a1a1a1-0000-4000-8000-000000000004"
+        - body.next == "2026-10-02|2026-10-02T12:00:00.000001|a1a1a1a1-0000-4000-8000-000000000004"
+
+  # The boundary falls between two rows written in the same instant on the same
+  # day: the cursor has to carry the id for the second to be neither repeated
+  # nor skipped.
+  - name: the next page starts inside the same day, after the tie
+    input:
+      data: {}
+      vars:
+        method: GET
+        subject: dolphin-archive
+        query:
+          limit: "2"
+          before: "2026-10-02|2026-10-02T12:00:00.000001|a1a1a1a1-0000-4000-8000-000000000004"
+    expect:
+      that:
+        - body.entries.size() == 2
+        - body.entries[0].id == "a1a1a1a1-0000-4000-8000-000000000003"
+        - body.entries[1].id == "a1a1a1a1-0000-4000-8000-000000000002"
+        - body.next == "2026-10-02|2026-10-02T09:00:00.000000|a1a1a1a1-0000-4000-8000-000000000002"
+
+  - name: the last page is short and says there is nothing after it
+    input:
+      data: {}
+      vars:
+        method: GET
+        subject: dolphin-archive
+        query:
+          limit: "2"
+          before: "2026-10-02|2026-10-02T09:00:00.000000|a1a1a1a1-0000-4000-8000-000000000002"
+    expect:
+      that:
+        - body.entries.size() == 1
+        - body.entries[0].id == "a1a1a1a1-0000-4000-8000-000000000005"
+        - body.next == ""
+
+  # The subject is the whole access check.
+  - name: another person's entries are not in the archive
+    input:
+      data: {}
+      vars: { method: GET, subject: dolphin-entries-other }
+    expect:
+      that:
+        - body.entries.size() == 1
+        - body.entries[0].id == "bbbbbbbb-0000-4000-8000-000000000001"
+        - body.next == ""
+
+  - name: a person who has written nothing gets an empty archive rather than a 404
+    input:
+      data: {}
+      vars: { method: GET, subject: dolphin-vault-absent }
+    expect:
+      body:
+        entries: []
+        next: ""
+      that:
+        - '!has(vars.httpStatus)'

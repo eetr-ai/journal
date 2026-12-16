@@ -105,7 +105,8 @@ VALUES
   ('dolphin-entries',       'entries@example.com',   'Entries Read',  '{}'::jsonb),
   ('dolphin-entries-write', 'entries-w@example.com', 'Entries Write', '{}'::jsonb),
   ('dolphin-entries-other', 'entries-o@example.com', 'Entries Other', '{}'::jsonb),
-  ('dolphin-entries-delete', 'entries-d@example.com', 'Entries Delete', '{}'::jsonb)
+  ('dolphin-entries-delete', 'entries-d@example.com', 'Entries Delete', '{}'::jsonb),
+  ('dolphin-archive',       'archive@example.com',   'Archive',       '{}'::jsonb)
 ON CONFLICT (oidc_subject) DO UPDATE SET
   email = EXCLUDED.email,
   name = EXCLUDED.name;
@@ -150,6 +151,21 @@ VALUES
   (UUID 'dddddddd-0000-4000-8000-000000000001', 'dolphin-entries-delete', '', DATE '2026-09-15',
    'enc1:pE/ePAhzHA/rFRGCykddcSgtm8kktxiqqSMme+l6vLFM9gSIoKEwFuDjkmKY',
    'enc1:ewCmPL+uIM1trx6uI80JuPcmosUMVBACFTl97PSLNNUld3cHAOh4g85e0egXXwA=');
+
+-- The archive's pages: three rows on one day, two of them written in the same
+-- instant, so a page boundary has to fall inside a day and break a tie on id.
+INSERT INTO journal_entry (id, oidc_subject, thread_key, entry_date, title, content, created_at)
+VALUES
+  (UUID 'a1a1a1a1-0000-4000-8000-000000000001', 'dolphin-archive', '', DATE '2026-10-03',
+   'enc1:YXJjaGl2ZS10aXRsZS0x', 'enc1:YXJjaGl2ZS1jb250ZW50LTE=', TIMESTAMPTZ '2026-10-03 10:00:00.123456+00'),
+  (UUID 'a1a1a1a1-0000-4000-8000-000000000002', 'dolphin-archive', '', DATE '2026-10-02',
+   'enc1:YXJjaGl2ZS10aXRsZS0y', 'enc1:YXJjaGl2ZS1jb250ZW50LTI=', TIMESTAMPTZ '2026-10-02 09:00:00+00'),
+  (UUID 'a1a1a1a1-0000-4000-8000-000000000003', 'dolphin-archive', '', DATE '2026-10-02',
+   'enc1:YXJjaGl2ZS10aXRsZS0z', 'enc1:YXJjaGl2ZS1jb250ZW50LTM=', TIMESTAMPTZ '2026-10-02 12:00:00.000001+00'),
+  (UUID 'a1a1a1a1-0000-4000-8000-000000000004', 'dolphin-archive', '', DATE '2026-10-02',
+   'enc1:YXJjaGl2ZS10aXRsZS00', 'enc1:YXJjaGl2ZS1jb250ZW50LTQ=', TIMESTAMPTZ '2026-10-02 12:00:00.000001+00'),
+  (UUID 'a1a1a1a1-0000-4000-8000-000000000005', 'dolphin-archive', '', DATE '2026-09-30',
+   'enc1:YXJjaGl2ZS10aXRsZS01', 'enc1:YXJjaGl2ZS1jb250ZW50LTU=', TIMESTAMPTZ '2026-09-30 08:00:00+00');
 
 -- One row per versioned write case. Cases run concurrently, and a write that
 -- lands moves the version, so no two cases may share a row they expect to win.

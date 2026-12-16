@@ -2,6 +2,7 @@
 #
 #   GET    /entries/{subject}       the most recent, newest first
 #   GET    /entries/{subject}/days  the days with something on them
+#   GET    /entries/{subject}/archive  every entry, a page at a time
 #   GET    /entries/{subject}/{id}  one entry
 #   PUT    /entries/{subject}/{id}  save one written by hand
 #   DELETE /entries/{subject}/{id}  throw one away
@@ -192,6 +193,68 @@ flows:
         name: wrap
         settings:
           value: '{"days": body.map(r, r.entry_date.substring(0, 10))}'
+
+  # Every entry a person has, a page at a time, for a reader that opens the
+  # whole journal in the browser. Only the day and the words, still sealed: the
+  # route takes no key and opens nothing.
+  #
+  # Keyset paging on (day, created, id), newest first, so a page boundary that
+  # falls inside a busy day neither repeats nor skips a row. `next` is the
+  # cursor to ask with for the page after this one, and empty on the last.
+  - name: entries-archive
+    source:
+      connector: api
+      type: http
+      settings:
+        path: /entries/{subject}/archive
+        methods: [GET]
+    process:
+      - type: set-variable
+        name: hold-filters
+        settings:
+          name: filters
+          value: 'has(vars.query) ? vars.query : {}'
+      - type: set-variable
+        name: hold-page-size
+        settings:
+          name: pageSize
+          value: 'has(vars.filters.limit) && int(vars.filters.limit) > 0 ? math.least(int(vars.filters.limit), 200) : 200'
+      # The microseconds are spelled out because the cursor has to name the
+      # row exactly: a created_at rounded to the second would match its
+      # neighbours on a day written in a burst.
+      - type: sql
+        name: select-page
+        settings:
+          connector: db
+          query: |
+            SELECT id, entry_date, content,
+                   entry_date::text
+                     || '|' || to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US')
+                     || '|' || id::text AS cursor
+            FROM journal_entry
+            WHERE oidc_subject = $1
+              AND ($2 = '' OR (entry_date, created_at, id) < (
+                    NULLIF(split_part($2, '|', 1), '')::date,
+                    NULLIF(split_part($2, '|', 2), '')::timestamp AT TIME ZONE 'UTC',
+                    NULLIF(split_part($2, '|', 3), '')::uuid))
+            ORDER BY entry_date DESC, created_at DESC, id DESC
+            LIMIT $3
+          args:
+            - vars.subject
+            - 'has(vars.filters.before) ? vars.filters.before : ""'
+            - vars.pageSize
+      - type: set-payload
+        name: wrap
+        settings:
+          value: |
+            {
+              "entries": body.map(r, {
+                "id": r.id,
+                "entry_date": r.entry_date.substring(0, 10),
+                "content": r.content
+              }),
+              "next": body.size() == vars.pageSize ? body[body.size() - 1].cursor : ""
+            }
 
   # Search the journal, for the reader rather than for the model.
   #

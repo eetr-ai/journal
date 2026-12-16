@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GearSixIcon, LockKeyIcon, SignOutIcon, UsersIcon } from "@phosphor-icons/react";
+import {
+  GearSixIcon,
+  LockKeyIcon,
+  QuotesIcon,
+  SignOutIcon,
+  UsersIcon,
+} from "@phosphor-icons/react";
 import Avatar from "./avatar";
 import { forgetEveryKey } from "@/features/vault/session";
 import LanguageOptions from "./language_options";
@@ -82,6 +88,9 @@ function MenuBody(options: UserMenuOptions) {
         </MenuRow>
         <MenuRow href={href(`/${options.locale}/people`)} icon={<UsersIcon size={ICON_SIZE} />}>
           {t.people.menu}
+        </MenuRow>
+        <MenuRow href={href(`/${options.locale}/quotes`)} icon={<QuotesIcon size={ICON_SIZE} />}>
+          {t.quotes.menu}
         </MenuRow>
         <MenuRow href={href(`/${options.locale}/privacy`)} icon={<LockKeyIcon size={ICON_SIZE} />}>
           {t.vault.title}

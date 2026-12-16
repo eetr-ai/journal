@@ -5,6 +5,7 @@ import datePicker from "./en_date_picker";
 import editor from "./en_editor";
 import people from "./en_people";
 import exporting from "./en_export";
+import quotes from "./en_quotes";
 
 // The source dictionary. Every other locale is typed against this shape, so a
 // key added here is a compile error everywhere it is missing.
@@ -298,6 +299,7 @@ const en = {
   editor,
   people,
   exports: exporting,
+  quotes,
 
   datePicker,
 
