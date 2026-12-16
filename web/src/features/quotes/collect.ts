@@ -117,6 +117,35 @@ export function authors(resonances: Resonance[]): Author[] {
   );
 }
 
+/** Whether a search finds this card: in its words, who it is by, or where it is from. */
+export function matches(resonance: Resonance, query: string): boolean {
+  const wanted = normal(query);
+  const { card } = resonance;
+  const from = card.name === "quote" ? card.source : card.title;
+
+  return wanted === "" || normal(`${words(card)} ${card.by} ${from}`).includes(wanted);
+}
+
+/** How many different days a card was kept on: two entries on one day are one return. */
+export function daysOf(resonance: Resonance): number {
+  return new Set(resonance.uses.map((use) => use.date)).size;
+}
+
+/** The cards kept on more than one day, kept on most days first: what someone returns to. */
+export function returnedTo(resonances: Resonance[]): Resonance[] {
+  return resonances
+    .filter((resonance) => daysOf(resonance) > 1)
+    .toSorted((left, right) => daysOf(right) - daysOf(left) || ORDERS.recent(left, right));
+}
+
+/** How a card begins, to name it where there is no room for all of it. */
+export function openingOf(card: Kept, length: number): string {
+  // Cut by what a reader sees as one character, so an emoji is never halved.
+  const all = [...new Intl.Segmenter().segment(words(card).trim())].map((part) => part.segment);
+
+  return all.length <= length ? all.join("") : `${all.slice(0, length).join("").trimEnd()}…`;
+}
+
 /** The key an author is matched on, so a filter picks out every spelling of them. */
 export function authorKey(name: string): string {
   return normal(name);

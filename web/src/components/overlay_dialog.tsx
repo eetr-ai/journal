@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { XIcon } from "@phosphor-icons/react";
 
 const ICON_SIZE = 18;
-const WIDTHS = { narrow: "max-w-2xl", wide: "max-w-3xl" };
+const WIDTHS = { narrow: "max-w-2xl", wide: "max-w-3xl", full: "max-w-7xl" };
 
 export interface OverlayDialogOptions {
   title: string;
@@ -13,8 +13,8 @@ export interface OverlayDialogOptions {
   closeLabel: string;
   /** Where closing goes. Closing is a navigation, not hidden state. */
   closeHref: string;
-  /** "narrow" for a list and one record; settings-sized otherwise. */
-  width?: "narrow" | "wide";
+  /** "narrow" for a list and one record, "full" for a page of cards; settings-sized otherwise. */
+  width?: "narrow" | "wide" | "full";
   /** As tall as the screen allows whatever is in it, for a list that pages. */
   fill?: boolean;
   /** An `OverlayBody`, and an `OverlayFooter` when there is something to keep in reach. */
