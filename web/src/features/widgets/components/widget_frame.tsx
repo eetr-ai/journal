@@ -36,20 +36,26 @@ const FIT = "mx-auto w-fit max-w-full";
  * The card every widget is drawn in.
  *
  * `not-prose` because it sits inside rendered markdown and is not markdown:
- * the reply's typography would otherwise restyle every line of it. The label
- * keeps the top-right corner clear for a control laid over the card.
+ * the reply's typography would otherwise restyle every line of it. A corner
+ * control sits in the card's top-right corner, and the label stops short of it.
  */
 export default function WidgetFrame(options: WidgetFrameOptions) {
   return (
     <article
-      className={`not-prose my-3 flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 ${options.fit ? FIT : ""}`}
+      className={`not-prose relative my-3 flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 ${options.fit ? FIT : ""}`}
       data-fit={options.fit ? "" : undefined}
     >
-      <div className="flex items-center gap-1.5 pr-6 text-xs text-muted">
+      <div
+        className={`flex items-center gap-1.5 text-xs text-muted ${options.corner ? "pr-8" : ""}`}
+      >
         {options.icon}
         <span className="min-w-0">{options.label}</span>
-        {options.corner}
       </div>
+      {options.corner ? (
+        <div className="absolute top-2 right-2 flex max-w-[calc(100%-1rem)] justify-end">
+          {options.corner}
+        </div>
+      ) : null}
       {options.children}
       {options.actions ? <div className="flex flex-wrap gap-2 pt-1">{options.actions}</div> : null}
     </article>
