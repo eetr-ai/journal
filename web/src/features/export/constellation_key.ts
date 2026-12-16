@@ -1,5 +1,6 @@
 import { ringName, scaleOf } from "@/features/widgets/constellation_text";
 import type { Constellation } from "@/features/widgets/constellation";
+import type { Layout } from "@/features/widgets/constellation_layout";
 import type { WidgetsDictionary } from "@/i18n/en_widgets";
 
 /**
@@ -59,13 +60,19 @@ function swatchesIn(legend: Element): Swatch[] {
   });
 }
 
-export function keyOf(host: Element, constellation: Constellation, t: Words): ConstellationKey {
+/** The key, with as many ring names as the picture draws rings. */
+export function keyOf(
+  host: Element,
+  constellation: Constellation,
+  drawn: Layout,
+  t: Words,
+): ConstellationKey {
   return {
     swatches: swatchesIn(host),
     scale: scaleOf(constellation, t),
     rings:
       constellation.rings.length === 0
         ? []
-        : t.rings.map((_, ring) => ringName(constellation, ring, t)),
+        : drawn.rings.map((_, ring) => ringName(constellation, ring, t)),
   };
 }

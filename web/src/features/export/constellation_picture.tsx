@@ -133,7 +133,7 @@ async function drawOne(constellation: Constellation, t: Words): Promise<Drawing 
     const data = await rasterised(inlined(svg), size);
 
     return data
-      ? { data, ...size, caption: constellation.title, key: keyOf(host, constellation, t) }
+      ? { data, ...size, caption: constellation.title, key: keyOf(host, constellation, layout, t) }
       : null;
   } catch {
     return null;

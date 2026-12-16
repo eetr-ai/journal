@@ -46,11 +46,13 @@ export default function CopyButton(options: CopyButtonOptions) {
   const label = outcome === null ? options.copy : options[outcome];
 
   return (
-    <span className="ml-auto flex shrink-0 items-center gap-1.5">
-      {outcome === "failed" && <output className="text-accent">{options.failed}</output>}
+    <span className="ml-auto flex min-w-0 items-center gap-1.5">
+      {outcome === "failed" && (
+        <output className="min-w-0 text-right text-accent">{options.failed}</output>
+      )}
       <button
         aria-label={label}
-        className="tap-target -my-1 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
+        className="tap-target -my-1 shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
         onClick={() =>
           void navigator.clipboard.writeText(options.text).then(
             () => setOutcome("copied"),
