@@ -10,7 +10,8 @@ things they keep have in common.
 Call `read_kept_quotes`. It gives every card they kept, newest first, each with
 the day it was kept, written the way the card is. `count` is how many there are.
 If there are more than it returns, only the most recent ones are listed. Say so
-if it matters to what you conclude.
+if it matters to what you conclude. `unreadable` is how many entries could not
+be opened with their key; when it is not zero, say that some are missing.
 
 When it returns none, say that nothing has been kept yet. Do not guess from
 anything else.

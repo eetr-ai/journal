@@ -1120,7 +1120,8 @@ flows:
   # off the words, newest first, each with its day and written as the card is.
   # A card is a line-start `:::quote{` or `:::lyrics{` block up to its closing
   # `:::`; anything else, a constellation included, is left in the entry. Held
-  # to the most recent few hundred, which is more than a conversation can use.
+  # to the most recent few hundred, which is more than a conversation can use;
+  # `unreadable` counts the entries the key would not open.
   - name: quotes-kept
     process:
       - type: sql
@@ -1134,20 +1135,39 @@ flows:
             ORDER BY entry_date DESC, created_at DESC, id DESC
           args:
             - vars.subject
+      # Each row is opened on its own, so one the key will not open is counted
+      # and set aside rather than losing the cards in every other row.
+      - type: foreach
+        name: each-entry
+        items: body
+        as: row
+        mode: map
+        body:
+          process:
+            - type: handle-errors
+              name: open-entry
+              process:
+                - type: set-payload
+                  name: cards-of-entry
+                  settings:
+                    value: >
+                      {"unreadable": false,
+                       "cards": regex.extractAll(
+                         vars.row.content.startsWith("enc1:") ? string(fromAes(base64.decode(vars.row.content.substring(5)), base64.decode(vars.dataKey))) : vars.row.content,
+                         '(?m)^:::(?:quote|lyrics)\\{[^\\n]*\\}\\n(?s:.*?)\\n:::[ \\t]*$'
+                       ).map(c, {"date": vars.row.entry_date.substring(0, 10), "card": c})}
+              error:
+                - type: set-payload
+                  settings: { value: '{"unreadable": true, "cards": []}' }
       - type: set-variable
-        name: read-cards
-        settings:
-          name: kept
-          value: >
-            body.map(r, regex.extractAll(
-              r.content.startsWith("enc1:") ? string(fromAes(base64.decode(r.content.substring(5)), base64.decode(vars.dataKey))) : r.content,
-              '(?m)^:::(?:quote|lyrics)\\{[^\\n]*\\}\\n(?s:.*?)\\n:::[ \\t]*$'
-            ).map(c, {"date": r.entry_date.substring(0, 10), "card": c})).flatten()
+        name: all-cards
+        settings: { name: kept, value: 'body.map(e, e.cards).flatten()' }
       - type: set-payload
         name: answer
         settings:
           value: >
             {"count": size(vars.kept),
+             "unreadable": size(body.filter(e, e.unreadable)),
              "kept": size(vars.kept) > 300 ? vars.kept.slice(0, 300) : vars.kept}
 
   # The choice is made here rather than by the model, because a model asked to

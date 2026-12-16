@@ -13,6 +13,8 @@ cases:
     expect:
       body:
         count: 3
+        # The row the key will not open is counted, and costs nothing else.
+        unreadable: 1
         kept:
           - date: "2026-11-02"
             card: ":::quote{by=\"Mary Oliver\" source=\"The Summer Day\"}\nTell me, what is it you plan to do\n:::"
@@ -35,11 +37,11 @@ cases:
       data: {}
       vars: { subject: dolphin-kept-none, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
     expect:
-      body: { count: 0, kept: [] }
+      body: { count: 0, unreadable: 0, kept: [] }
 
   - name: another person's cards are not read
     input:
       data: {}
       vars: { subject: dolphin-nobody, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
     expect:
-      body: { count: 0, kept: [] }
+      body: { count: 0, unreadable: 0, kept: [] }
