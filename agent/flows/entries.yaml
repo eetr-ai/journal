@@ -1116,6 +1116,40 @@ flows:
 
   # Something from around this day some months ago.
   #
+  # Every quote and song lines kept in an entry, opened in this run and read
+  # off the words, newest first, each with its day and written as the card is.
+  # A card is a line-start `:::quote{` or `:::lyrics{` block up to its closing
+  # `:::`; anything else, a constellation included, is left in the entry. Held
+  # to the most recent few hundred, which is more than a conversation can use.
+  - name: quotes-kept
+    process:
+      - type: sql
+        name: select-kept
+        settings:
+          connector: db
+          query: |
+            SELECT entry_date, content
+            FROM journal_entry
+            WHERE oidc_subject = $1
+            ORDER BY entry_date DESC, created_at DESC, id DESC
+          args:
+            - vars.subject
+      - type: set-variable
+        name: read-cards
+        settings:
+          name: kept
+          value: >
+            body.map(r, regex.extractAll(
+              r.content.startsWith("enc1:") ? string(fromAes(base64.decode(r.content.substring(5)), base64.decode(vars.dataKey))) : r.content,
+              '(?m)^:::(?:quote|lyrics)\\{[^\\n]*\\}\\n(?s:.*?)\\n:::[ \\t]*$'
+            ).map(c, {"date": r.entry_date.substring(0, 10), "card": c})).flatten()
+      - type: set-payload
+        name: answer
+        settings:
+          value: >
+            {"count": size(vars.kept),
+             "kept": size(vars.kept) > 300 ? vars.kept.slice(0, 300) : vars.kept}
+
   # The choice is made here rather than by the model, because a model asked to
   # pick something at random picks the same kind of thing every time — and the
   # point of this is to be surprised by what comes back.

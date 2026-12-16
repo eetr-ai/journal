@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { OverlayBody } from "@/components/overlay_dialog";
+import AskThemes from "./ask_themes";
 import Clouds from "./clouds";
 import QuoteRow from "./quote_row";
 import QuotesControls from "./quotes_controls";
@@ -84,7 +85,10 @@ export default function QuotesBody(options: QuotesBodyOptions) {
   return (
     <OverlayBody>
       <div className="flex flex-col gap-6">
-        <Summary all={all} locale={options.locale} state={state} t={t} />
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <Summary all={all} locale={options.locale} state={state} t={t} />
+          {all.length > 1 && <AskThemes label={t.quotes.askThemes} locale={options.locale} />}
+        </div>
         {all.length > 0 && (
           <>
             <Clouds

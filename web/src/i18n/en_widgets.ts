@@ -68,6 +68,7 @@ const widgets = {
     write: "You started writing from the memory from {date}",
     open: "You opened the memory from {date}",
     birthdayTalk: "You asked for help with the birthday on {date}",
+    quotesThemes: "You asked what the quotes and songs you kept have in common",
     quoteAdd: "You asked to add the quote by {by} to the entry",
     lyricsAdd: "You asked to add “{title}” by {by} to the entry",
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import { SimpleProvider } from "@eetr/react-reducer-utils";
+import AskFromLink from "./ask_from_link";
 import ChatBody from "./chat_body";
 import ChatSenderProvider from "./chat_sender_provider";
 import {
@@ -40,6 +41,7 @@ export default function ChatPanel(options: ChatPanelOptions) {
       stateContext={ChatStateContext}
     >
       <ChatSenderProvider locale={options.locale} subject={options.subject}>
+        <AskFromLink />
         <ChatBody
           locale={options.locale}
           subject={options.subject}

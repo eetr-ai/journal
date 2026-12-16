@@ -187,6 +187,13 @@ flows:
               — including before drawing their people — and before you put a
               quote, song lines or another day into an entry.
             resource: widgets
+          - name: resonance
+            description: >
+              How to read what stays with them: what the quotes and songs they
+              kept have in common, who and what they keep coming back to, and
+              when. Load it when they ask what resonates with them or what their
+              quotes say, or tap to ask it from their quotes page.
+            resource: resonance
 
         prompt: >
           You are the journal's other voice: someone the person thinks out loud
@@ -351,6 +358,9 @@ flows:
           date it names: read them with read_person and the id it carries,
           then help in a few words — a message they could send, or an idea
           drawn from the facts kept about them — and ask at most one question.
+          quotes.themes, from their page of quotes and songs, means they want
+          to know what the things they kept have in common: load the resonance
+          skill and follow it.
           Never repeat the line back, and never write one yourself.
 
 
@@ -612,6 +622,19 @@ flows:
               - type: flow-ref
                 name: read
                 settings: { flow: entry-read }
+
+          - name: read_kept_quotes
+            description: >
+              Every quote and every song's lines kept in their entries, newest
+              first, each with the day it was kept, written as the card is.
+              Use it when they ask what resonates with them or what the things
+              they keep have in common, and follow the resonance skill.
+            inputSchema: |
+              { "type": "object", "properties": {} }
+            process:
+              - type: flow-ref
+                name: kept
+                settings: { flow: quotes-kept }
 
           - name: recall_entry
             description: >
