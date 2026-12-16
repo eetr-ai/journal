@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.25](https://github.com/eetr-ai/journal/compare/v0.0.24...v0.0.25) (2026-12-16)
+
+
+### Bug Fixes
+
+* **widgets:** put the copy button in the card's corner ([#94](https://github.com/eetr-ai/journal/issues/94)) ([9d521a4](https://github.com/eetr-ai/journal/commit/9d521a4a51c2490d85f2ed737a78f0f3d0d9dc21))
+
 ## [0.0.24](https://github.com/eetr-ai/journal/compare/v0.0.23...v0.0.24) (2026-12-16)
 
 
