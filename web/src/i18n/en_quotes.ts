@@ -11,6 +11,8 @@ const quotes = {
   songOne: "1 song",
   songMany: "{count} songs",
   since: "since {day}",
+  unreadableOne:
+    "1 entry could not be unlocked with your key, so anything it keeps is missing here.",
   unreadable:
     "{count} entries could not be unlocked with your key, so anything they keep is missing here.",
   none: "Nothing kept yet. When a quote or a song goes into an entry, it shows up here.",

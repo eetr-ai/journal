@@ -12,6 +12,7 @@ const quotes: QuotesDictionary = {
   songOne: "1 canción",
   songMany: "{count} canciones",
   since: "desde el {day}",
+  unreadableOne: "1 entrada no se pudo abrir con tu clave, así que falta lo que guarda.",
   unreadable: "{count} entradas no se pudieron abrir con tu clave, así que falta lo que guardan.",
   none: "Todavía no guardaste nada. Cuando una cita o una canción entre en una entrada, va a aparecer acá.",
   failed:

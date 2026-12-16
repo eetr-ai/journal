@@ -76,7 +76,7 @@ function Summary(options: SummaryOptions) {
       {state.status === "failed" && <p className="text-xs text-accent">{t.failed}</p>}
       {state.unreadable > 0 && (
         <p className="text-xs text-accent">
-          {format(t.unreadable, { count: String(state.unreadable) })}
+          {counted(state.unreadable, t.unreadableOne, t.unreadable)}
         </p>
       )}
     </div>
