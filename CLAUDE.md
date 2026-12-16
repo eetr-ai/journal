@@ -83,6 +83,9 @@ and change the other.
   close they are, and the birthday too. Nothing about them is embedded at
   rest: they are opened in the run that looks, and a search by meaning embeds
   them there and keeps no vector once it has ranked them.
+- **An export is built in the browser.** A Word file or a printout is made from
+  the words the key opened in that tab and never goes back to the server. The
+  saved file is plaintext and the person's to keep safe; the app says so.
 - **What is tolerated, and must stay tolerated rather than grow:** plaintext and
   the key in server memory for the length of a request the person initiated.
   Never written down, never logged.

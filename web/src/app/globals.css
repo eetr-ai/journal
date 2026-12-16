@@ -49,8 +49,10 @@
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 }
 
-/* Paper and ink, taken from the mascot. */
-:root {
+/* Paper and ink, taken from the mascot. A printout is always on paper, so the
+   printable copy of an entry takes these whichever scheme is on screen. */
+:root,
+[data-print-root] {
   --background: #fdfbf2;
   --surface: #ffffff;
   --surface-muted: #f5f2e6;
@@ -99,6 +101,37 @@
   --constellation-4: #c98500;
   --constellation-5: #d55181;
   --constellation-6: #9085e9;
+}
+
+/*
+ * Printing an entry. The printable copy is in the page only while printing, and
+ * it is the only thing printed: the app around it, and any button in the copy,
+ * stay on screen.
+ */
+[data-print-root] {
+  display: none;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+
+  /* Only while an entry is being printed: the browser's own Print on any
+     other page prints the page as it is. */
+  body:has(> [data-print-root]) > :not([data-print-root]) {
+    display: none !important;
+  }
+
+  [data-print-root] {
+    display: block;
+    background: var(--surface);
+    color: var(--foreground);
+  }
+
+  [data-print-root] button {
+    display: none !important;
+  }
 }
 
 /*
