@@ -1,6 +1,7 @@
 "use client";
 
 import AddButton from "./add_button";
+import CopyButton from "./copy_button";
 import { lyricsDirective } from "../directives";
 import { startOf } from "../taps";
 import WidgetFrame, { SourceLink } from "./widget_frame";
@@ -58,6 +59,14 @@ export default function LyricsWidget(options: LyricsWidgetOptions) {
             <SourceLink href={lyrics.href}>{t.source}</SourceLink>
           </>
         ) : undefined
+      }
+      corner={
+        <CopyButton
+          copied={options.t.widgets.copied}
+          copy={options.t.widgets.copy}
+          failed={options.t.widgets.copyFailed}
+          text={`${lyrics.lines.join("\n")}${lyrics.cut ? "\n…" : ""}\n— ${[lyrics.by, lyrics.title].filter((part) => part !== "").join(", ")}`}
+        />
       }
       fit={fit}
       label={

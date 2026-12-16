@@ -10,6 +10,7 @@ const exporting: ExportDictionary = {
   constellation: "Una constelación de las personas de tu vida, dibujada en el diario.",
   memory: "Un recuerdo de tu diario.",
   picture: "Una foto que no se pudo abrir.",
+  rings: "Anillos, del centro hacia afuera: {rings}",
 };
 
 export default exporting;

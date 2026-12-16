@@ -3,6 +3,7 @@ import type { PhrasingContent } from "mdast";
 import { anchoredId } from "@/features/images/rules";
 import type { ExportDictionary } from "@/i18n/en_export";
 import type { PreparedPicture } from "./pictures";
+import type { Drawing } from "./constellation_picture";
 
 /**
  * The words inside a paragraph, as Word runs. A run carries its own emphasis,
@@ -14,6 +15,8 @@ export interface Writing {
   /** The markdown the tree was parsed from: a card's body is read off it as written. */
   source: string;
   pictures: Map<string, PreparedPicture>;
+  /** Constellations already drawn, by their drawing key. */
+  drawings: Map<string, Drawing>;
   labels: ExportDictionary;
 }
 
