@@ -6,6 +6,7 @@ import datePicker from "./es_date_picker";
 import editor from "./es_editor";
 import people from "./es_people";
 import exporting from "./es_export";
+import quotes from "./es_quotes";
 
 // Typed as Dictionary rather than inferred, which is what makes a missing or
 // misspelled key fail the build instead of silently falling back to English.
@@ -296,6 +297,7 @@ const es: Dictionary = {
   editor,
   people,
   exports: exporting,
+  quotes,
 
   datePicker,
 

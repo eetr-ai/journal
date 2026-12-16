@@ -13,6 +13,7 @@ import {
   type SaveOutcome,
   type SearchOutcome,
 } from "./service";
+import { archivePage, type ArchiveOutcome } from "./archive_service";
 import type { Entry } from "./types";
 
 /**
@@ -80,4 +81,9 @@ export async function readEntryAction(id: string): Promise<Entry | null> {
 /** A memory to start from, other than the one on screen. Null when there is none. */
 export async function memoryAction(shown?: string): Promise<Entry | null> {
   return await memory(shown);
+}
+
+/** One page of the whole journal, sealed, after `cursor` — empty for the first. */
+export async function archivePageAction(cursor: string): Promise<ArchiveOutcome> {
+  return await archivePage(cursor);
 }

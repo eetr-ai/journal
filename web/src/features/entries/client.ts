@@ -1,6 +1,7 @@
 import "server-only";
 import { RestClient } from "@eetr/ts-rest-utils";
 import type { EntrySave, SearchAsk } from "./rules";
+import { archivePageFromEntity, type ArchivePage, type ArchivePageEntity } from "./archive";
 import {
   entryFromEntity,
   hitFromEntity,
@@ -84,6 +85,15 @@ export const entriesClient = {
     });
 
     return response.getOrThrow().entries.map(entryFromEntity);
+  },
+
+  /** A page of everything this person has written, newest first, still sealed. */
+  async archive(subject: string, before: string): Promise<ArchivePage> {
+    const response = await agent().get<ArchivePageEntity>(`${entriesPath(subject)}/archive`, {
+      query: before === "" ? {} : { before },
+    });
+
+    return archivePageFromEntity(response.getOrThrow());
   },
 
   /** The days this person has written on, newest first. What the calendar marks. */
