@@ -33,7 +33,7 @@ const quotes: QuotesDictionary = {
   keptMany: "Guardada {count} veces",
   returns: "Lo que volvés a guardar",
   askThemes: "Preguntar qué tienen en común",
-  returnCount: "{start}, guardada {count} veces",
+  returnCount: "{start}, guardada en {count} días",
   search: "Buscá una palabra, un autor o una canción",
   noMatch: "Nada de lo que guardaste coincide.",
   clear: "Mostrar todo",

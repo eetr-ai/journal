@@ -1,7 +1,7 @@
 "use client";
 
 import Cloud from "./cloud";
-import { authorKey, authors, openingOf, returnedTo, type Resonance } from "../collect";
+import { authorKey, authors, daysOf, openingOf, returnedTo, type Resonance } from "../collect";
 import { format } from "@/i18n/format";
 import type { QuotesDictionary } from "@/i18n/en_quotes";
 
@@ -36,13 +36,13 @@ export default function Clouds(options: CloudsOptions) {
           itemClass="font-serif"
           items={returns.map((resonance) => {
             const start = openingOf(resonance.card, OPENING_CHARS);
-            const count = String(resonance.uses.length);
+            const days = daysOf(resonance);
 
             return {
               key: resonance.key,
               label: start,
-              spoken: format(t.returnCount, { start, count }),
-              count: resonance.uses.length,
+              spoken: format(t.returnCount, { start, count: String(days) }),
+              count: days,
             };
           })}
           onPick={options.onCard}
