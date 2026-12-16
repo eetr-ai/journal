@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import EntryEditor from "@/features/editor/components/entry_editor";
+import EntryExport from "@/features/export/components/entry_export";
 import PicturesBadge from "@/features/images/components/pictures_badge";
 import PicturesDialog from "@/features/images/components/pictures_dialog";
 import { anchoredIn } from "@/features/images/rules";
@@ -9,6 +10,7 @@ import { useEntryImages } from "@/features/images/use_entry_images";
 import { useEntries } from "../entries_state";
 import { HIGHLIGHT_MS, useChangeTimeout } from "../use_change_timeout";
 import { isDraft, type Entry, type OpenedEntry } from "../types";
+import type { OpenedImage } from "@/features/images/types";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
 
@@ -79,6 +81,7 @@ export default function EntryContent(options: EntryContentOptions) {
         status={pictures.status}
         t={options.t}
       />
+      <ExportOf options={options} pictures={pictures.images} />
       <EntryWords
         changedFrom={changedFrom}
         content={content}
@@ -97,6 +100,28 @@ export default function EntryContent(options: EntryContentOptions) {
         />
       ) : null}
     </div>
+  );
+}
+
+// Only a kept entry whose current words are open: a draft has no row to name
+// the file by, and older words standing in are not what the entry says.
+function ExportOf(params: { options: EntryContentOptions; pictures: OpenedImage[] }) {
+  const { options } = params;
+  const entry = options.entry;
+
+  if (!entry || isDraft(entry) || !options.opened) {
+    return null;
+  }
+
+  return (
+    <EntryExport
+      date={entry.date}
+      locale={options.locale}
+      opened={options.opened}
+      pictures={params.pictures}
+      t={options.t}
+      toolbar={options.toolbar}
+    />
   );
 }
 

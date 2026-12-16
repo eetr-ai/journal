@@ -14,7 +14,7 @@
 const SHAPE = { weekday: "long", day: "numeric", month: "long" } as const;
 const AS_STORED = "UTC";
 
-export function dayIn(date: string, locale: string): string {
+function shaped(date: string, locale: string, shape: Intl.DateTimeFormatOptions): string {
   const at = new Date(`${date}T00:00:00Z`);
 
   if (Number.isNaN(at.getTime())) {
@@ -22,27 +22,22 @@ export function dayIn(date: string, locale: string): string {
   }
 
   try {
-    return at.toLocaleDateString(locale, { ...SHAPE, timeZone: AS_STORED });
+    return at.toLocaleDateString(locale, { ...shape, timeZone: AS_STORED });
   } catch {
     return date;
   }
 }
 
+export function dayIn(date: string, locale: string): string {
+  return shaped(date, locale, SHAPE);
+}
+
+/** The same day with its year, for a page that leaves the journal. */
+export function fullDayIn(date: string, locale: string): string {
+  return shaped(date, locale, { ...SHAPE, year: "numeric" });
+}
+
 /** The same day, short enough for a drawer row. */
 export function shortDayIn(date: string, locale: string): string {
-  const at = new Date(`${date}T00:00:00Z`);
-
-  if (Number.isNaN(at.getTime())) {
-    return date;
-  }
-
-  try {
-    return at.toLocaleDateString(locale, {
-      day: "numeric",
-      month: "short",
-      timeZone: AS_STORED,
-    });
-  } catch {
-    return date;
-  }
+  return shaped(date, locale, { day: "numeric", month: "short" });
 }

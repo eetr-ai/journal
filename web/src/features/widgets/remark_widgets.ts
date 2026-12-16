@@ -1,4 +1,4 @@
-import { widgetFrom, type Place } from "./rules";
+import { widgetFrom, type Place, type Widget } from "./rules";
 
 /**
  * Turns `::name{…}` lines and `:::name{…}` blocks from `remark-directive` into
@@ -12,6 +12,9 @@ import { widgetFrom, type Place } from "./rules";
  * renderer maps to a component. Raw HTML is off, so nothing the agent writes can
  * produce that attribute any other way.
  */
+
+// What deciding on a card reads from a node: no children, no data.
+type Directive = Pick<Node, "type" | "name" | "attributes" | "position">;
 
 interface Node {
   type: string;
@@ -46,7 +49,7 @@ const FENCE = /^\s*:+\s*$/u;
  * A container's body as it was written, line breaks and all, rather than as
  * the markdown it was parsed into: a song is its lines.
  */
-function bodyOf(node: Node, source: string): string {
+function bodyOf(node: Directive, source: string): string {
   const start = node.position?.start.offset;
   const end = node.position?.end.offset;
 
@@ -68,7 +71,7 @@ interface Drawing {
   place: Place;
 }
 
-function widgetIn(node: Node, drawing: Drawing) {
+function widgetIn(node: Directive, drawing: Drawing): Widget | null {
   const name = node.name ?? "";
   const attributes = node.attributes;
 
@@ -113,6 +116,14 @@ function walk(node: Node, drawing: Drawing): void {
   for (const child of node.children) {
     walk(child, drawing);
   }
+}
+
+/**
+ * The card a directive node is, by the same rules the renderer draws with, or
+ * null when it is text. `source` is the markdown the node was parsed from.
+ */
+export function cardOf(node: Directive, source: string, place: Place): Widget | null {
+  return widgetIn(node, { source, place });
 }
 
 /** `place` decides which of the catalog's cards count; the rest stay text. */
