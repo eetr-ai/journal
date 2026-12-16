@@ -5,6 +5,7 @@ import { useShowEntry } from "@/features/entries/use_show_entry";
 import type { Entry } from "@/features/entries/types";
 import { useChatSender } from "@/features/chat/chat_sender";
 import { WIDGET_BUTTON, WIDGET_PRIMARY } from "./widget_frame";
+import CardCorner, { cornerRoom, useCardRemove } from "./card_corner";
 import { useHeldEntry } from "../use_held_entry";
 import type { MemoryAct } from "../taps";
 import type { Place } from "../rules";
@@ -24,6 +25,20 @@ export interface MemoryWidgetOptions {
   place?: Place;
 }
 
+// A day that is gone still has to be taken out of the entry that names it.
+function MemoryGone(params: { missing: boolean; t: Dictionary["widgets"]["memory"] }) {
+  const room = cornerRoom(Number(useCardRemove() !== null));
+
+  return (
+    <p
+      className={`not-prose relative my-3 text-xs ${params.missing ? "text-muted" : "text-accent"} ${room}`}
+    >
+      {params.missing ? params.t.missing : params.t.failed}
+      <CardCorner place="-top-1 right-0" />
+    </p>
+  );
+}
+
 /**
  * A past entry as a card: when, what it was called, and how it began.
  *
@@ -35,20 +50,18 @@ export default function MemoryWidget(options: MemoryWidgetOptions) {
   const { state } = useEntries();
   const show = useShowEntry();
   const t = options.t.widgets.memory;
+  const room = cornerRoom(Number(useCardRemove() !== null));
 
-  if (held.missing) {
-    return <p className="not-prose my-3 text-xs text-muted">{t.missing}</p>;
-  }
-
-  if (held.failed) {
-    return <p className="not-prose my-3 text-xs text-accent">{t.failed}</p>;
+  if (held.missing || held.failed) {
+    return <MemoryGone missing={held.missing} t={t} />;
   }
 
   const entry = held.entry;
 
   return (
-    <article className="not-prose my-3 flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
-      <p className="text-xs text-muted">
+    <article className="not-prose relative my-3 flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
+      <CardCorner />
+      <p className={`text-xs text-muted ${room}`}>
         <span className="font-semibold text-brand-strong">{t.label}</span>
         {entry ? (
           <>

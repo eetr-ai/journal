@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, CopyIcon, WarningIcon } from "@phosphor-icons/react";
+import { CORNER_BUTTON } from "./card_corner";
 
 export interface CopyButtonOptions {
   /** What lands on the clipboard: the words and who they are by. */
@@ -54,7 +55,7 @@ export default function CopyButton(options: CopyButtonOptions) {
       )}
       <button
         aria-label={label}
-        className="tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
+        className={CORNER_BUTTON}
         onClick={() =>
           void navigator.clipboard.writeText(options.text).then(
             () => setOutcome("copied"),
