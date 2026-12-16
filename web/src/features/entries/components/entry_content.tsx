@@ -103,6 +103,12 @@ export default function EntryContent(options: EntryContentOptions) {
   );
 }
 
+// Settled for this entry: a switch leaves the last entry's pictures in place for
+// a render, and those must not go into this one's export.
+function picturesOpenFor(pictures: EntryImages, entryId: string): boolean {
+  return pictures.entryId === entryId && ["ready", "failed"].includes(pictures.status);
+}
+
 // Only a kept entry whose current words are open: a draft has no row to name
 // the file by, and older words standing in are not what the entry says.
 function ExportOf(params: { options: EntryContentOptions; pictures: EntryImages }) {
@@ -119,7 +125,7 @@ function ExportOf(params: { options: EntryContentOptions; pictures: EntryImages 
       locale={options.locale}
       opened={options.opened}
       pictures={params.pictures.images}
-      picturesLoading={["idle", "loading"].includes(params.pictures.status)}
+      picturesLoading={!picturesOpenFor(params.pictures, entry.id)}
       t={options.t}
       toolbar={options.toolbar}
     />
