@@ -17,6 +17,8 @@ export interface EntryExportOptions {
   /** The words as last kept: an edit not yet saved is not in the export. */
   opened: OpenedEntry;
   pictures: OpenedImage[];
+  /** Still fetching or opening them: an export now would leave them out. */
+  picturesLoading: boolean;
   /** The panel's top bar, where the menu goes. */
   toolbar: HTMLElement | null;
 }
@@ -40,7 +42,7 @@ export default function EntryExport(options: EntryExportOptions) {
         }
         onPrint={exporting.print}
         slot={options.toolbar}
-        status={exporting.status}
+        status={options.picturesLoading ? "waiting" : exporting.status}
       />
       {exporting.status === "failed" && (
         <p aria-live="polite" className="mb-2 text-xs text-accent">

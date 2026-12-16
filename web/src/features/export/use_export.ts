@@ -12,7 +12,8 @@ import type { EntryDocument } from "./docx";
  * wrote and nothing about what.
  */
 
-export type ExportStatus = "idle" | "working" | "failed";
+/** `waiting` is the entry's, not the export's: its pictures are not open yet. */
+export type ExportStatus = "idle" | "waiting" | "working" | "failed";
 
 export interface EntryExport {
   status: ExportStatus;

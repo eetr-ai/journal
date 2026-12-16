@@ -117,7 +117,9 @@
     background: none;
   }
 
-  body > :not([data-print-root]) {
+  /* Only while an entry is being printed: the browser's own Print on any
+     other page prints the page as it is. */
+  body:has(> [data-print-root]) > :not([data-print-root]) {
     display: none !important;
   }
 

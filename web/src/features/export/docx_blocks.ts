@@ -14,6 +14,7 @@ import type {
   BlockContent,
   Heading,
   List,
+  ListItem,
   Nodes,
   Paragraph as MdParagraph,
   RootContent,
@@ -62,29 +63,50 @@ const CODE_FONT = "Courier New";
 const BREAK = "* * *";
 const FULL_WIDTH = 100;
 
+const RULE = {
+  left: { style: BorderStyle.SINGLE, size: RULE_SIZE, space: RULE_SPACE, color: RULE_COLOR },
+};
+
+// A block inside a list sits one step in per level, and a quotation one more
+// step with a rule down its side.
 function paragraph(children: ParagraphChild[], frame: Frame): Paragraph {
+  const steps = frame.level + (frame.quoted ? 1 : 0);
+
   return new Paragraph({
     children,
-    ...(frame.quoted
-      ? {
-          indent: { left: INDENT_STEP },
-          border: {
-            left: {
-              style: BorderStyle.SINGLE,
-              size: RULE_SIZE,
-              space: RULE_SPACE,
-              color: RULE_COLOR,
-            },
-          },
-        }
-      : {}),
+    ...(steps > 0 ? { indent: { left: INDENT_STEP * steps } } : {}),
+    ...(frame.quoted ? { border: RULE } : {}),
   });
 }
 
-function item(node: List, index: number): ParagraphChild {
-  const start = node.start ?? 1;
+// What starts an item's first line besides the bullet: its number in an
+// ordered list, and its box in a task list.
+interface Item {
+  node: List;
+  entry: ListItem;
+  index: number;
+}
 
-  return new TextRun({ text: `${start + index}. ` });
+function marker({ node, entry, index }: Item): ParagraphChild[] {
+  const ret: ParagraphChild[] = [];
+
+  if (node.ordered) {
+    ret.push(new TextRun(`${(node.start ?? 1) + index}. `));
+  }
+
+  if (typeof entry.checked === "boolean") {
+    ret.push(new TextRun(entry.checked ? "☑ " : "☐ "));
+  }
+
+  return ret;
+}
+
+function firstLine(item: Item, runs: ParagraphChild[], frame: Frame): Paragraph {
+  const children = [...marker(item), ...runs];
+
+  return item.node.ordered
+    ? new Paragraph({ indent: { left: INDENT_STEP * (frame.level + 1) }, children })
+    : new Paragraph({ bullet: { level: frame.level }, children });
 }
 
 // A list item's first paragraph carries the bullet or number; anything after
@@ -98,14 +120,7 @@ function list(node: List, writing: Writing, frame: Frame): Block[] {
 
       const runs = child.children.flatMap((span) => runsOf(span, writing));
 
-      return node.ordered
-        ? [
-            new Paragraph({
-              indent: { left: INDENT_STEP * (frame.level + 1) },
-              children: [item(node, index), ...runs],
-            }),
-          ]
-        : [new Paragraph({ bullet: { level: frame.level }, children: runs })];
+      return [firstLine({ node, entry, index }, runs, frame)];
     }),
   );
 }
