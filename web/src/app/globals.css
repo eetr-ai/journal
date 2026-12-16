@@ -50,9 +50,11 @@
 }
 
 /* Paper and ink, taken from the mascot. A printout is always on paper, so the
-   printable copy of an entry takes these whichever scheme is on screen. */
+   printable copy of an entry, and a picture drawn for a document, take these
+   whichever scheme is on screen. */
 :root,
-[data-print-root] {
+[data-print-root],
+[data-export-host] {
   --background: #fdfbf2;
   --surface: #ffffff;
   --surface-muted: #f5f2e6;
@@ -123,10 +125,25 @@
     display: none !important;
   }
 
+  /* The app holds the document to one screen; a printout runs to as many
+     pages as the entry needs. */
+  html:has(body > [data-print-root]),
+  body:has(> [data-print-root]) {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Colour that means something on a card — the circles of a constellation —
+     prints even where the browser leaves backgrounds out. */
   [data-print-root] {
     display: block;
     background: var(--surface);
     color: var(--foreground);
+    print-color-adjust: exact;
+  }
+
+  [data-print-root] article {
+    break-inside: avoid;
   }
 
   [data-print-root] button {

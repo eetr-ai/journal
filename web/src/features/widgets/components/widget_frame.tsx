@@ -18,6 +18,8 @@ export interface WidgetFrameOptions {
   label: ReactNode;
   /** A glyph before the label, for the cards that have one. */
   icon?: ReactNode;
+  /** A small control at the end of the label's line. */
+  corner?: ReactNode;
   children: ReactNode;
   /** The buttons along the bottom, when the card has any. */
   actions?: ReactNode;
@@ -43,10 +45,11 @@ export default function WidgetFrame(options: WidgetFrameOptions) {
       className={`not-prose my-3 flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 ${options.fit ? FIT : ""}`}
       data-fit={options.fit ? "" : undefined}
     >
-      <p className="flex items-center gap-1.5 pr-6 text-xs text-muted">
+      <div className="flex items-center gap-1.5 pr-6 text-xs text-muted">
         {options.icon}
         <span className="min-w-0">{options.label}</span>
-      </p>
+        {options.corner}
+      </div>
       {options.children}
       {options.actions ? <div className="flex flex-wrap gap-2 pt-1">{options.actions}</div> : null}
     </article>
