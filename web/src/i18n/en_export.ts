@@ -4,6 +4,7 @@ const exporting = {
   print: "Print or save as PDF",
   docx: "Download as Word (.docx)",
   working: "Preparing the document...",
+  waiting: "Waiting for this day's pictures...",
   failed: "The document could not be made. Nothing left this browser — try again in a moment.",
   // Stands in for a card a document cannot draw.
   constellation: "A constellation of the people in your life, drawn in the journal.",

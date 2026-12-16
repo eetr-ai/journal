@@ -10,7 +10,7 @@ import { useEntryImages } from "@/features/images/use_entry_images";
 import { useEntries } from "../entries_state";
 import { HIGHLIGHT_MS, useChangeTimeout } from "../use_change_timeout";
 import { isDraft, type Entry, type OpenedEntry } from "../types";
-import type { OpenedImage } from "@/features/images/types";
+import type { EntryImages } from "@/features/images/use_entry_images";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
 
@@ -81,7 +81,7 @@ export default function EntryContent(options: EntryContentOptions) {
         status={pictures.status}
         t={options.t}
       />
-      <ExportOf options={options} pictures={pictures.images} />
+      <ExportOf options={options} pictures={pictures} />
       <EntryWords
         changedFrom={changedFrom}
         content={content}
@@ -103,9 +103,15 @@ export default function EntryContent(options: EntryContentOptions) {
   );
 }
 
+// Settled for this entry: a switch leaves the last entry's pictures in place for
+// a render, and those must not go into this one's export.
+function picturesOpenFor(pictures: EntryImages, entryId: string): boolean {
+  return pictures.entryId === entryId && ["ready", "failed"].includes(pictures.status);
+}
+
 // Only a kept entry whose current words are open: a draft has no row to name
 // the file by, and older words standing in are not what the entry says.
-function ExportOf(params: { options: EntryContentOptions; pictures: OpenedImage[] }) {
+function ExportOf(params: { options: EntryContentOptions; pictures: EntryImages }) {
   const { options } = params;
   const entry = options.entry;
 
@@ -118,7 +124,8 @@ function ExportOf(params: { options: EntryContentOptions; pictures: OpenedImage[
       date={entry.date}
       locale={options.locale}
       opened={options.opened}
-      pictures={params.pictures}
+      pictures={params.pictures.images}
+      picturesLoading={!picturesOpenFor(params.pictures, entry.id)}
       t={options.t}
       toolbar={options.toolbar}
     />

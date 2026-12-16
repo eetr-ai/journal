@@ -31,7 +31,8 @@ export default function ExportMenu(options: ExportMenuOptions) {
     return null;
   }
 
-  const working = options.status === "working";
+  const working = options.status === "working" || options.status === "waiting";
+  const busyLabel = options.status === "waiting" ? options.labels.waiting : options.labels.working;
   const pick = (act: () => void) => () => {
     setOpen(false);
     act();
@@ -42,11 +43,11 @@ export default function ExportMenu(options: ExportMenuOptions) {
       <button
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={working ? options.labels.working : options.labels.open}
+        aria-label={working ? busyLabel : options.labels.open}
         className="tap-target rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
         disabled={working}
         onClick={() => setOpen(!open)}
-        title={working ? options.labels.working : options.labels.open}
+        title={working ? busyLabel : options.labels.open}
         type="button"
       >
         {working ? (
