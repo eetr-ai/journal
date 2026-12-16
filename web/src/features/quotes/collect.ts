@@ -126,12 +126,16 @@ export function matches(resonance: Resonance, query: string): boolean {
   return wanted === "" || normal(`${words(card)} ${card.by} ${from}`).includes(wanted);
 }
 
-/** The cards kept on more than one day, most kept first: what someone returns to. */
+/** How many different days a card was kept on: two entries on one day are one return. */
+export function daysOf(resonance: Resonance): number {
+  return new Set(resonance.uses.map((use) => use.date)).size;
+}
+
+/** The cards kept on more than one day, kept on most days first: what someone returns to. */
 export function returnedTo(resonances: Resonance[]): Resonance[] {
-  return ordered(
-    resonances.filter((resonance) => new Set(resonance.uses.map((use) => use.date)).size > 1),
-    "often",
-  );
+  return resonances
+    .filter((resonance) => daysOf(resonance) > 1)
+    .toSorted((left, right) => daysOf(right) - daysOf(left) || ORDERS.recent(left, right));
 }
 
 /** How a card begins, to name it where there is no room for all of it. */

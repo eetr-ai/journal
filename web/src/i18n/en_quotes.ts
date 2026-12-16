@@ -35,7 +35,7 @@ const quotes = {
   authors: "Who you come back to",
   returns: "What you keep returning to",
   // Read aloud for a chip naming a card by how it begins; its size is how often it was kept.
-  returnCount: "{start}, kept {count} times",
+  returnCount: "{start}, kept on {count} days",
   search: "Find a word, an author or a song",
   noMatch: "Nothing you kept matches that.",
   clear: "Show everything",
