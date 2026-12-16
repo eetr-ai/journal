@@ -1,3 +1,5 @@
+import { drawConstellations } from "./constellation_picture";
+import type { WidgetsDictionary } from "@/i18n/en_widgets";
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
@@ -22,6 +24,8 @@ export interface EntryDocument {
   content: string;
   pictures: OpenedImage[];
   labels: ExportDictionary;
+  /** How a constellation's picture is labelled. */
+  constellation: WidgetsDictionary["constellation"];
 }
 
 function heading(entry: EntryDocument): Paragraph[] {
@@ -38,6 +42,7 @@ export async function entryDocx(entry: EntryDocument): Promise<Blob> {
   const writing = {
     source: entry.content,
     pictures: await preparePictures(entry.pictures),
+    drawings: await drawConstellations(tree, entry.content, entry.constellation),
     labels: entry.labels,
   };
   const body = tree.children.flatMap((node) => blocksOf(node, writing));

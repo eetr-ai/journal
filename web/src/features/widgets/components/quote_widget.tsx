@@ -1,6 +1,7 @@
 "use client";
 
 import AddButton from "./add_button";
+import CopyButton from "./copy_button";
 import { quoteDirective } from "../directives";
 import { startOf } from "../taps";
 import WidgetFrame, { SourceLink } from "./widget_frame";
@@ -46,6 +47,14 @@ export default function QuoteWidget(options: QuoteWidgetOptions) {
             <SourceLink href={quote.href}>{t.source}</SourceLink>
           </>
         ) : undefined
+      }
+      corner={
+        <CopyButton
+          copied={options.t.widgets.copied}
+          copy={options.t.widgets.copy}
+          failed={options.t.widgets.copyFailed}
+          text={`“${quote.text}”\n— ${[quote.by, quote.source].filter((part) => part !== "").join(", ")}`}
+        />
       }
       label={<span className="font-semibold text-brand-strong">{t.label}</span>}
     >

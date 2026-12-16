@@ -36,7 +36,15 @@ export default function EntryExport(options: EntryExportOptions) {
         labels={labels}
         onDocx={() =>
           void exporting.downloadDocx(
-            { title, icon, content, day, pictures: options.pictures, labels },
+            {
+              title,
+              icon,
+              content,
+              day,
+              pictures: options.pictures,
+              labels,
+              constellation: options.t.widgets.constellation,
+            },
             options.date,
           )
         }
