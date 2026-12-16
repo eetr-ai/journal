@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.23](https://github.com/eetr-ai/journal/compare/v0.0.22...v0.0.23) (2026-12-16)
+
+
+### Features
+
+* a page of the quotes and songs that stayed with you ([#88](https://github.com/eetr-ai/journal/issues/88)) ([01470c0](https://github.com/eetr-ai/journal/commit/01470c02ec28d8c756875ca5d842495e131beac6))
+* **entries:** export the open entry as Word or a printed PDF ([#87](https://github.com/eetr-ai/journal/issues/87)) ([14a2814](https://github.com/eetr-ai/journal/commit/14a2814741aab4da60f5259ef4a5dac3d64f1b1c))
+
 ## [0.0.22](https://github.com/eetr-ai/journal/compare/v0.0.21...v0.0.22) (2026-12-02)
 
 
