@@ -1,6 +1,8 @@
 // Cards a reply can draw in the conversation, and the memory and birthdays a new
 // one opens on.
 const widgets = {
+  copy: "Copy the words",
+  copied: "Copied",
   memory: {
     label: "From your journal",
     open: "Open entry",

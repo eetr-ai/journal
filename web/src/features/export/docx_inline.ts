@@ -14,6 +14,8 @@ export interface Writing {
   /** The markdown the tree was parsed from: a card's body is read off it as written. */
   source: string;
   pictures: Map<string, PreparedPicture>;
+  /** Constellations already drawn, by their drawing key. */
+  drawings: Map<string, PreparedPicture>;
   labels: ExportDictionary;
 }
 

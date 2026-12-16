@@ -1,6 +1,8 @@
 import type { WidgetsDictionary } from "./en_widgets";
 
 const widgets: WidgetsDictionary = {
+  copy: "Copiar las palabras",
+  copied: "Copiado",
   memory: {
     label: "De tu diario",
     open: "Abrir entrada",
