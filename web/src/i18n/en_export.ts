@@ -10,6 +10,8 @@ const exporting = {
   constellation: "A constellation of the people in your life, drawn in the journal.",
   memory: "A memory from your journal.",
   picture: "A picture that could not be unlocked.",
+  // Under a constellation whose rings were renamed, innermost first.
+  rings: "Rings, from the centre out: {rings}",
 };
 
 export type ExportDictionary = typeof exporting;

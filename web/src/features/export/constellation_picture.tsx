@@ -2,11 +2,12 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { Nodes } from "mdast";
 import ConstellationGraph from "@/features/widgets/components/constellation_graph";
+import ConstellationLegend from "@/features/widgets/components/constellation_legend";
 import { cardOf } from "@/features/widgets/remark_widgets";
 import { layoutOf } from "@/features/widgets/constellation_layout";
-import { scaleOf } from "@/features/widgets/constellation_text";
 import type { Constellation } from "@/features/widgets/constellation";
 import type { WidgetsDictionary } from "@/i18n/en_widgets";
+import { keyOf, type ConstellationKey } from "./constellation_key";
 import type { PreparedPicture } from "./pictures";
 
 /**
@@ -15,10 +16,16 @@ import type { PreparedPicture } from "./pictures";
  * The card's own graph is rendered off-screen on the paper palette, every
  * colour and font it takes from the stylesheet is written onto the SVG itself,
  * and the result is rasterised: a picture outside the page has no stylesheet.
+ * Its legend is drawn beside it, only to read the colours off.
  * A drawing that fails is absent, and the document says what stood there.
  */
 
 type Words = WidgetsDictionary["constellation"];
+
+/** A constellation's picture, and what it takes to read it. */
+export interface Drawing extends PreparedPicture {
+  key: ConstellationKey;
+}
 
 // Drawn at twice the size it is printed at, so the names stay sharp.
 const PRINTED_WIDTH_PX = 600;
@@ -85,12 +92,6 @@ async function rasterised(markup: string, size: { width: number; height: number 
   }
 }
 
-function legendOf(constellation: Constellation, t: Words): string {
-  return [constellation.groups.join(" · "), scaleOf(constellation, t)]
-    .filter((part) => part !== "")
-    .join(" — ");
-}
-
 // Off-screen but laid out: a hidden element has no computed colours to copy.
 function borrowedCorner(): HTMLDivElement {
   const ret = document.createElement("div");
@@ -102,7 +103,7 @@ function borrowedCorner(): HTMLDivElement {
   return ret;
 }
 
-async function drawOne(constellation: Constellation, t: Words): Promise<PreparedPicture | null> {
+async function drawOne(constellation: Constellation, t: Words): Promise<Drawing | null> {
   const host = borrowedCorner();
   const root = createRoot(host);
 
@@ -110,13 +111,16 @@ async function drawOne(constellation: Constellation, t: Words): Promise<Prepared
     const layout = layoutOf(constellation);
     flushSync(() =>
       root.render(
-        <ConstellationGraph
-          constellation={constellation}
-          label=""
-          large={false}
-          layout={layout}
-          t={t}
-        />,
+        <>
+          <ConstellationGraph
+            constellation={constellation}
+            label=""
+            large={false}
+            layout={layout}
+            t={t}
+          />
+          <ConstellationLegend constellation={constellation} large={false} t={t} />
+        </>,
       ),
     );
     const svg = host.querySelector("svg");
@@ -128,7 +132,9 @@ async function drawOne(constellation: Constellation, t: Words): Promise<Prepared
     const size = sizeOf(svg);
     const data = await rasterised(inlined(svg), size);
 
-    return data ? { data, ...size, caption: legendOf(constellation, t) } : null;
+    return data
+      ? { data, ...size, caption: constellation.title, key: keyOf(host, constellation, t) }
+      : null;
   } catch {
     return null;
   } finally {
@@ -160,10 +166,10 @@ export async function drawConstellations(
   tree: Nodes,
   source: string,
   t: Words,
-): Promise<Map<string, PreparedPicture>> {
+): Promise<Map<string, Drawing>> {
   const found: Constellation[] = [];
   constellationsIn(tree, source, found);
-  const ret = new Map<string, PreparedPicture>();
+  const ret = new Map<string, Drawing>();
 
   // One at a time: each borrows the same corner of the page to be drawn in.
   for (const constellation of found) {

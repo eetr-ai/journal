@@ -52,6 +52,7 @@ export default function QuoteWidget(options: QuoteWidgetOptions) {
         <CopyButton
           copied={options.t.widgets.copied}
           copy={options.t.widgets.copy}
+          failed={options.t.widgets.copyFailed}
           text={`“${quote.text}”\n— ${[quote.by, quote.source].filter((part) => part !== "").join(", ")}`}
         />
       }

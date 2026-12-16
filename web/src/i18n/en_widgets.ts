@@ -3,6 +3,7 @@
 const widgets = {
   copy: "Copy the words",
   copied: "Copied",
+  copyFailed: "Could not copy. Try again, or select the words.",
   memory: {
     label: "From your journal",
     open: "Open entry",

@@ -1,5 +1,8 @@
 import { ImageRun, Paragraph, TextRun } from "docx";
 import { drawingKey } from "./constellation_picture";
+import type { ConstellationKey } from "./constellation_key";
+import { format } from "@/i18n/format";
+import type { ExportDictionary } from "@/i18n/en_export";
 import type { Constellation } from "@/features/widgets/constellation";
 import type { Widget } from "@/features/widgets/rules";
 import type { Writing } from "./docx_inline";
@@ -37,6 +40,34 @@ function standIn(text: string): Paragraph {
   return new Paragraph({ children: [new TextRun({ text, italics: true })] });
 }
 
+// Each circle's colour as a dot before its name, then what distance means, and
+// the rings by name when they were renamed.
+function keyLines(key: ConstellationKey, labels: ExportDictionary): Paragraph[] {
+  const swatches = key.swatches.flatMap((swatch, at) => [
+    new TextRun({ text: `${at === 0 ? "" : "   "}● `, color: swatch.colour }),
+    new TextRun({ text: swatch.name }),
+  ]);
+  const lines = [
+    ...(swatches.length > 0 ? [swatches] : []),
+    ...(key.scale === "" ? [] : [[new TextRun({ text: key.scale, italics: true })]]),
+    ...(key.rings.length === 0
+      ? []
+      : [
+          [
+            new TextRun({
+              text: format(labels.rings, { rings: key.rings.join(" · ") }),
+              italics: true,
+            }),
+          ],
+        ]),
+  ];
+
+  return lines.map(
+    (children, at) =>
+      new Paragraph({ spacing: { after: at === lines.length - 1 ? AFTER_CARD : 0 }, children }),
+  );
+}
+
 function constellation(widget: Constellation, writing: Writing): Paragraph[] {
   const drawn = writing.drawings.get(drawingKey(widget));
 
@@ -57,14 +88,11 @@ function constellation(widget: Constellation, writing: Writing): Paragraph[] {
           type: "png",
           data: drawn.data,
           transformation: { width: drawn.width, height: drawn.height },
-          altText: { name: widget.title, description: drawn.caption, title: widget.title },
+          altText: { name: widget.title, description: widget.title, title: widget.title },
         }),
       ],
     }),
-    new Paragraph({
-      spacing: { after: AFTER_CARD },
-      children: [new TextRun({ text: drawn.caption, italics: true })],
-    }),
+    ...keyLines(drawn.key, writing.labels),
   ];
 }
 

@@ -3,6 +3,7 @@ import type { WidgetsDictionary } from "./en_widgets";
 const widgets: WidgetsDictionary = {
   copy: "Copiar las palabras",
   copied: "Copiado",
+  copyFailed: "No se pudo copiar. Probá de nuevo o seleccioná el texto.",
   memory: {
     label: "De tu diario",
     open: "Abrir entrada",

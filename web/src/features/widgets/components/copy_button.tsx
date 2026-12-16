@@ -1,56 +1,67 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { CheckIcon, CopyIcon, WarningIcon } from "@phosphor-icons/react";
 
 export interface CopyButtonOptions {
   /** What lands on the clipboard: the words and who they are by. */
   text: string;
   copy: string;
   copied: string;
+  /** Said when the browser would not take the words, with what to do instead. */
+  failed: string;
 }
+
+type Outcome = "copied" | "failed" | null;
 
 const ICON_SIZE = 16;
 // Long enough to see the tick, short enough to copy again.
 const SHOWN_MS = 1500;
+// A failure is read rather than glanced at.
+const FAILED_MS = 4000;
+
+const ICONS = {
+  copied: <CheckIcon aria-hidden className="text-brand" size={ICON_SIZE} />,
+  failed: <WarningIcon aria-hidden className="text-accent" size={ICON_SIZE} />,
+};
 
 /**
- * Puts a card's words on the clipboard. useState because whether it just
- * copied belongs to this button and nothing else.
+ * Puts a card's words on the clipboard, and says so either way: a browser can
+ * refuse the clipboard, and a button that seemed to work would leave nothing to
+ * paste. useState because what just happened belongs to this button alone.
  */
 export default function CopyButton(options: CopyButtonOptions) {
-  const [copied, setCopied] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>(null);
 
   useEffect(() => {
-    if (!copied) {
+    if (outcome === null) {
       return undefined;
     }
 
-    const timer = setTimeout(() => setCopied(false), SHOWN_MS);
+    const timer = setTimeout(() => setOutcome(null), outcome === "failed" ? FAILED_MS : SHOWN_MS);
 
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [outcome]);
 
-  const label = copied ? options.copied : options.copy;
+  const label = outcome === null ? options.copy : options[outcome];
 
   return (
-    <button
-      aria-label={label}
-      className="tap-target -my-1 ml-auto shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
-      onClick={() =>
-        void navigator.clipboard.writeText(options.text).then(
-          () => setCopied(true),
-          () => setCopied(false),
-        )
-      }
-      title={label}
-      type="button"
-    >
-      {copied ? (
-        <CheckIcon aria-hidden className="text-brand" size={ICON_SIZE} />
-      ) : (
-        <CopyIcon aria-hidden size={ICON_SIZE} />
-      )}
-    </button>
+    <span className="ml-auto flex shrink-0 items-center gap-1.5">
+      {outcome === "failed" && <output className="text-accent">{options.failed}</output>}
+      <button
+        aria-label={label}
+        className="tap-target -my-1 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
+        onClick={() =>
+          void navigator.clipboard.writeText(options.text).then(
+            () => setOutcome("copied"),
+            () => setOutcome("failed"),
+          )
+        }
+        title={label}
+        type="button"
+      >
+        {outcome === null ? <CopyIcon aria-hidden size={ICON_SIZE} /> : ICONS[outcome]}
+      </button>
+    </span>
   );
 }

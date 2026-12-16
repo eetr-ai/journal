@@ -57,7 +57,8 @@ export default function LyricsWidget(options: LyricsWidgetOptions) {
         <CopyButton
           copied={options.t.widgets.copied}
           copy={options.t.widgets.copy}
-          text={`${lyrics.lines.join("\n")}\n— ${[lyrics.by, lyrics.title].filter((part) => part !== "").join(", ")}`}
+          failed={options.t.widgets.copyFailed}
+          text={`${lyrics.lines.join("\n")}${lyrics.cut ? "\n…" : ""}\n— ${[lyrics.by, lyrics.title].filter((part) => part !== "").join(", ")}`}
         />
       }
       fit={fit}
