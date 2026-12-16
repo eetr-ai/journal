@@ -129,16 +129,17 @@ export function matches(resonance: Resonance, query: string): boolean {
 /** The cards kept on more than one day, most kept first: what someone returns to. */
 export function returnedTo(resonances: Resonance[]): Resonance[] {
   return ordered(
-    resonances.filter((resonance) => resonance.uses.length > 1),
+    resonances.filter((resonance) => new Set(resonance.uses.map((use) => use.date)).size > 1),
     "often",
   );
 }
 
 /** How a card begins, to name it where there is no room for all of it. */
 export function openingOf(card: Kept, length: number): string {
-  const all = words(card).trim();
+  // Cut by what a reader sees as one character, so an emoji is never halved.
+  const all = [...new Intl.Segmenter().segment(words(card).trim())].map((part) => part.segment);
 
-  return all.length <= length ? all : `${all.slice(0, length).trimEnd()}…`;
+  return all.length <= length ? all.join("") : `${all.slice(0, length).join("").trimEnd()}…`;
 }
 
 /** The key an author is matched on, so a filter picks out every spelling of them. */
