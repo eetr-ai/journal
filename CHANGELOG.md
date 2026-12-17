@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.27](https://github.com/eetr-ai/journal/compare/v0.0.26...v0.0.27) (2026-12-17)
+
+
+### Features
+
+* **editor:** move pictures and cards by dragging their grip ([#98](https://github.com/eetr-ai/journal/issues/98)) ([0d2deb2](https://github.com/eetr-ai/journal/commit/0d2deb2befb7b9c0592cc965eef3a85d8513a134))
+
 ## [0.0.26](https://github.com/eetr-ai/journal/compare/v0.0.25...v0.0.26) (2026-12-16)
 
 
