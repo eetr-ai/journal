@@ -3,6 +3,7 @@ import type { Node as ProseNode, Slice } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type Transaction } from "@tiptap/pm/state";
 import { Mapping } from "@tiptap/pm/transform";
 import type { EditorView } from "@tiptap/pm/view";
+import { LOADED } from "./guard";
 import { PICTURE } from "./picture";
 
 /**
@@ -10,6 +11,9 @@ import { PICTURE } from "./picture";
  * or after the line it was dropped on by which half it fell in, never inside
  * the words. And a move leaves no empty line where it was: the line that held
  * only it goes with it — one line per drop, never the last of its parent.
+ *
+ * A move whose words were reloaded while it was dragged drops nothing: what it
+ * would have taken out is no longer what was picked up.
  */
 
 const PARAGRAPH = "paragraph";
@@ -83,19 +87,60 @@ function lineEdge(view: EditorView, event: DragEvent): number | null {
   return upper ? $at.before() : $at.after();
 }
 
-function dropPicture(view: EditorView, event: DragEvent, slice: Slice, moved: boolean): boolean {
-  const picture = moved ? lonePicture(slice) : null;
+function pictureAt(doc: ProseNode, id: string): number | null {
+  let ret: number | null = null;
+
+  doc.descendants((node, pos) => {
+    if (node.type.name === PICTURE && node.attrs.id === id) {
+      ret = pos;
+    }
+
+    return ret === null;
+  });
+
+  return ret;
+}
+
+// Takes out the dragged picture itself, found by its id, never the selection.
+function dropPicture(view: EditorView, event: DragEvent, slice: Slice): boolean {
+  const picture = lonePicture(slice);
   const edge = picture ? lineEdge(view, event) : null;
 
   if (!picture || edge === null) {
     return false;
   }
 
-  const tr = view.state.tr.deleteSelection();
+  const from = pictureAt(view.state.doc, String(picture.attrs.id));
+
+  if (from === null) {
+    return true;
+  }
+
+  const tr = view.state.tr.delete(from, from + picture.nodeSize);
   const line = view.state.schema.nodes[PARAGRAPH].create(null, picture);
 
   view.dispatch(tr.insert(tr.mapping.map(edge), line).setMeta("uiEvent", "drop"));
   return true;
+}
+
+// How many times the words were loaded from outside, and how many when each drag began.
+const movedKey = new PluginKey<number>("movedBlocks");
+const draggedAt = new WeakMap<EditorView, number>();
+
+function loads(view: EditorView): number {
+  return movedKey.getState(view.state) ?? 0;
+}
+
+function drop(view: EditorView, event: DragEvent, slice: Slice, moved: boolean): boolean {
+  const began = draggedAt.get(view);
+
+  draggedAt.delete(view);
+
+  if (!moved) {
+    return false;
+  }
+
+  return began !== loads(view) || dropPicture(view, event, slice);
 }
 
 export const MovedBlocks = Extension.create({
@@ -104,9 +149,19 @@ export const MovedBlocks = Extension.create({
   addProseMirrorPlugins() {
     return [
       new Plugin({
-        key: new PluginKey("movedBlocks"),
+        key: movedKey,
+        state: {
+          init: () => 0,
+          apply: (transaction, count) => (transaction.getMeta(LOADED) ? count + 1 : count),
+        },
         props: {
-          handleDrop: (view, event, slice, moved) => dropPicture(view, event, slice, moved),
+          handleDOMEvents: {
+            dragstart: (view) => {
+              draggedAt.set(view, loads(view));
+              return false;
+            },
+          },
+          handleDrop: drop,
         },
         appendTransaction: (transactions, before, after) => {
           if (!transactions.some(isDrop)) {
