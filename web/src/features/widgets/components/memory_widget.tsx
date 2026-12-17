@@ -5,7 +5,7 @@ import { useShowEntry } from "@/features/entries/use_show_entry";
 import type { Entry } from "@/features/entries/types";
 import { useChatSender } from "@/features/chat/chat_sender";
 import { WIDGET_BUTTON, WIDGET_PRIMARY } from "./widget_frame";
-import CardCorner, { cornerRoom, useCardRemove } from "./card_corner";
+import CardCorner, { cornerRoom, useCornerControls } from "./card_corner";
 import { useHeldEntry } from "../use_held_entry";
 import type { MemoryAct } from "../taps";
 import type { Place } from "../rules";
@@ -27,7 +27,7 @@ export interface MemoryWidgetOptions {
 
 // A day that is gone still has to be taken out of the entry that names it.
 function MemoryGone(params: { missing: boolean; t: Dictionary["widgets"]["memory"] }) {
-  const room = cornerRoom(Number(useCardRemove() !== null));
+  const room = cornerRoom(useCornerControls());
 
   return (
     <p
@@ -50,7 +50,7 @@ export default function MemoryWidget(options: MemoryWidgetOptions) {
   const { state } = useEntries();
   const show = useShowEntry();
   const t = options.t.widgets.memory;
-  const room = cornerRoom(Number(useCardRemove() !== null));
+  const room = cornerRoom(useCornerControls());
 
   if (held.missing || held.failed) {
     return <MemoryGone missing={held.missing} t={t} />;

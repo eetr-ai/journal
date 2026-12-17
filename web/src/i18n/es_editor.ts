@@ -83,6 +83,7 @@ const editor: EditorDictionary = {
     hint: "Enter para buscar, flechas para elegir, Enter para agregar, esc para cerrar",
   },
   remove: "Quitar esto",
+  move: "Arrastrá para moverlo",
 };
 
 export default editor;

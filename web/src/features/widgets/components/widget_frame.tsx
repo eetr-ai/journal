@@ -1,6 +1,6 @@
 "use client";
 
-import CardCorner, { cornerRoom, useCardRemove } from "./card_corner";
+import CardCorner, { cornerRoom, useCornerControls } from "./card_corner";
 import type { ReactNode } from "react";
 
 // Shape only. The two looks below each own their colours, hover included:
@@ -38,12 +38,11 @@ const FIT = "mx-auto w-fit max-w-full";
  *
  * `not-prose` because it sits inside rendered markdown and is not markdown:
  * the reply's typography would otherwise restyle every line of it. A corner
- * control sits in the card's top-right corner, beside a trash button where the
- * card can be taken out, and the label stops short of them.
+ * control sits in the card's top-right corner, beside a grip and a trash button
+ * where the card can be moved and taken out, and the label stops short of them.
  */
 export default function WidgetFrame(options: WidgetFrameOptions) {
-  const removable = useCardRemove() !== null;
-  const controls = Number(Boolean(options.corner)) + Number(removable);
+  const controls = Number(Boolean(options.corner)) + useCornerControls();
 
   return (
     <article

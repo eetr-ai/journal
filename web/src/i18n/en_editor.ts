@@ -86,6 +86,8 @@ const editor = {
   },
   // A card or a table is kept as written: it can be taken out, not changed.
   remove: "Take this out",
+  // A picture or a card is moved by dragging its grip.
+  move: "Drag to move this",
 };
 
 export type EditorDictionary = typeof editor;

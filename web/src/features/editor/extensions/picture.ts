@@ -6,7 +6,7 @@ import type { MarkdownToken } from "@tiptap/core";
  *
  * A picture is added once it is stored, never by pasting its anchor or its
  * markup; and the editor never removes one. Both rules are held by the guard
- * beside this node, not here.
+ * beside this node, not here. It can be dragged elsewhere in the words by its grip.
  */
 
 export const PICTURE = "picture";
@@ -24,7 +24,7 @@ export const Picture = Node.create({
   inline: true,
   atom: true,
   selectable: true,
-  draggable: false,
+  draggable: true,
 
   addAttributes() {
     return {
