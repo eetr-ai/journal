@@ -3,8 +3,8 @@ import type { JSONContent, MarkdownToken } from "@tiptap/core";
 
 /**
  * Markdown the editor keeps exactly as it was written: the cards an entry holds,
- * and the tables nothing here can edit. A verbatim block can be selected and
- * taken out, never changed, and it is written back character for character.
+ * and the tables nothing here can edit. A verbatim block can be selected, moved
+ * and taken out, never changed, and it is written back character for character.
  *
  * Only the cards an entry may draw are claimed; any other directive is prose,
  * because `:word` turns up in ordinary sentences.
@@ -29,7 +29,7 @@ export const Verbatim = Node.create({
   group: "block",
   atom: true,
   selectable: true,
-  draggable: false,
+  draggable: true,
 
   addAttributes() {
     return {

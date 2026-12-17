@@ -4,7 +4,10 @@ import { useCallback, useMemo } from "react";
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { useContextNullSafe } from "@eetr/react-reducer-utils";
 import Markdown from "@/components/markdown";
-import CardCorner, { CardRemoveContext } from "@/features/widgets/components/card_corner";
+import CardCorner, {
+  CardMoveContext,
+  CardRemoveContext,
+} from "@/features/widgets/components/card_corner";
 import ChatWidget from "@/features/widgets/components/chat_widget";
 import { EntryEditorContext } from "../editor_context";
 
@@ -13,7 +16,7 @@ const CARD = /^:{2,3}(?:quote|lyrics|constellation|memory)\{/u;
 
 /**
  * A card or a table, drawn exactly as the entry draws it when read. It can be
- * taken out, but what it says is not the editor's to change.
+ * moved by its grip and taken out, but what it says is not the editor's to change.
  */
 export default function VerbatimView(params: ReactNodeViewProps) {
   const context = useContextNullSafe(EntryEditorContext);
@@ -28,6 +31,7 @@ export default function VerbatimView(params: ReactNodeViewProps) {
     () => ({ label: t.editor.remove, onRemove: () => deleteNode() }),
     [t, deleteNode],
   );
+  const move = useMemo(() => ({ label: t.editor.move }), [t]);
   const source = String(params.node.attrs.source);
 
   return (
@@ -39,12 +43,14 @@ export default function VerbatimView(params: ReactNodeViewProps) {
     >
       {/* Shrinks to a card that fits its content, so its corner stays on the card. */}
       <div className="relative mx-auto max-w-full has-[[data-fit]]:w-fit">
-        <CardRemoveContext value={remove}>
-          <Markdown place="entry" widget={draw}>
-            {source}
-          </Markdown>
-          {CARD.test(source) ? null : <CardCorner place="top-1 right-1" />}
-        </CardRemoveContext>
+        <CardMoveContext value={move}>
+          <CardRemoveContext value={remove}>
+            <Markdown place="entry" widget={draw}>
+              {source}
+            </Markdown>
+            {CARD.test(source) ? null : <CardCorner place="top-1 right-1" />}
+          </CardRemoveContext>
+        </CardMoveContext>
       </div>
     </NodeViewWrapper>
   );

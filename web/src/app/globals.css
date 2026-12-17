@@ -456,6 +456,12 @@ body:has(.viewport-pinned) {
   pointer-events: none;
 }
 
+/* Where a dragged picture or card will land. */
+.editor-dropcursor {
+  background: var(--brand);
+  border-radius: 1px;
+}
+
 .editor-selected {
   border-radius: 0.375rem;
   outline: 2px solid color-mix(in oklab, var(--brand) 60%, transparent);
