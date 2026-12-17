@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.26](https://github.com/eetr-ai/journal/compare/v0.0.25...v0.0.26) (2026-12-16)
+
+
+### Bug Fixes
+
+* **editor:** take a card out with a trash button beside its copy button ([#96](https://github.com/eetr-ai/journal/issues/96)) ([ce1d104](https://github.com/eetr-ai/journal/commit/ce1d10437c5f334ad8da840fd1b6916548caffa9))
+
 ## [0.0.25](https://github.com/eetr-ai/journal/compare/v0.0.24...v0.0.25) (2026-12-16)
 
 
