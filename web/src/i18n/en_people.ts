@@ -71,6 +71,25 @@ const people = {
   },
   deleteFailed: "This person could not be forgotten. They are still here — try again in a moment.",
   badBirthday: "That is not a day of the year.",
+  dates: {
+    title: "Other dates",
+    hint: "Anniversaries and other days worth remembering about them. Sealed like everything else.",
+    add: "Add a date",
+    remove: "Remove this date",
+    type: "What kind of day",
+    label: "What it is, in your words",
+    labelOptional: "In your words (optional)",
+    labelNeeded: "What is this day?",
+    needsLabel: "Say what this day is.",
+    needsDate: "Pick the day.",
+    types: {
+      anniversary: "Wedding anniversary",
+      romantic: "Together since",
+      met: "The day you met",
+      death: "Passed away",
+      other: "Something else",
+    },
+  },
 };
 
 export type PeopleDictionary = typeof people;

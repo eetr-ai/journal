@@ -425,6 +425,14 @@ VALUES
 -- suite looks him up by.
 UPDATE person SET nickname = 'Dieguito' WHERE id = UUID 'eeeeeeee-0000-4000-8000-000000000004';
 
+-- Dates beyond a birthday: carla, who has no birthday, is remembered on the
+-- day she died, unmarked so it reads as itself; Ana has a wedding anniversary
+-- with no year, sealed. What the upcoming suite counts with.
+UPDATE person SET dates = '[{"type":"death","date":"2020-10-24","label":""}]'
+WHERE id = UUID 'eeeeeeee-0000-4000-8000-000000000003';
+UPDATE person SET dates = 'enc1:gDRTl5I+crdu/0vNNaqbAgHKGZeM7nhHLuDHYWp7wx8//ZcE53OMsGS6PUrt25VjO+XQ0qFhG8cvwlwzQjPxmgDxGzRCL5rD55zAxN6qHUS3A4/IrMOw7A=='
+WHERE id = UUID 'eeeeeeee-0000-4000-8000-000000000001';
+
 -- The same person five times over, one per write case, kept at proximity 4.
 INSERT INTO person (id, oidc_subject, name, relation, birthday, notes, proximity)
 SELECT id, 'dolphin-people-write',

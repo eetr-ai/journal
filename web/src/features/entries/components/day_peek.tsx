@@ -2,7 +2,9 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { CakeIcon, NotebookIcon } from "@phosphor-icons/react";
+import { NotebookIcon } from "@phosphor-icons/react";
+import { OCCASION_ICONS } from "@/features/people/date_icons";
+import type { OccasionType } from "@/features/people/dates";
 import { useEntries } from "../entries_state";
 import { dayIn } from "../days";
 import { isDraft } from "../types";
@@ -15,12 +17,19 @@ const GAP_PX = 4;
 const MARGIN_PX = 8;
 const HALF = 2;
 
+/** Someone's day on the calendar: whose it is, its kind, and what to call it. */
+export interface DayMark {
+  name: string;
+  type: OccasionType;
+  what: string;
+}
+
 export interface DayPeekOptions {
   date: string;
   /** The day it is about, which the card is placed against. */
   anchor: RefObject<HTMLElement | null>;
-  /** Whose birthday it is, by name. */
-  birthdays: string[];
+  /** Whose days fall on it. */
+  marks: DayMark[];
   written: boolean;
   locale: Locale;
   t: Dictionary;
@@ -57,7 +66,7 @@ function usePlacement(anchor: RefObject<HTMLElement | null>) {
 }
 
 /**
- * What a day holds, on a hover or a focus: whose birthday it is and what was
+ * What a day holds, on a hover or a focus: whose days fall on it and what was
  * written. Only what the drawer already holds is named; an older day the list
  * does not reach is said to have something on it rather than fetched.
  */
@@ -78,11 +87,8 @@ export default function DayPeek(options: DayPeekOptions) {
         {dayIn(options.date, options.locale)}
       </p>
       <ul className="flex flex-col gap-1 text-xs">
-        {options.birthdays.map((name) => (
-          <li className="flex items-start gap-1.5" key={name}>
-            <CakeIcon className="mt-0.5 shrink-0 text-highlight" size={ICON_SIZE} weight="fill" />
-            <span className="line-clamp-2">{name}</span>
-          </li>
+        {options.marks.map((mark, at) => (
+          <MarkLine key={`${mark.name}-${at}`} mark={mark} />
         ))}
         {held.map((entry) => {
           const opened = state.opened[entry.id];
@@ -102,5 +108,25 @@ export default function DayPeek(options: DayPeekOptions) {
       </ul>
     </div>,
     document.body,
+  );
+}
+
+// A birthday is said by its icon alone; any other day says what it is.
+interface MarkLineOptions {
+  mark: DayMark;
+}
+
+function MarkLine(options: MarkLineOptions) {
+  const { mark } = options;
+  const Glyph = OCCASION_ICONS[mark.type];
+
+  return (
+    <li className="flex items-start gap-1.5">
+      <Glyph className="mt-0.5 shrink-0 text-highlight" size={ICON_SIZE} weight="fill" />
+      <span className="line-clamp-2">
+        {mark.name}
+        {mark.type === "birthday" ? null : <span className="text-muted"> · {mark.what}</span>}
+      </span>
+    </li>
   );
 }

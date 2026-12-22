@@ -20,6 +20,8 @@ cases:
         birthday: "1990-11-02"
         notes: Lives in Rosario.
         proximity: 5
+        dates:
+          - { type: anniversary, date: "06-15", label: with Pablo }
         facts:
           - id: fa000000-0000-4000-8000-000000000001
             fact: Allergic to cats.
@@ -36,6 +38,16 @@ cases:
         - body.name == "carla"
         - body.proximity == null
         - body.facts == []
+
+  # Written before there were dates, so the column is empty rather than sealed.
+  - name: someone with no dates kept has none
+    input:
+      data: { id: eeeeeeee-0000-4000-8000-000000000002 }
+      vars: { subject: dolphin-people, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.found == true
+        - body.dates == []
 
   - name: another person's people are not found with an id alone
     input:

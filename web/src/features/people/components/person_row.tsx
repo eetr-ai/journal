@@ -2,6 +2,7 @@
 
 import { CakeIcon } from "@phosphor-icons/react";
 import ProximityDots from "./proximity_dots";
+import { OCCASION_ICONS } from "../date_icons";
 import { birthdayIn, type Placed } from "../birthdays";
 import { calledBy } from "../types";
 import { PeopleActionType, usePeople } from "../people_state";
@@ -47,6 +48,7 @@ export default function PersonRow(options: PersonRowOptions) {
           <span className="flex items-center gap-2">
             <span className="truncate text-sm font-medium">{calledBy(person)}</span>
             <ProximityDots t={options.t} value={person.proximity} />
+            <DateMarks placed={options.placed} t={options.t} />
           </span>
           {/* The full name under a nickname is what tells two Camis apart. */}
           {(person.nickname || person.relation) && (
@@ -71,4 +73,26 @@ export default function PersonRow(options: PersonRowOptions) {
       </button>
     </li>
   );
+}
+
+// One quiet mark per kind of day kept about them, named on hover.
+interface DateMarksOptions {
+  placed: Placed;
+  t: Dictionary;
+}
+
+function DateMarks(options: DateMarksOptions) {
+  const types = [...new Set(options.placed.person.dates.map((entry) => entry.type))];
+  const names = options.t.people.dates.types;
+
+  return types.map((type) => {
+    const Glyph = OCCASION_ICONS[type];
+
+    return (
+      <span className="shrink-0 text-muted" key={type} title={names[type]}>
+        <span className="sr-only">{names[type]}</span>
+        <Glyph aria-hidden size={ICON_SIZE} />
+      </span>
+    );
+  });
 }

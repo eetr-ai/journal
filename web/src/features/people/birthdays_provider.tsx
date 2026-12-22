@@ -5,9 +5,9 @@ import { useAgentKey } from "@/features/chat/use_agent_key";
 import { peopleAction } from "./actions";
 import { openForBirthdays } from "./open_birthdays";
 import { openFacts } from "@/features/profile/facts";
-import type { Readable } from "./birthdays";
+import type { Readable } from "./upcoming";
 
-/** Everyone's birthday this browser could open, and the reader's own. */
+/** Everyone's birthday and other dates this browser could open, and the reader's own birthday. */
 export interface Birthdays {
   people: { id: string; person: Readable }[];
   /** YYYY-MM-DD, or empty when they have not told us. */

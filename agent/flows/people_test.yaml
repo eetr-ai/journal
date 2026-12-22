@@ -21,6 +21,7 @@ cases:
         - body.people[5].id == "eeeeeeee-0000-4000-8000-000000000006"
         - body.people.all(p, p.name.startsWith("enc1:"))
         - body.people[0].proximity.startsWith("enc1:")
+        - body.people[0].dates.startsWith("enc1:")
 
   - name: nobody from somebody else's circle is listed
     input:
@@ -43,6 +44,8 @@ cases:
         birthday: "07-07"
         notes: ""
         proximity: "3"
+        dates:
+          - { type: romantic, date: "2012-02-14", label: our first date }
       vars: { method: POST, subject: dolphin-people-write }
     expect:
       that:
@@ -54,3 +57,6 @@ cases:
         - string(fromAes(base64.decode(body.birthday.substring(5)), base64.decode("ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE="))) == "07-07"
         - string(fromAes(base64.decode(body.nickname.substring(5)), base64.decode("ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE="))) == "Newbie"
         - string(fromAes(base64.decode(body.proximity.substring(5)), base64.decode("ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE="))) == "3"
+        - '!body.dates.contains("romantic")'
+        - >-
+          fromJson(string(fromAes(base64.decode(body.dates.substring(5)), base64.decode("ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=")))) == [{"type": "romantic", "date": "2012-02-14", "label": "our first date"}]

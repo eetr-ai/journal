@@ -1,3 +1,5 @@
+import type { PersonDate } from "./dates";
+
 /**
  * A person in somebody's life, on both sides of the agent boundary.
  *
@@ -14,6 +16,8 @@ export interface Person {
   birthday: string;
   notes: string;
   proximity: string;
+  /** A JSON array of their other dates, sealed as one value. */
+  dates: string;
 }
 
 export interface PersonEntity {
@@ -25,6 +29,8 @@ export interface PersonEntity {
   birthday: string;
   notes: string;
   proximity: string;
+  /** Absent from an agent that predates dates; empty on a row written before them. */
+  dates?: string;
   created_at: string;
   updated_at: string;
 }
@@ -57,7 +63,14 @@ export interface FactAddedEntity {
   fact?: PersonFactEntity;
 }
 
-export type PersonField = "name" | "nickname" | "relation" | "birthday" | "notes" | "proximity";
+export type PersonField =
+  | "name"
+  | "nickname"
+  | "relation"
+  | "birthday"
+  | "notes"
+  | "proximity"
+  | "dates";
 
 /** A person opened under the key, as the page shows and edits them. */
 export interface OpenedPerson {
@@ -70,6 +83,8 @@ export interface OpenedPerson {
   notes: string;
   /** "1".."5", 5 the innermost circle; empty when not known. */
   proximity: string;
+  /** The other days that matter about them; none when the key would not open them. */
+  dates: PersonDate[];
   /** The fields the key would not open. Their text above is only a stand-in. */
   unreadable: PersonField[];
 }
@@ -88,6 +103,7 @@ export function personFromEntity(entity: PersonEntity): Person {
     birthday: entity.birthday,
     notes: entity.notes,
     proximity: entity.proximity,
+    dates: entity.dates ?? "",
   };
 }
 

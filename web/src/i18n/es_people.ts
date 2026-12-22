@@ -70,6 +70,25 @@ const people: PeopleDictionary = {
   },
   deleteFailed: "No se pudo olvidar a esta persona. Sigue acá — probá en un momento.",
   badBirthday: "Ese no es un día del año.",
+  dates: {
+    title: "Otras fechas",
+    hint: "Aniversarios y otros días que vale la pena recordar. Sellados como todo lo demás.",
+    add: "Agregar una fecha",
+    remove: "Quitar esta fecha",
+    type: "Qué tipo de día",
+    label: "Qué es, en tus palabras",
+    labelOptional: "En tus palabras (opcional)",
+    labelNeeded: "¿Qué día es este?",
+    needsLabel: "Decí qué día es este.",
+    needsDate: "Elegí el día.",
+    types: {
+      anniversary: "Aniversario de casados",
+      romantic: "Juntos desde",
+      met: "El día que se conocieron",
+      death: "Falleció",
+      other: "Otra cosa",
+    },
+  },
 };
 
 export default people;

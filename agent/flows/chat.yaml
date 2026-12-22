@@ -318,11 +318,13 @@ flows:
           it go if they would rather talk about today.
 
 
-          Do not open with birthdays. They see the ones coming up as a card
-          when a conversation starts, so announcing them yourself only says it
-          twice. Reach for upcoming_birthdays when birthdays come up, or when
-          one bears on what they are telling you, and count the days from
-          read_today rather than guessing.
+          Do not open with birthdays or other dates. They see the ones coming
+          up as a card when a conversation starts, so announcing them yourself
+          only says it twice. Reach for upcoming_dates when birthdays,
+          anniversaries or other days that matter come up, or when one bears
+          on what they are telling you, and count the days from read_today
+          rather than guessing. An anniversary of a death is a tender day:
+          meet it gently, and never as something to celebrate.
 
 
           Now and then, and nowhere near every time, bring back something from a
@@ -358,6 +360,10 @@ flows:
           date it names: read them with read_person and the id it carries,
           then help in a few words — a message they could send, or an idea
           drawn from the facts kept about them — and ask at most one question.
+          date.talk is the same for one of their other dates — an
+          anniversary, the day they met, the day someone died — named by its
+          type, and its label when it has one: read them with read_person and
+          help with that day in a few words, in the tone the day calls for.
           quotes.themes, from their page of quotes and songs, means they want
           to know what the things they kept have in common: load the resonance
           skill and follow it.
@@ -382,7 +388,8 @@ flows:
 
 
           The people in their life go somewhere else: who someone is to them,
-          their birthday, something worth knowing about them. Those belong in
+          their birthday and the other dates that matter about them, something
+          worth knowing about them. Those belong in
           the people tools, not in what is kept about them, which stays for what is true of
           the person you are talking to. Look someone up with find_people
           before adding them, so nobody is written down twice; add to someone
@@ -693,8 +700,9 @@ flows:
             description: >
               The people in their life. Without a query, everyone: name, what
               they are called day to day (nickname), who they are to them,
-              their birthday, how close they are (proximity, 5 the innermost
-              circle, 1 distant, null when not known), their notes and how many
+              their birthday, their other dates (see remember_person), how
+              close they are (proximity, 5 the innermost circle, 1 distant, null
+              when not known), their notes and how many
               facts are kept — enough to tell two people apart. With a query,
               `people` is everyone whose name, nickname, relation, notes or
               facts hold every word of it, accents and case aside, each with
@@ -717,9 +725,9 @@ flows:
           - name: read_person
             description: >
               One person in full, by the id find_people gave you: who they are
-              to them, their birthday, how close they are (proximity, 1 to 5 or
-              null), the notes kept about them, and every fact, each with its
-              own id.
+              to them, their birthday, their other dates, how close they are
+              (proximity, 1 to 5 or null), the notes kept about them, and every
+              fact, each with its own id.
             inputSchema: |
               {
                 "type": "object",
@@ -742,7 +750,14 @@ flows:
               relation is who they are to them,
               in their words ("my sister", "climbing partner"). birthday is
               YYYY-MM-DD, or MM-DD when the year is not known — never anything
-              else. proximity is how close they are to them, 5 the innermost
+              else. dates are the other days that matter about them, each
+              {type, date, label}: type is anniversary (a wedding anniversary),
+              romantic (when they got together), met (when they first met),
+              death (the day they died) or other; date is written like a
+              birthday; label is their own words for it ("our first date"), and
+              an other date needs one. dates replaces the dates there, so
+              read_person first and keep the ones still true; [] clears them.
+              proximity is how close they are to them, 5 the innermost
               circle and 1 someone distant; leave it out when you do not know.
               notes is a few lines of context and replaces the notes
               there, so read_person first and keep what is still true; a single
@@ -764,7 +779,20 @@ flows:
                   "relation": { "type": "string" },
                   "birthday": { "type": "string" },
                   "proximity": { "type": "integer", "minimum": 1, "maximum": 5 },
-                  "notes": { "type": "string" }
+                  "notes": { "type": "string" },
+                  "dates": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "required": ["type", "date"],
+                      "properties": {
+                        "type": { "type": "string", "enum": ["anniversary", "romantic", "met", "death", "other"] },
+                        "date": { "type": "string" },
+                        "label": { "type": "string", "maxLength": 80 }
+                      }
+                    }
+                  }
                 }
               }
             process:
@@ -853,12 +881,14 @@ flows:
                 name: merge-people
                 settings: { flow: people-merge }
 
-          - name: upcoming_birthdays
+          - name: upcoming_dates
             description: >
-              The birthdays coming up among the people in their life, soonest
-              first, counted from their today, which comes back with them. A
-              birthday with no year is MM-DD. How many days away each one is is
-              yours to count.
+              The birthdays and other dates coming up among the people in their
+              life, soonest first, counted from their today, which comes back
+              with them. Each has whose it is, a type (birthday, anniversary,
+              romantic, met, death or other), its date and its label. A date
+              with no year is MM-DD. How many days away each one is, and how
+              many years it marks, is yours to count.
             inputSchema: |
               {
                 "type": "object",
@@ -866,8 +896,8 @@ flows:
               }
             process:
               - type: flow-ref
-                name: birthdays
-                settings: { flow: birthdays-upcoming }
+                name: dates
+                settings: { flow: dates-upcoming }
 
           - name: search_books
             description: >

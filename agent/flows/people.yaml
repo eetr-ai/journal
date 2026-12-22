@@ -12,7 +12,13 @@
 # What a tool is told:
 #   vars.subject   whose people these are — the whole access check
 #   vars.dataKey   the key this run seals and opens under, base64, kept nowhere
-#   vars.today     the reader's date, YYYY-MM-DD, which birthdays count from
+#   vars.today     the reader's date, YYYY-MM-DD, which birthdays and dates count from
+#
+# Beside the birthday, a person keeps other dates that matter — an
+# anniversary, the day someone died — as one sealed JSON array of
+# {type, date, label}. Every writer seals a well-formed array, `[]` for none,
+# so opening it is a fromJson; an empty column is a row from before there were
+# dates.
 #
 # Everything about a person is sealed, the birthday included, so nothing here
 # can filter or order by value: every lookup reads all of a person's people and
@@ -49,7 +55,7 @@ flows:
                 settings:
                   connector: db
                   query: |
-                    SELECT id, name, nickname, relation, birthday, notes, proximity, created_at, updated_at
+                    SELECT id, name, nickname, relation, birthday, notes, proximity, dates, created_at, updated_at
                     FROM person
                     WHERE oidc_subject = $1
                     ORDER BY created_at
@@ -106,7 +112,7 @@ flows:
                 settings:
                   connector: db
                   query: |
-                    SELECT id, name, nickname, relation, birthday, notes, proximity, created_at, updated_at
+                    SELECT id, name, nickname, relation, birthday, notes, proximity, dates, created_at, updated_at
                     FROM person
                     WHERE oidc_subject = $1 AND id::text = lower($2)
                   args:
@@ -223,7 +229,7 @@ flows:
           value: '{"deleted": body != null}'
 
   # Add someone written down by hand: {key, name, nickname, relation, birthday,
-  # notes, proximity}. Every field is sealed, an empty one included, so the stored row
+  # notes, proximity, dates}, dates a list of {type, date, label}. Every field is sealed, an empty one included, so the stored row
   # does not say which of them is known.
   - name: person-create
     process:
@@ -240,15 +246,16 @@ flows:
              "relation": "enc1:" + base64.encode(toAes(has(body.relation) ? body.relation : "", base64.decode(vars.dataKey))),
              "birthday": "enc1:" + base64.encode(toAes(has(body.birthday) ? body.birthday : "", base64.decode(vars.dataKey))),
              "notes": "enc1:" + base64.encode(toAes(has(body.notes) ? body.notes : "", base64.decode(vars.dataKey))),
-             "proximity": "enc1:" + base64.encode(toAes(has(body.proximity) ? body.proximity : "", base64.decode(vars.dataKey)))}
+             "proximity": "enc1:" + base64.encode(toAes(has(body.proximity) ? body.proximity : "", base64.decode(vars.dataKey))),
+             "dates": "enc1:" + base64.encode(toAes(toJson(has(body.dates) ? body.dates : []), base64.decode(vars.dataKey)))}
       - type: sql
         name: insert-person
         settings:
           connector: db
           query: |
-            INSERT INTO person (oidc_subject, name, relation, birthday, notes, proximity, nickname)
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
-            RETURNING id, name, nickname, relation, birthday, notes, proximity, created_at, updated_at
+            INSERT INTO person (oidc_subject, name, relation, birthday, notes, proximity, nickname, dates)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            RETURNING id, name, nickname, relation, birthday, notes, proximity, dates, created_at, updated_at
           args:
             - vars.subject
             - vars.sealed.name
@@ -257,6 +264,7 @@ flows:
             - vars.sealed.notes
             - vars.sealed.proximity
             - vars.sealed.nickname
+            - vars.sealed.dates
           single: true
 
   # Replace who someone is, every field at once, the way the form submits it.
@@ -275,7 +283,8 @@ flows:
              "relation": "enc1:" + base64.encode(toAes(has(body.relation) ? body.relation : "", base64.decode(vars.dataKey))),
              "birthday": "enc1:" + base64.encode(toAes(has(body.birthday) ? body.birthday : "", base64.decode(vars.dataKey))),
              "notes": "enc1:" + base64.encode(toAes(has(body.notes) ? body.notes : "", base64.decode(vars.dataKey))),
-             "proximity": "enc1:" + base64.encode(toAes(has(body.proximity) ? body.proximity : "", base64.decode(vars.dataKey)))}
+             "proximity": "enc1:" + base64.encode(toAes(has(body.proximity) ? body.proximity : "", base64.decode(vars.dataKey))),
+             "dates": "enc1:" + base64.encode(toAes(toJson(has(body.dates) ? body.dates : []), base64.decode(vars.dataKey)))}
       - type: sql
         name: update-person
         settings:
@@ -283,9 +292,9 @@ flows:
           query: |
             UPDATE person
             SET name = $3, relation = $4, birthday = $5, notes = $6, proximity = $7, nickname = $8,
-                updated_at = now()
+                dates = $9, updated_at = now()
             WHERE oidc_subject = $1 AND id::text = lower($2)
-            RETURNING id, name, nickname, relation, birthday, notes, proximity, created_at, updated_at
+            RETURNING id, name, nickname, relation, birthday, notes, proximity, dates, created_at, updated_at
           args:
             - vars.subject
             - vars.id
@@ -295,6 +304,7 @@ flows:
             - vars.sealed.notes
             - vars.sealed.proximity
             - vars.sealed.nickname
+            - vars.sealed.dates
           single: true
       - type: if
         name: check-found
@@ -343,7 +353,7 @@ flows:
           # Facts arrive joined on the unit separator, which sealed text — base64
           # behind `enc1:` — never holds; the sql step returns no lists.
           query: |
-            SELECT p.id, p.name, p.nickname, p.relation, p.birthday, p.notes, p.proximity,
+            SELECT p.id, p.name, p.nickname, p.relation, p.birthday, p.notes, p.proximity, p.dates,
                    coalesce(string_agg(f.fact, chr(31) ORDER BY f.created_at), '') AS facts
             FROM person p
             LEFT JOIN person_fact f ON f.person_id = p.id AND f.oidc_subject = p.oidc_subject
@@ -364,6 +374,7 @@ flows:
               "birthday": r.birthday.startsWith("enc1:") ? string(fromAes(base64.decode(r.birthday.substring(5)), base64.decode(vars.dataKey))) : r.birthday,
               "notes": r.notes.startsWith("enc1:") ? string(fromAes(base64.decode(r.notes.substring(5)), base64.decode(vars.dataKey))) : r.notes,
               "proximity": r.proximity.startsWith("enc1:") ? string(fromAes(base64.decode(r.proximity.substring(5)), base64.decode(vars.dataKey))) : r.proximity,
+              "dates": r.dates == "" ? [] : fromJson(r.dates.startsWith("enc1:") ? string(fromAes(base64.decode(r.dates.substring(5)), base64.decode(vars.dataKey))) : r.dates),
               "facts": r.facts.split("\u001f").filter(f, f != "").map(f, f.startsWith("enc1:") ? string(fromAes(base64.decode(f.substring(5)), base64.decode(vars.dataKey))) : f)
             }).sortBy(p, p.name.lowerAscii())
       # Index for index with vars.opened.
@@ -454,7 +465,7 @@ flows:
                 .map(i, vars.opened[i])
                 .map(p, {
                   "id": p.id, "name": p.name, "nickname": p.nickname, "relation": p.relation,
-                  "birthday": p.birthday, "notes": p.notes,
+                  "birthday": p.birthday, "dates": p.dates, "notes": p.notes,
                   "proximity": p.proximity.matches("^[0-9]+$") ? dyn(int(p.proximity)) : null,
                   "facts": size(vars.words) > 0 ? dyn(p.facts) : dyn(size(p.facts))
                 }),
@@ -471,7 +482,7 @@ flows:
         settings:
           connector: db
           query: |
-            SELECT id, name, nickname, relation, birthday, notes, proximity
+            SELECT id, name, nickname, relation, birthday, notes, proximity, dates
             FROM person
             WHERE oidc_subject = $1 AND id::text = lower($2)
           args:
@@ -517,6 +528,7 @@ flows:
                    "birthday": vars.person.birthday.startsWith("enc1:") ? string(fromAes(base64.decode(vars.person.birthday.substring(5)), base64.decode(vars.dataKey))) : vars.person.birthday,
                    "notes": vars.person.notes.startsWith("enc1:") ? string(fromAes(base64.decode(vars.person.notes.substring(5)), base64.decode(vars.dataKey))) : vars.person.notes,
                    "proximity": vars.proximity.matches("^[0-9]+$") ? dyn(int(vars.proximity)) : null,
+                   "dates": vars.person.dates == "" ? [] : fromJson(vars.person.dates.startsWith("enc1:") ? string(fromAes(base64.decode(vars.person.dates.substring(5)), base64.decode(vars.dataKey))) : vars.person.dates),
                    "facts": body.map(f, {
                      "id": f.id,
                      "fact": f.fact.startsWith("enc1:") ? string(fromAes(base64.decode(f.fact.substring(5)), base64.decode(vars.dataKey))) : f.fact
@@ -548,6 +560,26 @@ flows:
               - type: set-payload
                 settings:
                   value: '{"saved": false, "reason": "birthday is YYYY-MM-DD, or MM-DD when the year is not known"}'
+          # Every date has a type from the list and a day the calendar has; an
+          # `other` one is only a date until it is named, so it needs a label.
+          # At most 20 dates, labels at most 80 characters: what the form keeps.
+          - when: >
+              has(body.dates) && !(type(body.dates) == list && size(body.dates) <= 20 && body.dates.all(d,
+                  type(d) == map
+                    && has(d.type) && d.type in ["anniversary", "romantic", "met", "death", "other"]
+                    && has(d.date) && type(d.date) == string
+                    && d.date.matches("^([0-9]{4}-)?(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
+                    && !d.date.matches("(02-3[01]|(0[469]|11)-31)$")
+                    && (!d.date.matches("^[0-9]{4}-02-29$")
+                      || (int(d.date.substring(0, 4)) % 4 == 0
+                        && (int(d.date.substring(0, 4)) % 100 != 0
+                          || int(d.date.substring(0, 4)) % 400 == 0)))
+                    && (!has(d.label) || (type(d.label) == string && size(d.label.trim()) <= 80))
+                    && (d.type != "other" || (has(d.label) && d.label.trim() != ""))))
+            process:
+              - type: set-payload
+                settings:
+                  value: '{"saved": false, "reason": "each date is {type, date, label}: type one of anniversary, romantic, met, death or other; date YYYY-MM-DD, or MM-DD when the year is not known; an other date needs a label; at most 20 dates, each label at most 80 characters"}'
           - when: 'has(body.id) && body.id != ""'
             process:
               - type: set-variable
@@ -560,7 +592,8 @@ flows:
                      "relation": has(body.relation) ? "enc1:" + base64.encode(toAes(body.relation, base64.decode(vars.dataKey))) : "",
                      "birthday": has(body.birthday) ? "enc1:" + base64.encode(toAes(body.birthday, base64.decode(vars.dataKey))) : "",
                      "notes": has(body.notes) ? "enc1:" + base64.encode(toAes(body.notes, base64.decode(vars.dataKey))) : "",
-                     "proximity": has(body.proximity) ? "enc1:" + base64.encode(toAes(string(int(body.proximity)), base64.decode(vars.dataKey))) : ""}
+                     "proximity": has(body.proximity) ? "enc1:" + base64.encode(toAes(string(int(body.proximity)), base64.decode(vars.dataKey))) : "",
+                     "dates": has(body.dates) ? "enc1:" + base64.encode(toAes(toJson(body.dates.map(d, {"type": d.type, "date": d.date, "label": has(d.label) ? d.label.trim() : ""})), base64.decode(vars.dataKey))) : ""}
               - type: sql
                 name: update-person
                 settings:
@@ -573,6 +606,7 @@ flows:
                         notes    = CASE WHEN $6 = '' THEN notes ELSE $6 END,
                         proximity = CASE WHEN $7 = '' THEN proximity ELSE $7 END,
                         nickname = CASE WHEN $8 = '' THEN nickname ELSE $8 END,
+                        dates    = CASE WHEN $9 = '' THEN dates ELSE $9 END,
                         updated_at = now()
                     WHERE oidc_subject = $1 AND id::text = lower($2)
                     RETURNING id, name, proximity
@@ -585,6 +619,7 @@ flows:
                     - vars.sealed.notes
                     - vars.sealed.proximity
                     - vars.sealed.nickname
+                    - vars.sealed.dates
                   single: true
           - when: '!has(body.name) || body.name.trim() == ""'
             process:
@@ -669,14 +704,15 @@ flows:
                            "relation": "enc1:" + base64.encode(toAes(has(vars.args.relation) ? vars.args.relation : "", base64.decode(vars.dataKey))),
                            "birthday": "enc1:" + base64.encode(toAes(has(vars.args.birthday) ? vars.args.birthday : "", base64.decode(vars.dataKey))),
                            "notes": "enc1:" + base64.encode(toAes(has(vars.args.notes) ? vars.args.notes : "", base64.decode(vars.dataKey))),
-                           "proximity": "enc1:" + base64.encode(toAes(has(vars.args.proximity) ? string(int(vars.args.proximity)) : "", base64.decode(vars.dataKey)))}
+                           "proximity": "enc1:" + base64.encode(toAes(has(vars.args.proximity) ? string(int(vars.args.proximity)) : "", base64.decode(vars.dataKey))),
+                           "dates": "enc1:" + base64.encode(toAes(toJson(has(vars.args.dates) ? vars.args.dates.map(d, {"type": d.type, "date": d.date, "label": has(d.label) ? d.label.trim() : ""}) : []), base64.decode(vars.dataKey)))}
                     - type: sql
                       name: insert-person
                       settings:
                         connector: db
                         query: |
-                          INSERT INTO person (oidc_subject, name, relation, birthday, notes, proximity, nickname)
-                          VALUES ($1, $2, $3, $4, $5, $6, $7)
+                          INSERT INTO person (oidc_subject, name, relation, birthday, notes, proximity, nickname, dates)
+                          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                           RETURNING id, name, proximity
                         args:
                           - vars.subject
@@ -686,6 +722,7 @@ flows:
                           - vars.sealed.notes
                           - vars.sealed.proximity
                           - vars.sealed.nickname
+                          - vars.sealed.dates
                         single: true
       # A refusal above already answered; anything else is the row written, or
       # null for an id that named nobody of theirs. Who was saved is named back
@@ -877,7 +914,7 @@ flows:
                     DELETE FROM person g
                     WHERE g.oidc_subject = $1 AND g.id::text = lower($3)
                       AND EXISTS (SELECT 1 FROM person k WHERE k.oidc_subject = $1 AND k.id::text = lower($2))
-                    RETURNING g.name, g.nickname, g.relation, g.birthday, g.notes, g.proximity
+                    RETURNING g.name, g.nickname, g.relation, g.birthday, g.notes, g.proximity, g.dates
                   args:
                     - vars.subject
                     - vars.args.keepId
@@ -896,7 +933,8 @@ flows:
                            "relation": body.relation.startsWith("enc1:") ? string(fromAes(base64.decode(body.relation.substring(5)), base64.decode(vars.dataKey))) : body.relation,
                            "birthday": body.birthday.startsWith("enc1:") ? string(fromAes(base64.decode(body.birthday.substring(5)), base64.decode(vars.dataKey))) : body.birthday,
                            "notes": body.notes.startsWith("enc1:") ? string(fromAes(base64.decode(body.notes.substring(5)), base64.decode(vars.dataKey))) : body.notes,
-                           "proximity": body.proximity.startsWith("enc1:") ? string(fromAes(base64.decode(body.proximity.substring(5)), base64.decode(vars.dataKey))) : body.proximity}}
+                           "proximity": body.proximity.startsWith("enc1:") ? string(fromAes(base64.decode(body.proximity.substring(5)), base64.decode(vars.dataKey))) : body.proximity,
+                           "dates": body.dates == "" ? [] : fromJson(body.dates.startsWith("enc1:") ? string(fromAes(base64.decode(body.dates.substring(5)), base64.decode(vars.dataKey))) : body.dates)}}
 
           - when: "true"
             process:
@@ -934,15 +972,17 @@ flows:
                          "merge": vars.pair.filter(p, p.id == vars.args.mergeId.lowerAscii())[0],
                          "reason": "nothing was merged; ask them whether these are the same person, and call again with confirm: true only if they say yes"}
 
-  # The birthdays coming up, soonest first, counted from the reader's today.
+  # The birthdays and other dates coming up, soonest first, counted from the
+  # reader's today. A birthday comes back as a date of type `birthday`, so one
+  # list answers "what is coming up" whatever kind of day it is.
   #
   # Ordered by month and day alone, rotated so today comes first: a day later
   # in the year than today sorts ahead of one earlier, which comes round next
   # year. No date arithmetic, so a 29 February is simply a day between the 28th
   # and the 1st. How many days away each one is is left to the reader of the
-  # answer, which has today beside it. A birthday not written as YYYY-MM-DD or
+  # answer, which has today beside it. A date not written as YYYY-MM-DD or
   # MM-DD is skipped rather than guessed at.
-  - name: birthdays-upcoming
+  - name: dates-upcoming
     process:
       - type: set-variable
         name: hold-limit
@@ -959,27 +999,42 @@ flows:
         name: select-people
         settings:
           connector: db
-          query: SELECT id, name, nickname, relation, birthday FROM person WHERE oidc_subject = $1
+          query: SELECT id, name, nickname, relation, birthday, dates FROM person WHERE oidc_subject = $1
           args:
             - vars.subject
       - type: set-variable
-        name: open-birthdays
+        name: open-people
         settings:
-          name: dated
+          name: opened
           value: >
             body.map(r, {
               "id": r.id,
               "name": r.name.startsWith("enc1:") ? string(fromAes(base64.decode(r.name.substring(5)), base64.decode(vars.dataKey))) : r.name,
               "nickname": r.nickname.startsWith("enc1:") ? string(fromAes(base64.decode(r.nickname.substring(5)), base64.decode(vars.dataKey))) : r.nickname,
               "relation": r.relation.startsWith("enc1:") ? string(fromAes(base64.decode(r.relation.substring(5)), base64.decode(vars.dataKey))) : r.relation,
-              "birthday": r.birthday.startsWith("enc1:") ? string(fromAes(base64.decode(r.birthday.substring(5)), base64.decode(vars.dataKey))) : r.birthday
-            }).filter(p, p.birthday.matches("^([0-9]{4}-)?[0-9]{2}-[0-9]{2}$"))
+              "birthday": r.birthday.startsWith("enc1:") ? string(fromAes(base64.decode(r.birthday.substring(5)), base64.decode(vars.dataKey))) : r.birthday,
+              "dates": r.dates == "" ? [] : fromJson(r.dates.startsWith("enc1:") ? string(fromAes(base64.decode(r.dates.substring(5)), base64.decode(vars.dataKey))) : r.dates)
+            })
+      # A row per day: the birthday first, then each other date, every one
+      # carrying who it belongs to.
+      - type: set-variable
+        name: list-days
+        settings:
+          name: dated
+          value: >
+            vars.opened.map(p,
+                ([{"type": "birthday", "date": p.birthday, "label": ""}] + p.dates).map(d, {
+                  "id": p.id, "name": p.name, "nickname": p.nickname, "relation": p.relation,
+                  "type": d.type, "date": d.date, "label": has(d.label) ? d.label : ""
+                }))
+              .flatten()
+              .filter(d, d.date.matches("^([0-9]{4}-)?[0-9]{2}-[0-9]{2}$"))
       - type: set-payload
         name: soonest-first
         settings:
           value: >
             {"today": has(vars.today) ? vars.today : "",
-             "upcoming": vars.dated.sortBy(p,
-                 (p.birthday.substring(size(p.birthday) - 5) >= vars.fromDay ? "0" : "1")
-                 + p.birthday.substring(size(p.birthday) - 5))
+             "upcoming": vars.dated.sortBy(d,
+                 (d.date.substring(size(d.date) - 5) >= vars.fromDay ? "0" : "1")
+                 + d.date.substring(size(d.date) - 5))
                .slice(0, int(math.least(vars.soonest, size(vars.dated))))}

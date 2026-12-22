@@ -1,8 +1,10 @@
+import { yearOf } from "./day_of_year";
 import { birthdayParts, proximityRank } from "./rules";
 import type { OpenedPerson } from "./types";
 
 /**
- * When a birthday next comes round, counted from the reader's today.
+ * When a birthday, or any other day kept about someone, next comes round,
+ * counted from the reader's today.
  *
  * Calendar days in UTC on both sides, so no zone and no daylight-saving change
  * moves a birthday onto the wrong day. A 29 February outside a leap year falls
@@ -78,7 +80,7 @@ export function birthdayIn(birthday: string, locale: string): string {
     return birthday;
   }
 
-  const year = bornIn(birthday);
+  const year = yearOf(birthday);
   const at = new Date(Date.UTC(year ?? LEAP_YEAR, parts.month - 1, parts.day));
 
   try {
@@ -91,77 +93,4 @@ export function birthdayIn(birthday: string, locale: string): string {
   } catch {
     return birthday;
   }
-}
-
-/** The year in a well-formed birthday, or null for MM-DD. */
-function bornIn(birthday: string): number | null {
-  return birthday.length > "MM-DD".length ? Number(birthday.slice(0, "YYYY".length)) : null;
-}
-
-/** A person as far as their birthday needs them opened. */
-export type Readable = Pick<OpenedPerson, "name" | "relation" | "birthday">;
-
-/** A birthday on its way. */
-export interface Upcoming extends Ranked {
-  id: string;
-  person: Readable;
-  days: number;
-  /** The day it falls on, YYYY-MM-DD. */
-  on: string;
-  /** The age it brings, or null when the year they were born is not known. */
-  turns: number | null;
-}
-
-function dayAfter(today: string, days: number): string {
-  const [year, month, day] = today.split("-").map(Number);
-
-  return new Date(Date.UTC(year, month - 1, day + days))
-    .toISOString()
-    .slice(0, "YYYY-MM-DD".length);
-}
-
-function turning(birthday: string, on: string): number | null {
-  const born = bornIn(birthday);
-  const age = born === null ? 0 : Number(on.slice(0, "YYYY".length)) - born;
-
-  // A year of birth still to come is a typo, not an age.
-  return age > 0 ? age : null;
-}
-
-/** The birthdays from today through `within` days on, soonest first. */
-export function upcoming(
-  people: { id: string; person: Readable }[],
-  today: string,
-  within: number,
-): Upcoming[] {
-  const ret: Upcoming[] = [];
-
-  for (const { id, person } of people) {
-    const days = daysUntil(person.birthday, today);
-
-    if (days !== null && days <= within) {
-      const on = dayAfter(today, days);
-
-      ret.push({ id, person, days, on, turns: turning(person.birthday, on) });
-    }
-  }
-
-  return ret.toSorted(soonestFirst);
-}
-
-/** Whose birthday falls on a day, by the same rule `daysUntil` counts with. */
-export function birthdaysOn<T extends { person: Readable }>(people: T[], date: string): T[] {
-  return people.filter(({ person }) => daysUntil(person.birthday, date) === 0);
-}
-
-/** The day a birthday falls on, as a reader says it: "Sunday, 25 October". */
-export function birthdayOn(on: string, locale: string): string {
-  const [year, month, day] = on.split("-").map(Number);
-
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
 }

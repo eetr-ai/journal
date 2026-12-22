@@ -102,10 +102,13 @@ the agent in Postgres.
   input in OpenRouter's catalogue, which the agent's `GET /capabilities` asks.
 - **People.** The people in a person's life — who they are to them, a birthday
   (`YYYY-MM-DD`, or `MM-DD` without a year), how close they are (1 distant to 5
-  the inner circle, or not known), notes, and facts worth knowing — in `person`
-  and `person_fact`, every field sealed under the same key as the entries,
-  birthday included. The agent keeps them quietly through its people tools; a
-  new conversation opens on a card of the birthdays in the next two weeks, each
+  the inner circle, or not known), other dates that matter (a wedding
+  anniversary, when they got together or met, the day they died, or anything
+  else with a label, kept as one sealed JSON array), notes, and facts worth
+  knowing — in `person` and `person_fact`, every field sealed under the same
+  key as the entries, birthday included. The agent keeps them quietly through
+  its people tools; a new conversation opens on a card of the birthdays and
+  other dates in the next two weeks, each marked by the kind of day it is and
   with a button that asks the agent for help with it; the People page (user
   menu) lists them by upcoming birthday, the closer first among equals, and
   edits them, all opened in the browser. Being sealed, nobody is looked up by

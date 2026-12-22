@@ -132,6 +132,11 @@ const tools = {
     done: "Checked for birthdays",
     failed: "Could not check for birthdays",
   },
+  upcoming_dates: {
+    running: "Checking the dates coming up...",
+    done: "Checked the dates coming up",
+    failed: "Could not check the dates coming up",
+  },
   other: {
     running: "Looking something up...",
     done: "Looked something up",

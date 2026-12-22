@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { CakeIcon, GiftIcon } from "@phosphor-icons/react";
+import { CalendarHeartIcon } from "@phosphor-icons/react";
 import { useChatSender } from "@/features/chat/chat_sender";
-import { birthdayOn, type Upcoming } from "@/features/people/birthdays";
+import { OCCASION_ICONS } from "@/features/people/date_icons";
+import { dayOn, type Upcoming } from "@/features/people/upcoming";
 import { useViewHref } from "@/features/shell/use_view_href";
 import WidgetFrame, { WIDGET_BUTTON, WIDGET_PRIMARY } from "./widget_frame";
 import { OWN_BIRTHDAY_ID } from "../use_upcoming_birthdays";
@@ -21,7 +22,10 @@ export interface BirthdaysWidgetOptions {
   t: Dictionary;
 }
 
-/** Birthdays coming up as a card, each one a way to ask the journal for help with it. */
+/**
+ * Birthdays and other dates coming up as a card, each one a way to ask the
+ * journal for help with it.
+ */
 export default function BirthdaysWidget(options: BirthdaysWidgetOptions) {
   const href = useViewHref();
   const t = options.t.widgets.birthdays;
@@ -33,14 +37,16 @@ export default function BirthdaysWidget(options: BirthdaysWidgetOptions) {
           {t.everyone}
         </Link>
       }
-      icon={<CakeIcon className="shrink-0 text-brand-strong" size={ICON_SIZE} weight="fill" />}
+      icon={
+        <CalendarHeartIcon className="shrink-0 text-brand-strong" size={ICON_SIZE} weight="fill" />
+      }
       label={<span className="font-semibold text-brand-strong">{t.label}</span>}
     >
       <ul className="flex flex-col divide-y divide-border">
         {options.birthdays.map((birthday) => (
           <BirthdayRow
             birthday={birthday}
-            key={birthday.id}
+            key={birthday.key}
             locale={options.locale}
             t={options.t}
           />
@@ -64,20 +70,60 @@ interface BirthdayRowOptions {
   t: Dictionary;
 }
 
-function turnsText(birthday: Upcoming, t: Dictionary["widgets"]["birthdays"]): string {
-  const age = String(birthday.turns);
+// What the day is, beyond its icon: a birthday says the age it brings, any
+// other day its label, or its kind, and how many years it marks.
+function aboutText(upcoming: Upcoming, t: Dictionary): string {
+  const { occasion, years } = upcoming;
+  const card = t.widgets.birthdays;
 
-  return format(birthday.id === OWN_BIRTHDAY_ID ? t.youTurn : t.turns, { age });
+  if (occasion.type === "birthday") {
+    const age = String(years);
+
+    return years === null
+      ? ""
+      : format(upcoming.id === OWN_BIRTHDAY_ID ? card.youTurn : card.turns, { age });
+  }
+
+  const what = occasion.label || t.people.dates.types[occasion.type];
+  const span = years === 1 ? card.oneYear : format(card.years, { years: String(years) });
+
+  return years === null ? what : `${what} · ${span}`;
+}
+
+interface TalkOptions {
+  upcoming: Upcoming;
+  t: Dictionary["widgets"]["birthdays"];
+}
+
+// The reader's own birthday has nobody to plan for.
+function Talk(options: TalkOptions) {
+  const { tap } = useChatSender();
+  const { id, occasion, days, on } = options.upcoming;
+  const widget = occasion.type === "birthday" ? "birthday" : "date";
+
+  if (id === OWN_BIRTHDAY_ID) {
+    return null;
+  }
+
+  return (
+    <button
+      className={`shrink-0 ${days === 0 ? WIDGET_PRIMARY : WIDGET_BUTTON}`}
+      onClick={() => void tap({ widget, act: "talk", id, date: on })}
+      type="button"
+    >
+      {occasion.type === "death" ? options.t.remember : options.t.talk}
+    </button>
+  );
 }
 
 // Today's are the ones that cannot wait, so they carry the highlight and the
-// card's one primary button. The reader's own has nobody to plan for.
+// card's one primary button.
 function BirthdayRow(options: BirthdayRowOptions) {
-  const { tap } = useChatSender();
-  const { id, person, days, on, turns } = options.birthday;
+  const { person, occasion, days, on } = options.birthday;
   const t = options.t.widgets.birthdays;
   const today = days === 0;
-  const Glyph = today ? CakeIcon : GiftIcon;
+  const Glyph = OCCASION_ICONS[occasion.type];
+  const about = aboutText(options.birthday, options.t);
 
   return (
     <li className="flex items-center gap-3 py-2">
@@ -100,24 +146,16 @@ function BirthdayRow(options: BirthdayRowOptions) {
             {whenText(days, t)}
           </span>
           {" · "}
-          <time dateTime={on}>{birthdayOn(on, options.locale)}</time>
-          {turns === null ? null : (
+          <time dateTime={on}>{dayOn(on, options.locale)}</time>
+          {about ? (
             <>
               {" · "}
-              <span className="whitespace-nowrap">{turnsText(options.birthday, t)}</span>
+              <span>{about}</span>
             </>
-          )}
+          ) : null}
         </span>
       </span>
-      {id === OWN_BIRTHDAY_ID ? null : (
-        <button
-          className={`shrink-0 ${today ? WIDGET_PRIMARY : WIDGET_BUTTON}`}
-          onClick={() => void tap({ widget: "birthday", act: "talk", id, date: on })}
-          type="button"
-        >
-          {t.talk}
-        </button>
-      )}
+      <Talk t={t} upcoming={options.birthday} />
     </li>
   );
 }

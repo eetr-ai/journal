@@ -17,7 +17,7 @@ cases:
         - body.name == "Marta"
         - body.proximity == 2
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         records:
           - input:
               that:
@@ -27,6 +27,7 @@ cases:
                 - vars.sealed.proximity.startsWith("enc1:")
                 # Not given, and still sealed: the row does not say it is empty.
                 - vars.sealed.notes.startsWith("enc1:")
+                - string(fromAes(base64.decode(vars.sealed.dates.substring(5)), base64.decode(vars.dataKey))) == "[]"
 
   # The full name and what they are called, both sealed.
   - name: someone added with a nickname keeps it beside the full name
@@ -38,7 +39,7 @@ cases:
         - body.saved == true
         - body.name == "Camila Pérez"
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         records:
           - input:
               that:
@@ -53,7 +54,7 @@ cases:
         - body.saved == true
         - body.proximity == null
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         records:
           - input:
               that:
@@ -68,7 +69,7 @@ cases:
         - body.saved == false
         - body.reason.contains("name")
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 0
 
   - name: a name of only spaces is no name
@@ -92,7 +93,7 @@ cases:
         name: Written down
         proximity: 4
     spies:
-      person-remember.new-or-known[1].update-person:
+      person-remember.new-or-known[2].update-person:
         records:
           - input:
               that:
@@ -100,6 +101,7 @@ cases:
                 - vars.sealed.nickname == ""
                 - vars.sealed.notes == ""
                 - vars.sealed.proximity == ""
+                - vars.sealed.dates == ""
                 - vars.sealed.birthday.startsWith("enc1:")
 
   # Given as a double, the way a number in a model's JSON arrives, and sealed
@@ -115,7 +117,7 @@ cases:
         name: Written down
         proximity: 2
     spies:
-      person-remember.new-or-known[1].update-person:
+      person-remember.new-or-known[2].update-person:
         records:
           - input:
               that:
@@ -133,7 +135,7 @@ cases:
       that:
         - body.saved == true
     spies:
-      person-remember.new-or-known[1].update-person:
+      person-remember.new-or-known[2].update-person:
         records:
           - input:
               that:
@@ -168,7 +170,7 @@ cases:
         - body.saved == false
         - body.reason.contains("YYYY-MM-DD")
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 0
 
   - name: a day past the end of its month is refused
@@ -180,7 +182,7 @@ cases:
         - body.saved == false
         - body.reason.contains("YYYY-MM-DD")
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 0
 
   - name: a thirteenth month is refused
@@ -191,7 +193,7 @@ cases:
       that:
         - body.saved == false
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 0
 
   - name: 29 February of a year that is not a leap year is refused
@@ -202,7 +204,7 @@ cases:
       that:
         - body.saved == false
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 0
 
   # Divisible by 4 and by 100 but not by 400.
@@ -214,7 +216,7 @@ cases:
       that:
         - body.saved == false
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 0
 
   - name: an impossible birthday is not written over someone known
@@ -226,7 +228,7 @@ cases:
         - body.saved == false
         - body.reason.contains("YYYY-MM-DD")
     spies:
-      person-remember.new-or-known[1].update-person:
+      person-remember.new-or-known[2].update-person:
         count: 0
 
   - name: 29 February of a leap year is kept
@@ -237,7 +239,7 @@ cases:
       that:
         - body.saved == true
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         records:
           - input:
               that:
@@ -253,5 +255,131 @@ cases:
       that:
         - body.saved == true
     spies:
-      person-remember.new-or-known[3].check-namesakes[else].insert-person:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 1
+
+  # Every date is kept as {type, date, label}, a label filled in as empty and
+  # trimmed when given, all of it in one sealed value.
+  - name: someone new is added with the dates that matter about them
+    input:
+      data:
+        name: Rosa
+        dates:
+          - { type: anniversary, date: "2015-09-12" }
+          - { type: other, date: "06-20", label: "  the day she moved here " }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == true
+    spies:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
+        records:
+          - input:
+              that:
+                - '!vars.sealed.dates.contains("anniversary")'
+                - >
+                  fromJson(string(fromAes(base64.decode(vars.sealed.dates.substring(5)), base64.decode(vars.dataKey))))
+                    == [{"type": "anniversary", "date": "2015-09-12", "label": ""},
+                        {"type": "other", "date": "06-20", "label": "the day she moved here"}]
+
+  # Only the dates are given, so only they change; [] would clear them.
+  - name: changing someone's dates replaces them and leaves the rest
+    input:
+      data: { id: eeeeeeee-0000-4000-8000-000000000013, dates: [{ type: death, date: "2019-03-02", label: "Abuela" }] }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      body:
+        saved: true
+        id: eeeeeeee-0000-4000-8000-000000000013
+        name: Written down
+        proximity: 4
+    spies:
+      person-remember.new-or-known[2].update-person:
+        records:
+          - input:
+              that:
+                - vars.sealed.name == ""
+                - vars.sealed.birthday == ""
+                - >
+                  fromJson(string(fromAes(base64.decode(vars.sealed.dates.substring(5)), base64.decode(vars.dataKey))))
+                    == [{"type": "death", "date": "2019-03-02", "label": "Abuela"}]
+
+  - name: a date of a type not on the list is refused
+    input:
+      data: { name: Someone, dates: [{ type: graduation, date: "2010-12-01" }] }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+        - body.reason.contains("anniversary, romantic, met, death or other")
+    spies:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
+        count: 0
+
+  - name: a date the calendar does not have is refused
+    input:
+      data: { name: Someone, dates: [{ type: met, date: "2023-02-29" }] }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+        - body.reason.contains("YYYY-MM-DD")
+    spies:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
+        count: 0
+
+  - name: an other date with nothing to call it is refused
+    input:
+      data: { id: eeeeeeee-0000-4000-8000-000000000012, dates: [{ type: other, date: "04-01", label: "  " }] }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+        - body.reason.contains("label")
+    spies:
+      person-remember.new-or-known[2].update-person:
+        count: 0
+
+  - name: dates that are not a list are refused
+    input:
+      data: { name: Someone, dates: "2015-09-12" }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+    spies:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
+        count: 0
+
+  - name: more dates than the form keeps are refused
+    input:
+      data:
+        name: Someone
+        dates: [
+          { type: met, date: "01-01" }, { type: met, date: "01-02" }, { type: met, date: "01-03" },
+          { type: met, date: "01-04" }, { type: met, date: "01-05" }, { type: met, date: "01-06" },
+          { type: met, date: "01-07" }, { type: met, date: "01-08" }, { type: met, date: "01-09" },
+          { type: met, date: "01-10" }, { type: met, date: "01-11" }, { type: met, date: "01-12" },
+          { type: met, date: "01-13" }, { type: met, date: "01-14" }, { type: met, date: "01-15" },
+          { type: met, date: "01-16" }, { type: met, date: "01-17" }, { type: met, date: "01-18" },
+          { type: met, date: "01-19" }, { type: met, date: "01-20" }, { type: met, date: "01-21" }
+        ]
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+        - body.reason.contains("at most 20")
+    spies:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
+        count: 0
+
+  - name: a label longer than the form keeps is refused
+    input:
+      data: { id: eeeeeeee-0000-4000-8000-000000000012, dates: [{ type: other, date: "04-01", label: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }] }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+    spies:
+      person-remember.new-or-known[2].update-person:
+        count: 0

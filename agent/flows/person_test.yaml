@@ -60,6 +60,7 @@ cases:
         - string(fromAes(base64.decode(body.proximity.substring(5)), base64.decode("ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE="))) == "2"
         # Cleared rather than kept: the form submits the whole person.
         - string(fromAes(base64.decode(body.birthday.substring(5)), base64.decode("ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE="))) == ""
+        - string(fromAes(base64.decode(body.dates.substring(5)), base64.decode("ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE="))) == "[]"
 
   - name: another person's people are not replaced, and not admitted to exist
     input:

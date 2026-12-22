@@ -1,4 +1,6 @@
 import { isAgentKey } from "@/features/vault/rules";
+import { dayParts } from "./day_of_year";
+import { datesFrom, datesProblem, tidyDates, type DateIssueCode, type PersonDate } from "./dates";
 
 /**
  * Every rule about what a person and a fact may be, in one place the form and
@@ -6,7 +8,7 @@ import { isAgentKey } from "@/features/vault/rules";
  * none of it.
  */
 
-export type PersonIssueCode = "required" | "tooLong" | "badBirthday" | "notAllowed";
+export type PersonIssueCode = DateIssueCode | "badBirthday";
 
 /** A person as the form submits them, in the clear. */
 export interface PersonDraft {
@@ -17,7 +19,12 @@ export interface PersonDraft {
   notes: string;
   /** "1".."5", 5 the innermost circle, or empty when not known. */
   proximity: string;
+  /** The other days that matter about them. */
+  dates: PersonDate[];
 }
+
+/** The fields of a draft that are a line of text. */
+export type TextField = Exclude<keyof PersonDraft, "dates">;
 
 export type PersonIssues = Partial<Record<keyof PersonDraft, PersonIssueCode>>;
 
@@ -39,6 +46,7 @@ export const EMPTY_DRAFT: PersonDraft = {
   birthday: "",
   notes: "",
   proximity: "",
+  dates: [],
 };
 
 /** Closest first, the order the form offers them in. */
@@ -51,14 +59,6 @@ const MAX_RELATION = 120;
 const MAX_NICKNAME = 60;
 const MAX_NOTES = 4_000;
 export const MAX_FACT = 1_000;
-
-const MONTHS = 12;
-// Where a birthday with no year is checked: a leap year, so 29 February is a
-// day it can fall on.
-const LEAP_YEAR = 2000;
-
-// YYYY-MM-DD, or MM-DD when the year is not known.
-const BIRTHDAY = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/u;
 
 // Ids are UUIDs, minted by Postgres.
 const PERSON_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -76,29 +76,8 @@ export function isPersonId(value: unknown): value is string {
   return typeof value === "string" && PERSON_ID.test(value);
 }
 
-function isCalendarDay(year: number, month: number, day: number): boolean {
-  if (month < 1 || month > MONTHS || day < 1) {
-    return false;
-  }
-
-  // Date.UTC rolls a day that does not exist into the next month.
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDate() === day;
-}
-
 /** Month and day of a well-formed birthday, or null. Empty is not one. */
-export function birthdayParts(value: string): { month: number; day: number } | null {
-  const match = BIRTHDAY.exec(value);
-
-  if (!match) {
-    return null;
-  }
-
-  const year = match[1] === undefined ? LEAP_YEAR : Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-
-  return isCalendarDay(year, month, day) ? { month, day } : null;
-}
+export const birthdayParts = dayParts;
 
 function birthday(value: string): PersonIssueCode | undefined {
   if (value.trim() === "") {
@@ -130,6 +109,7 @@ export function validatePerson(draft: PersonDraft): PersonIssues {
     ["birthday", birthday(draft.birthday)],
     ["notes", text(draft.notes, MAX_NOTES, false)],
     ["proximity", proximity(draft.proximity)],
+    ["dates", datesProblem(draft.dates)],
   ];
 
   for (const [field, code] of found) {
@@ -150,6 +130,7 @@ export function tidyDraft(draft: PersonDraft): PersonDraft {
     birthday: draft.birthday.trim(),
     notes: draft.notes.trim(),
     proximity: draft.proximity.trim(),
+    dates: tidyDates(draft.dates),
   };
 }
 
@@ -160,8 +141,9 @@ function draftFrom(value: unknown): PersonDraft | null {
 
   const candidate = value as Record<string, unknown>;
   const fields = ["name", "nickname", "relation", "birthday", "notes", "proximity"] as const;
+  const dates = datesFrom(candidate.dates);
 
-  if (!fields.every((field) => typeof candidate[field] === "string")) {
+  if (!dates || !fields.every((field) => typeof candidate[field] === "string")) {
     return null;
   }
 
@@ -172,6 +154,7 @@ function draftFrom(value: unknown): PersonDraft | null {
     birthday: candidate.birthday as string,
     notes: candidate.notes as string,
     proximity: candidate.proximity as string,
+    dates,
   };
 }
 
