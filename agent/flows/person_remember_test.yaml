@@ -350,3 +350,36 @@ cases:
     spies:
       person-remember.new-or-known[4].check-namesakes[else].insert-person:
         count: 0
+
+  - name: more dates than the form keeps are refused
+    input:
+      data:
+        name: Someone
+        dates: [
+          { type: met, date: "01-01" }, { type: met, date: "01-02" }, { type: met, date: "01-03" },
+          { type: met, date: "01-04" }, { type: met, date: "01-05" }, { type: met, date: "01-06" },
+          { type: met, date: "01-07" }, { type: met, date: "01-08" }, { type: met, date: "01-09" },
+          { type: met, date: "01-10" }, { type: met, date: "01-11" }, { type: met, date: "01-12" },
+          { type: met, date: "01-13" }, { type: met, date: "01-14" }, { type: met, date: "01-15" },
+          { type: met, date: "01-16" }, { type: met, date: "01-17" }, { type: met, date: "01-18" },
+          { type: met, date: "01-19" }, { type: met, date: "01-20" }, { type: met, date: "01-21" }
+        ]
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+        - body.reason.contains("at most 20")
+    spies:
+      person-remember.new-or-known[4].check-namesakes[else].insert-person:
+        count: 0
+
+  - name: a label longer than the form keeps is refused
+    input:
+      data: { id: eeeeeeee-0000-4000-8000-000000000012, dates: [{ type: other, date: "04-01", label: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }] }
+      vars: { subject: dolphin-people-write, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.saved == false
+    spies:
+      person-remember.new-or-known[2].update-person:
+        count: 0

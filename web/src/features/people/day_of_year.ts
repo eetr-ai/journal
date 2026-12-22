@@ -16,8 +16,13 @@ function isCalendarDay(year: number, month: number, day: number): boolean {
     return false;
   }
 
-  // Date.UTC rolls a day that does not exist into the next month.
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDate() === day;
+  // A day that does not exist rolls into the next month. setUTCFullYear, not
+  // Date.UTC, which reads years 0–99 as 1900–1999.
+  const at = new Date(0);
+
+  at.setUTCFullYear(year, month - 1, day);
+
+  return at.getUTCDate() === day;
 }
 
 /** Month and day of a well-formed day, or null. Empty is not one. */

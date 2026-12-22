@@ -782,13 +782,14 @@ flows:
                   "notes": { "type": "string" },
                   "dates": {
                     "type": "array",
+                    "maxItems": 20,
                     "items": {
                       "type": "object",
                       "required": ["type", "date"],
                       "properties": {
                         "type": { "type": "string", "enum": ["anniversary", "romantic", "met", "death", "other"] },
                         "date": { "type": "string" },
-                        "label": { "type": "string" }
+                        "label": { "type": "string", "maxLength": 80 }
                       }
                     }
                   }

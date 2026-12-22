@@ -46,7 +46,8 @@ export function dateProblem(entry: PersonDate): DateIssueCode | null {
     return "required";
   }
 
-  return entry.label.length > MAX_LABEL ? "tooLong" : null;
+  // Counted in code points, as the agent counts it, so both refuse the same labels.
+  return [...entry.label.trim()].length > MAX_LABEL ? "tooLong" : null;
 }
 
 /** The first problem among someone's dates, or undefined when all can be kept. */

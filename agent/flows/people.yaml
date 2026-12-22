@@ -562,8 +562,9 @@ flows:
                   value: '{"saved": false, "reason": "birthday is YYYY-MM-DD, or MM-DD when the year is not known"}'
           # Every date has a type from the list and a day the calendar has; an
           # `other` one is only a date until it is named, so it needs a label.
+          # At most 20 dates, labels at most 80 characters: what the form keeps.
           - when: >
-              has(body.dates) && !(type(body.dates) == list && body.dates.all(d,
+              has(body.dates) && !(type(body.dates) == list && size(body.dates) <= 20 && body.dates.all(d,
                   type(d) == map
                     && has(d.type) && d.type in ["anniversary", "romantic", "met", "death", "other"]
                     && has(d.date) && type(d.date) == string
@@ -573,12 +574,12 @@ flows:
                       || (int(d.date.substring(0, 4)) % 4 == 0
                         && (int(d.date.substring(0, 4)) % 100 != 0
                           || int(d.date.substring(0, 4)) % 400 == 0)))
-                    && (!has(d.label) || type(d.label) == string)
+                    && (!has(d.label) || (type(d.label) == string && size(d.label.trim()) <= 80))
                     && (d.type != "other" || (has(d.label) && d.label.trim() != ""))))
             process:
               - type: set-payload
                 settings:
-                  value: '{"saved": false, "reason": "each date is {type, date, label}: type one of anniversary, romantic, met, death or other; date YYYY-MM-DD, or MM-DD when the year is not known; an other date needs a label"}'
+                  value: '{"saved": false, "reason": "each date is {type, date, label}: type one of anniversary, romantic, met, death or other; date YYYY-MM-DD, or MM-DD when the year is not known; an other date needs a label; at most 20 dates, each label at most 80 characters"}'
           - when: 'has(body.id) && body.id != ""'
             process:
               - type: set-variable
