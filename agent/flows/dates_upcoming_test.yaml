@@ -1,0 +1,75 @@
+# See people_test.yaml. This suite owns the tool that says which birthdays and
+# other dates are coming up. The fixtures' birthdays are 10-25, 11-02 (with a
+# year), 03-14 and 10-23; carla has none and Fede's is not a date. carla is
+# remembered on 2020-10-24, the day she died, and Ana has an anniversary on 06-15.
+flow: dates-upcoming
+
+env:
+  POSTGRES_DSN: postgres://journal:journal@localhost:5432/journal?sslmode=disable
+
+cases:
+  # Diego's birthday and the day carla died have just gone, so they are last
+  # rather than ahead of Ana's anniversary: the year turns before they come
+  # round again.
+  - name: soonest first, today's first of all, the ones just gone at the end
+    input:
+      data: { limit: 10 }
+      vars:
+        subject: dolphin-people
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        today: "2026-10-25"
+    expect:
+      that:
+        - body.today == "2026-10-25"
+        - body.upcoming.map(p, p.name) == ["Elena", "Ana Torres", "Bruno", "Ana Torres", "Diego", "carla"]
+        - body.upcoming.map(p, p.type) == ["birthday", "birthday", "birthday", "anniversary", "birthday", "death"]
+        - body.upcoming[1].date == "1990-11-02"
+        - body.upcoming[1].relation == "my sister"
+        - body.upcoming[3].label == "with Pablo"
+
+  - name: a day that is not a birthday comes up with whose it is
+    input:
+      data: { limit: 1 }
+      vars:
+        subject: dolphin-people
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        today: "2026-10-24"
+    expect:
+      that:
+        - body.upcoming.size() == 1
+        - body.upcoming[0].id == "eeeeeeee-0000-4000-8000-000000000003"
+        - body.upcoming[0].type == "death"
+        - body.upcoming[0].date == "2020-10-24"
+
+  - name: counted from the reader's today, not from any other
+    input:
+      data: {}
+      vars:
+        subject: dolphin-people
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        today: "2026-12-31"
+    expect:
+      that:
+        - body.upcoming.map(p, p.name) == ["Bruno", "Ana Torres", "Diego", "carla", "Elena"]
+
+  - name: a limit keeps the soonest
+    input:
+      data: { limit: 2 }
+      vars:
+        subject: dolphin-people
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        today: "2026-10-23"
+    expect:
+      that:
+        - body.upcoming.map(p, p.name) == ["Diego", "carla"]
+
+  - name: only their own people's dates
+    input:
+      data: {}
+      vars:
+        subject: dolphin-people-other
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        today: "2026-10-25"
+    expect:
+      that:
+        - body.upcoming.map(p, p.name) == ["Not yours"]
