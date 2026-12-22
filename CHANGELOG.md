@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.28](https://github.com/eetr-ai/journal/compare/v0.0.27...v0.0.28) (2026-12-22)
+
+
+### Features
+
+* **people:** important dates beyond birthdays, sealed, with an icon per kind ([#100](https://github.com/eetr-ai/journal/issues/100)) ([1427961](https://github.com/eetr-ai/journal/commit/142796174064345cdd7e15b1fb6ba0640c1d1560))
+
 ## [0.0.27](https://github.com/eetr-ai/journal/compare/v0.0.26...v0.0.27) (2026-12-17)
 
 
