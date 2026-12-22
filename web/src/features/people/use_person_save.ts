@@ -12,7 +12,7 @@ export interface PersonSave {
   issues: PersonIssues;
   status: SaveStatus;
   pending: boolean;
-  edit: (field: keyof PersonDraft, value: string) => void;
+  edit: <K extends keyof PersonDraft>(field: K, value: PersonDraft[K]) => void;
   submit: () => void;
 }
 
@@ -35,7 +35,7 @@ export function usePersonSave(
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [pending, startTransition] = useTransition();
 
-  function edit(field: keyof PersonDraft, value: string) {
+  function edit<K extends keyof PersonDraft>(field: K, value: PersonDraft[K]) {
     setDraft({ ...draft, [field]: value });
     setIssues({ ...issues, [field]: undefined });
     setStatus("idle");

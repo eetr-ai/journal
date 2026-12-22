@@ -143,7 +143,6 @@ const es: Dictionary = {
       next: "Mes siguiente",
       written: "Algo escrito",
       nothing: "Nada escrito",
-      birthday: "Cumpleaños: {names}",
     },
   },
 
@@ -308,6 +307,7 @@ const es: Dictionary = {
     badEmail: "Eso no parece una dirección de correo",
     badTimezone: "Esa zona horaria no la conoce este navegador",
     badBirthday: "Ese no es un día del año",
+    badDate: "Ese no es un día del año",
   },
 };
 

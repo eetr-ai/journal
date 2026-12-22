@@ -16,7 +16,7 @@ import type { WidgetsDictionary } from "@/i18n/en_widgets";
  * `talk`, `write` and `add` ask for an answer. `open` is only something the
  * agent should know, and waits for the next thing the reader says.
  *
- * A memory tap names its entry, and a birthday tap its person, by id: what
+ * A memory tap names its entry, and a birthday or date tap its person, by id: what
  * they hold is sealed and stays out of the line. An add tap names what it adds
  * by its title, who it is by and how it begins: enough for the agent to find
  * that one card in what it said, even beside another from the same author or
@@ -34,10 +34,11 @@ export type Tap =
       date: string;
     }
   | {
-      widget: "birthday";
+      /** A birthday, or one of someone's other dates; which kind stays out of the line. */
+      widget: "birthday" | "date";
       act: "talk";
       id: string;
-      /** The day the birthday falls on. */
+      /** The day it falls on. */
       date: string;
     }
   | {
@@ -56,7 +57,8 @@ export type Tap =
 
 const MEMORY_LINE =
   /^\[tap memory\.(talk|write|open) id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
-const BIRTHDAY_LINE = /^\[tap birthday\.talk id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
+const BIRTHDAY_LINE =
+  /^\[tap (birthday|date)\.talk id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
 const THEMES_LINE = "[tap quotes.themes]";
 const ADD_LINE =
   /^\[tap (quote|lyrics)\.add title="([^"\]\n]*)" by="([^"\]\n]*)" start="([^"\]\n]*)"\]$/u;
@@ -70,6 +72,7 @@ export function tapLine(tap: Tap): string {
   switch (tap.widget) {
     case "memory":
     case "birthday":
+    case "date":
       return `[tap ${tap.widget}.${tap.act} id=${tap.id} date=${tap.date}]`;
     case "quotes":
       return THEMES_LINE;
@@ -97,8 +100,13 @@ function memoryFrom(line: string): Tap | null {
 function birthdayFrom(line: string): Tap | null {
   const birthday = BIRTHDAY_LINE.exec(line);
 
-  return birthday && isPersonId(birthday[1]) && isRealDay(birthday[2])
-    ? { widget: "birthday", act: "talk", id: birthday[1], date: birthday[2] }
+  return birthday && isPersonId(birthday[2]) && isRealDay(birthday[3])
+    ? {
+        widget: birthday[1] as "birthday" | "date",
+        act: "talk",
+        id: birthday[2],
+        date: birthday[3],
+      }
     : null;
 }
 
@@ -163,6 +171,8 @@ export function tapText(tap: Tap, t: WidgetsDictionary["taps"], locale: string):
       return format(t[tap.act], { date: dayText(tap.date, locale, "long") });
     case "birthday":
       return format(t.birthdayTalk, { date: dayText(tap.date, locale, "long") });
+    case "date":
+      return format(t.dateTalk, { date: dayText(tap.date, locale, "long") });
     case "quotes":
       return t.quotesThemes;
     case "quote":

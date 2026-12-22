@@ -5,7 +5,8 @@ import BirthdayField from "./birthday_field";
 import PersonField from "./person_field";
 import ProximityField from "./proximity_field";
 import type { PersonSave, SaveStatus } from "../use_person_save";
-import type { PersonDraft } from "../rules";
+import DatesField from "./dates_field";
+import type { TextField } from "../rules";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
 
@@ -24,7 +25,7 @@ export interface PersonFormOptions {
 export default function PersonForm(options: PersonFormOptions) {
   const save = options.save;
   const t = options.t;
-  const field = (name: keyof PersonDraft) => ({
+  const field = (name: TextField) => ({
     id: `person-${name}`,
     value: save.draft[name],
     issue: save.issues[name],
@@ -62,6 +63,7 @@ export default function PersonForm(options: PersonFormOptions) {
             value={save.draft.birthday}
           />
         </div>
+        <PersonDates {...options} />
         <ProximityField
           invalid={Boolean(save.issues.proximity)}
           onChange={(value) => save.edit("proximity", value)}
@@ -77,6 +79,20 @@ export default function PersonForm(options: PersonFormOptions) {
       </fieldset>
       {options.locked && <p className="text-sm text-accent">{t.people.locked}</p>}
     </form>
+  );
+}
+
+function PersonDates(options: PersonFormOptions) {
+  const save = options.save;
+
+  return (
+    <DatesField
+      issue={save.issues.dates}
+      locale={options.locale}
+      onChange={(dates) => save.edit("dates", dates)}
+      t={options.t}
+      value={save.draft.dates}
+    />
   );
 }
 

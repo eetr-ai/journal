@@ -7,6 +7,7 @@ import {
   BrainIcon,
   CakeIcon,
   CalendarBlankIcon,
+  CalendarHeartIcon,
   GlobeIcon,
   ImageIcon,
   type Icon,
@@ -60,7 +61,9 @@ const ICONS: Record<ToolName, Icon> = {
   forget_fact: UserIcon,
   forget_person: UserMinusIcon,
   merge_people: ArrowsMergeIcon,
+  // Kept for conversations from before it was upcoming_dates.
   upcoming_birthdays: CakeIcon,
+  upcoming_dates: CalendarHeartIcon,
 };
 
 function isKnown(name: string): name is ToolName {

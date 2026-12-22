@@ -4,8 +4,9 @@ import { useEffect } from "react";
 import { openSealed } from "@/features/chat/sealed";
 import { readPersonAction } from "./actions";
 import { NEW_PERSON, PeopleActionType, usePeople } from "./people_state";
-import { EMPTY_DRAFT } from "./rules";
-import type { OpenedPerson, Person, PersonField } from "./types";
+import { parseDates } from "./dates";
+import { EMPTY_DRAFT, type TextField } from "./rules";
+import type { OpenedPerson, Person } from "./types";
 
 /**
  * Opening what the page was handed sealed, under the key in this browser.
@@ -15,7 +16,7 @@ import type { OpenedPerson, Person, PersonField } from "./types";
  * is named in `unreadable` so the gap is never mistaken for what is kept.
  */
 
-const FIELDS: PersonField[] = ["name", "nickname", "relation", "birthday", "notes", "proximity"];
+const FIELDS: TextField[] = ["name", "nickname", "relation", "birthday", "notes", "proximity"];
 
 async function openOne(person: Person, key: string, unreadable: string): Promise<OpenedPerson> {
   const ret: OpenedPerson = { ...EMPTY_DRAFT, unreadable: [] };
@@ -31,6 +32,17 @@ async function openOne(person: Person, key: string, unreadable: string): Promise
     // not known rather than as a level that does not exist.
     ret[field] = value ?? (field === "proximity" ? "" : unreadable);
   }
+
+  // A list has no stand-in to show, so dates the key will not open read as
+  // none, and are named in `unreadable` so saving cannot seal over them.
+  const opened = await openSealed(person.dates, key);
+  const dates = opened === null ? null : parseDates(opened);
+
+  if (dates === null) {
+    ret.unreadable.push("dates");
+  }
+
+  ret.dates = dates ?? [];
 
   return ret;
 }

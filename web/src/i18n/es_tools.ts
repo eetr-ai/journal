@@ -128,6 +128,11 @@ const tools: ToolDictionary = {
     done: "Miré si hay cumpleaños",
     failed: "No pude mirar los cumpleaños",
   },
+  upcoming_dates: {
+    running: "Mirando las fechas que se acercan...",
+    done: "Miré las fechas que se acercan",
+    failed: "No pude mirar las fechas que se acercan",
+  },
   other: { running: "Buscando algo...", done: "Busqué algo", failed: "No pude buscar eso" },
 };
 

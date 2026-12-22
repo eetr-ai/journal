@@ -141,7 +141,6 @@ const en = {
       next: "Next month",
       written: "Something written",
       nothing: "Nothing written",
-      birthday: "Birthday: {names}",
     },
   },
 
@@ -310,6 +309,7 @@ const en = {
     badEmail: "That does not look like an email address",
     badTimezone: "That is not a time zone this browser knows",
     badBirthday: "That is not a day of the year",
+    badDate: "That is not a day of the year",
   },
 };
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CakeIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEntries } from "../entries_state";
-import DayPeek from "./day_peek";
+import DayPeek, { type DayMark } from "./day_peek";
 import { useShowEntry } from "../use_show_entry";
 import { entriesOnDayAction } from "../actions";
 import {
@@ -15,13 +15,13 @@ import {
   type Month,
 } from "@/components/calendar";
 import { useBirthdays } from "@/features/people/birthdays_provider";
-import { birthdaysOn, type Readable } from "@/features/people/birthdays";
-import { format } from "@/i18n/format";
+import { OCCASION_ICONS } from "@/features/people/date_icons";
+import { occasionsOn, type Readable } from "@/features/people/upcoming";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
 
 const ICON_SIZE = 14;
-const CAKE_SIZE = 10;
+const MARK_SIZE = 10;
 const A_MONTH = 1;
 
 export interface DayPickerOptions {
@@ -76,7 +76,7 @@ export default function DayPicker(options: DayPickerOptions) {
             key={day.date}
             locale={options.locale}
             onPick={() => void pick(day.date)}
-            birthdays={birthdaysOn(celebrated, day.date).map(({ person }) => person.name)}
+            marks={marksOn(celebrated, day.date, options.t)}
             today={day.date === state.today}
             t={options.t}
             written={written.has(day.date)}
@@ -87,19 +87,35 @@ export default function DayPicker(options: DayPickerOptions) {
   );
 }
 
-/** Everyone whose birthday the calendar marks, the reader listed as `you`. */
+/** Everyone whose days the calendar marks, the reader's own birthday listed as `you`. */
 function useCelebrated(you: string): { person: Readable }[] {
   const { people, own } = useBirthdays();
 
-  return own ? [...people, { person: { name: you, relation: "", birthday: own } }] : people;
+  return own
+    ? [...people, { person: { name: you, relation: "", birthday: own, dates: [] } }]
+    : people;
+}
+
+// Birthdays first, so the corner shows a cake whenever there is one.
+function marksOn(people: { person: Readable }[], date: string, t: Dictionary): DayMark[] {
+  return occasionsOn(people, date)
+    .map(({ person, occasion }) => ({
+      name: person.name,
+      type: occasion.type,
+      what:
+        occasion.type === "birthday"
+          ? t.people.birthday
+          : occasion.label || t.people.dates.types[occasion.type],
+    }))
+    .toSorted((a, b) => Number(b.type === "birthday") - Number(a.type === "birthday"));
 }
 
 interface CellOptions {
   day: { date: string; inMonth: boolean };
   locale: Locale;
   written: boolean;
-  /** Whose birthday it is, by name. */
-  birthdays: string[];
+  /** Whose days fall on it, and what each is. */
+  marks: DayMark[];
   today: boolean;
   t: Dictionary;
   onPick: () => void;
@@ -107,16 +123,12 @@ interface CellOptions {
 
 const DAY_OF_MONTH = -2;
 
-// What a reader hears for a day: the date, whether anything is written, whose birthday.
+// What a reader hears for a day: the date, whether anything is written, whose days.
 function labelOf(options: CellOptions): string {
   const t = options.t.entries.days;
-  const said = options.birthdays.length
-    ? format(t.birthday, { names: options.birthdays.join(", ") })
-    : "";
+  const said = options.marks.map((mark) => `${mark.what}: ${mark.name}`);
 
-  return [options.day.date, options.written ? t.written : t.nothing, said]
-    .filter(Boolean)
-    .join(" — ");
+  return [options.day.date, options.written ? t.written : t.nothing, ...said].join(" — ");
 }
 
 function looksOf(options: CellOptions): string {
@@ -130,13 +142,14 @@ function looksOf(options: CellOptions): string {
 }
 
 // The card opens on hover and on focus. It hangs off a wrapper, because a
-// disabled button — a birthday nobody wrote on — hears no pointer at all.
+// disabled button — a birthday or other day nobody wrote on — hears no pointer at all.
 function Cell(options: CellOptions) {
   const [peeking, setPeeking] = useState(false);
   const cell = useRef<HTMLDivElement>(null);
-  const celebrating = options.birthdays.length > 0;
+  const first = options.marks.at(0);
   const number = options.day.date.slice(DAY_OF_MONTH).replace(/^0/u, "");
-  const worth = celebrating || options.written;
+  const worth = Boolean(first) || options.written;
+  const Mark = first ? OCCASION_ICONS[first.type] : null;
 
   return (
     <div
@@ -155,11 +168,11 @@ function Cell(options: CellOptions) {
         type="button"
       >
         {number}
-        {celebrating && (
-          <CakeIcon
+        {Mark && (
+          <Mark
             aria-hidden
             className="absolute top-0 right-0 text-highlight"
-            size={CAKE_SIZE}
+            size={MARK_SIZE}
             weight="fill"
           />
         )}
@@ -167,7 +180,7 @@ function Cell(options: CellOptions) {
       {peeking && worth && (
         <DayPeek
           anchor={cell}
-          birthdays={options.birthdays}
+          marks={options.marks}
           date={options.day.date}
           locale={options.locale}
           t={options.t}
