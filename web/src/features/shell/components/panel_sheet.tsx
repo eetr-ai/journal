@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useSearch } from "@/features/entries/search_state";
 import { ShellActionType, useShell } from "../shell_state";
 
 export type SheetVariant = "drawer" | "entry";
@@ -69,10 +70,13 @@ export interface PanelSheetOptions {
 
 export default function PanelSheet(options: PanelSheetOptions) {
   const { state, dispatch } = useShell();
+  const search = useSearch();
   const open = state[options.variant];
   const sheet = SHEET[options.variant];
-  // Escape is for the panel on top, and the drawer goes over the entry.
-  const onTop = open && (options.variant === "drawer" || !state.drawer);
+  // Escape is for whatever is on top: the drawer goes over the entry, and a
+  // search and its answer go over both.
+  const searching = state.searching || search.state.status !== "idle";
+  const onTop = open && !searching && (options.variant === "drawer" || !state.drawer);
 
   useEffect(() => {
     if (!onTop) {

@@ -4,6 +4,7 @@ const shell = {
   // Beside "Journal", where the two are tabs.
   chats: "Chats",
   entries: "Journal",
+  drawerTabs: "Journal or chats",
   todayTitle: "Today",
   todayDate: "Today · {day}",
   resizeToday: "Resize today's entry",

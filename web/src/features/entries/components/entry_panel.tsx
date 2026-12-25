@@ -85,8 +85,10 @@ export default function EntryPanel(options: EntryPanelOptions) {
           exportSlot={setExportSlot}
           saveSlot={setSaveSlot}
         />
-        {going.failed && <Failure text={options.t.entries.deleteFailed} />}
-        {keeping.failed && <Failure text={options.t.entries.bookmarkFailed} />}
+        <div className="floating-note empty:hidden">
+          {going.failed && <Failure text={options.t.entries.deleteFailed} />}
+          {keeping.failed && <Failure text={options.t.entries.bookmarkFailed} />}
+        </div>
         <EntryContent
           entry={entry}
           locale={options.locale}
@@ -145,7 +147,7 @@ function ToolbarSlot(params: ToolbarSlotOptions) {
 
 function Failure(options: { text: string }) {
   return (
-    <p className="floating-note border-b border-border px-4 py-2 text-xs text-accent">
+    <p className="border-b border-border px-4 py-2 text-xs text-accent max-md:last:border-b-0">
       {options.text}
     </p>
   );

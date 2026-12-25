@@ -18,7 +18,6 @@ export interface EntryListOptions {
   locale: Locale;
   /** Whose vault holds the key — the search sends it with the question. */
   subject: string;
-  className?: string;
 }
 
 /**
@@ -78,7 +77,7 @@ interface SectionOptions {
 function Section(options: SectionOptions) {
   return (
     <section
-      className={`flex min-h-0 min-w-0 flex-1 flex-col max-md:overflow-y-auto max-md:overscroll-contain ${options.bar.className ?? ""}`}
+      className={`flex min-h-0 min-w-0 flex-1 flex-col max-md:overflow-y-auto max-md:overscroll-contain `}
     >
       <JournalBar
         keptOnly={options.keptOnly}

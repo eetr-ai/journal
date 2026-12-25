@@ -32,7 +32,6 @@ type Tab = "journal" | "chats";
  */
 export default function LeftDrawer(options: LeftDrawerOptions) {
   const [tab, setTab] = useState<Tab>("journal");
-  const only = (which: Tab) => (tab === which ? "" : "max-md:hidden");
 
   // min-w-0 because this is a flex item with no width of its own: the automatic
   // minimum is the widest thing inside it, and one long title would otherwise
@@ -45,13 +44,10 @@ export default function LeftDrawer(options: LeftDrawerOptions) {
         <Tabs onTab={setTab} t={options.t} tab={tab} />
         {/* The journal first: it is what the drawer is for, and the chats that
             wrote it come second. */}
-        <EntryList
-          className={only("journal")}
-          locale={options.locale}
-          subject={options.subject}
-          t={options.t}
-        />
-        <section className={`flex min-h-0 min-w-0 flex-1 flex-col ${only("chats")}`}>
+        <TabPanel current={tab} tab="journal">
+          <EntryList locale={options.locale} subject={options.subject} t={options.t} />
+        </TabPanel>
+        <TabPanel current={tab} tab="chats">
           <header className="flex items-center gap-2 px-4 py-3 max-md:hidden">
             <span className="shrink-0 text-muted">
               <ChatsCircleIcon size={ICON_SIZE} weight="fill" />
@@ -68,9 +64,34 @@ export default function LeftDrawer(options: LeftDrawerOptions) {
             t={options.t}
             timezone={options.timezone}
           />
-        </section>
+        </TabPanel>
       </div>
     </aside>
+  );
+}
+
+const tabId = (tab: Tab) => `drawer-tab-${tab}`;
+const panelId = (tab: Tab) => `drawer-panel-${tab}`;
+
+interface TabPanelOptions {
+  tab: Tab;
+  current: Tab;
+  children: React.ReactNode;
+}
+
+// Both are shown where the drawer is a column, whichever tab was last chosen.
+function TabPanel(options: TabPanelOptions) {
+  return (
+    <div
+      aria-labelledby={tabId(options.tab)}
+      className={`flex min-h-0 min-w-0 flex-1 flex-col ${
+        options.tab === options.current ? "" : "max-md:hidden"
+      }`}
+      id={panelId(options.tab)}
+      role="tabpanel"
+    >
+      {options.children}
+    </div>
   );
 }
 
@@ -86,17 +107,39 @@ function Tabs(options: TabsOptions) {
     chats: options.t.shell.chats,
   };
 
+  // Two tabs, so either arrow is the way to the other one.
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+      return;
+    }
+
+    const other = options.tab === "journal" ? "chats" : "journal";
+
+    event.preventDefault();
+    options.onTab(other);
+    document.getElementById(tabId(other))?.focus();
+  }
+
   return (
     <div className="flex h-14 shrink-0 items-center px-3 md:hidden">
-      <div className="flex rounded-full bg-surface-muted p-1">
+      <div
+        aria-label={options.t.shell.drawerTabs}
+        className="flex rounded-full bg-surface-muted p-1"
+        role="tablist"
+      >
         {(["journal", "chats"] as const).map((tab) => (
           <button
-            aria-pressed={tab === options.tab}
+            aria-controls={panelId(tab)}
+            aria-selected={tab === options.tab}
             className={`h-9 rounded-full px-4 text-sm font-medium ${
               tab === options.tab ? "bg-surface text-foreground shadow-sm" : "text-muted"
             }`}
+            id={tabId(tab)}
             key={tab}
             onClick={() => options.onTab(tab)}
+            onKeyDown={onKeyDown}
+            role="tab"
+            tabIndex={tab === options.tab ? 0 : -1}
             type="button"
           >
             {labels[tab]}

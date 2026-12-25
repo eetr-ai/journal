@@ -5,6 +5,7 @@ const shell: ShellDictionary = {
   // Beside "Journal", where the two are tabs.
   chats: "Charlas",
   entries: "Diario",
+  drawerTabs: "Diario o charlas",
   todayTitle: "Hoy",
   todayDate: "Hoy · {day}",
   resizeToday: "Redimensionar la entrada de hoy",

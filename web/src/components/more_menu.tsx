@@ -23,7 +23,15 @@ export default function MoreMenu(options: MoreMenuOptions) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // What had focus is about to be hidden, which would drop it on the page.
+  const close = useCallback(() => {
+    if (panel.current?.contains(document.activeElement)) {
+      trigger.current?.focus();
+    }
+
+    setOpen(false);
+  }, []);
   useDismiss(box, open, close);
 
   // A DOM listener rather than onClick: an item can be portalled in from
@@ -43,6 +51,7 @@ export default function MoreMenu(options: MoreMenuOptions) {
         aria-label={options.label}
         className="floating-control text-foreground md:hidden"
         onClick={() => setOpen(!open)}
+        ref={trigger}
         type="button"
       >
         <DotsThreeIcon size={ICON_SIZE} weight="bold" />
