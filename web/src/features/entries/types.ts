@@ -161,6 +161,8 @@ export interface EntrySaveEntity {
   icon: string;
   date: string;
   version: number;
+  /** An ISO instant, or empty for now. Dates only the row a first save makes. */
+  writtenAt: string;
 }
 
 export interface SavedEntity {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import SaveBar from "./save_bar";
 import { OverlayBody, OverlayFooter } from "@/components/overlay_dialog";
 import SettingsFields from "./settings_fields";
+import DataSection from "@/features/transfer/components/data_section";
 import { saveProfileAction } from "../actions";
 import { openFacts } from "../facts";
 import { useAgentKey } from "@/features/chat/use_agent_key";
@@ -47,6 +48,22 @@ function useOpenedFacts(sealed: string, key: string | null) {
       live = false;
     };
   }, [sealed, key, dispatch]);
+}
+
+function YourData(options: SettingsBodyOptions & { agentKey: string | null }) {
+  const { state } = useSettings();
+
+  return (
+    <div className="mt-5">
+      <DataSection
+        agentKey={options.agentKey}
+        locale={options.locale}
+        subject={options.subject}
+        t={options.t.transfer}
+        timezone={state.stored.timezone}
+      />
+    </div>
+  );
 }
 
 export default function SettingsBody(options: SettingsBodyOptions) {
@@ -117,6 +134,8 @@ export default function SettingsBody(options: SettingsBodyOptions) {
             <SettingsFields locale={options.locale} t={options.t} />
           </div>
         </fieldset>
+        {/* Outside the fieldset: a save in flight has no bearing on it. */}
+        <YourData agentKey={key} {...options} />
       </OverlayBody>
       <OverlayFooter>
         <SaveBar pending={pending} t={options.t} />

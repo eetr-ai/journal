@@ -158,6 +158,7 @@ export const entriesClient = {
       icon: save.icon,
       date: save.date,
       version: save.version,
+      writtenAt: save.writtenAt ?? "",
     };
     const response = await agent().put<SavedEntity>(
       `${entriesPath(subject)}/${encodeURIComponent(save.id)}`,

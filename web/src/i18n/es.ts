@@ -7,6 +7,7 @@ import editor from "./es_editor";
 import people from "./es_people";
 import exporting from "./es_export";
 import quotes from "./es_quotes";
+import transfer from "./es_transfer";
 
 // Typed as Dictionary rather than inferred, which is what makes a missing or
 // misspelled key fail the build instead of silently falling back to English.
@@ -244,7 +245,7 @@ const es: Dictionary = {
     unlockedState: "Desbloqueado en este dispositivo",
     protectedTitle: "Qué protege esto",
     protectedBody:
-      "Tu contraseña nunca sale de este navegador, y la clave que sale de ella solo la tenemos el tiempo que lleva responder algo que pediste. Todo lo que escribís se cifra antes de guardarse, así que lo que queda en nuestra base de datos y en nuestros backups no se puede leer, ni siquiera para quien opera este servicio. Una entrada que exportás se arma en este navegador y nunca nos llega, pero el archivo que guardás no está cifrado: cuidarlo queda en tus manos.",
+      "Tu contraseña nunca sale de este navegador, y la clave que sale de ella solo la tenemos el tiempo que lleva responder algo que pediste. Todo lo que escribís se cifra antes de guardarse, así que lo que queda en nuestra base de datos y en nuestros backups no se puede leer, ni siquiera para quien opera este servicio. Lo que exportás, sea una entrada o el diario completo, se arma en este navegador y nunca nos llega, pero el archivo que guardás no está cifrado: cuidarlo queda en tus manos.",
     visibleTitle: "Qué podemos ver",
     visibleBody:
       "Para que una entrada se pueda buscar hay que leerla, así que lo que escribís pasa por nuestro servidor camino a ser cifrado, y las palabras clave y los embeddings numéricos que salen de ahí se guardan sin cifrar junto a la entrada. Las fotos que mandás hacen el mismo camino; las que se guardan con un día se cifran como tus palabras, y solo su tipo de archivo queda sin cifrar. Nada de eso queda guardado ni registrado en claro.",
@@ -297,6 +298,7 @@ const es: Dictionary = {
   people,
   exports: exporting,
   quotes,
+  transfer,
 
   datePicker,
 

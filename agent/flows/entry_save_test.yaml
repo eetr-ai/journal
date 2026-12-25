@@ -36,6 +36,22 @@ cases:
         - body.entry.title.startsWith("enc1:")
         - body.entry.content.startsWith("enc1:")
 
+  # Brought in from another app: dated when it was written, not when it arrived.
+  - name: a new entry that says when it was written is dated then
+    input:
+      data:
+        key: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        title: From before
+        content: Written somewhere else.
+        date: "2024-05-06"
+        writtenAt: "2024-05-06T21:30:00.000Z"
+      vars: { subject: dolphin-entries-save, id: c5c5c5c5-0000-4000-8000-000000000019 }
+    expect:
+      that:
+        - body.saved == true
+        - body.entry.created_at.startsWith("2024-05-06T21:30:00")
+        - body.entry.updated_at.startsWith("2024-05-06T21:30:00")
+
   - name: a save from the stored version lands and comes back one version on
     input:
       data:
