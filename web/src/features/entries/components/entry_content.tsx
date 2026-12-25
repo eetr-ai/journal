@@ -23,8 +23,12 @@ export interface EntryContentOptions {
   opened?: OpenedEntry;
   /** What it said before the agent's last write, until that change is shown. */
   previous?: OpenedEntry;
-  /** Where the editor puts its save button, in the panel's top bar. */
-  toolbar: HTMLElement | null;
+  /** The day this is, for a panel whose bar has no room to say it. */
+  dayLine: string;
+  /** Where in the panel's top bar the save button goes. */
+  saveSlot: HTMLElement | null;
+  /** Where among the entry's actions exporting goes. */
+  exportSlot: HTMLElement | null;
 }
 
 // The old words stand in while the new ones are opened, and once they are, they
@@ -71,9 +75,12 @@ export default function EntryContent(options: EntryContentOptions) {
 
   return (
     <div
-      className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm"
+      className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm max-md:px-5 max-md:pt-(--floating-bar) max-md:pb-[max(4rem,env(safe-area-inset-bottom))]"
       style={{ "--changed-ms": `${HIGHLIGHT_MS}ms` } as React.CSSProperties}
     >
+      <p aria-hidden className="mb-2 text-xs text-muted md:hidden">
+        {options.dayLine}
+      </p>
       <PicturesBadge
         anchored={anchored}
         images={pictures.images}
@@ -127,7 +134,7 @@ function ExportOf(params: { options: EntryContentOptions; pictures: EntryImages 
       pictures={params.pictures.images}
       picturesLoading={!picturesOpenFor(params.pictures, entry.id)}
       t={options.t}
-      toolbar={options.toolbar}
+      slot={options.exportSlot}
     />
   );
 }
@@ -174,7 +181,7 @@ function EntryWords(params: EntryWordsOptions) {
       picturesLoading={pictures.status === "loading" || pictures.status === "idle"}
       subject={options.subject}
       t={options.t}
-      toolbar={options.toolbar}
+      toolbar={options.saveSlot}
       words={wordsOf(options, content)}
     />
   );

@@ -6,6 +6,7 @@ import editor from "./en_editor";
 import people from "./en_people";
 import exporting from "./en_export";
 import quotes from "./en_quotes";
+import shell from "./en_shell";
 
 // The source dictionary. Every other locale is typed against this shape, so a
 // key added here is a compile error everywhere it is missing.
@@ -79,25 +80,7 @@ const en = {
     },
   },
 
-  shell: {
-    transcripts: "Recent chats",
-    entries: "Journal",
-    todayTitle: "Today",
-    todayDate: "Today · {day}",
-    resizeToday: "Resize today's entry",
-    resizeChat: "Resize the conversation",
-    layout: {
-      label: "Page layout",
-      conversation: "Conversation in the middle",
-      writing: "Entry in the middle",
-      focus: "Only the entry",
-    },
-    openDrawer: "Show chats and journal",
-    closeDrawer: "Hide chats and journal",
-    openToday: "Show the entry",
-    closeToday: "Hide the entry",
-    dismiss: "Close this panel",
-  },
+  shell,
 
   entries: {
     // The entry is there; the key has not been through it yet.
@@ -146,7 +129,7 @@ const en = {
 
   chat: {
     title: "Chat",
-    placeholder: "Ask about today, or just start talking...",
+    placeholder: "Tell me about today...",
     send: "Send",
     stop: "Stop",
     thinking: "Thinking...",

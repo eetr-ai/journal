@@ -30,9 +30,16 @@ const ICONS: Record<Look, React.ReactNode> = {
   saved: <CheckIcon size={ICON_SIZE} />,
 };
 
+const LOOKS: Record<Look, string> = {
+  save: "bg-brand text-on-brand hover:bg-brand-strong",
+  saving: "text-muted max-md:bg-surface",
+  saved: "text-muted max-md:hidden",
+};
+
 /**
  * Save, in the top bar, saying where the words stand: there is something to
- * save, it is going, or it is stored. Only the first can be pressed.
+ * save, it is going, or it is stored. Only the first can be pressed. Floating on
+ * a phone it covers words, so there it goes away once they are stored.
  */
 export function SaveButton(options: SaveButtonOptions) {
   const { state } = useEditorState();
@@ -44,8 +51,8 @@ export function SaveButton(options: SaveButtonOptions) {
 
   return createPortal(
     <button
-      className={`tap-target flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
-        look === "save" ? "bg-brand text-on-brand hover:bg-brand-strong" : "text-muted"
+      className={`tap-target flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium max-md:h-11 max-md:rounded-full max-md:px-4 max-md:shadow-sm ${
+        LOOKS[look]
       }`}
       disabled={look !== "save"}
       onClick={options.onSave}

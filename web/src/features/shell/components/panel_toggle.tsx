@@ -1,7 +1,8 @@
 "use client";
 
-import { ChatCircleIcon, ListIcon, NotebookIcon, XIcon } from "@phosphor-icons/react";
+import { ChatCircleIcon, NotebookIcon, XIcon } from "@phosphor-icons/react";
 import { ShellActionType, useShell } from "../shell_state";
+import TwoLinesIcon from "./two_lines_icon";
 import type { SheetVariant } from "./panel_sheet";
 import type { Dictionary } from "@/i18n/en";
 
@@ -16,7 +17,7 @@ const ICON_SIZE = 20;
 // the only useful half.
 const PANELS = {
   drawer: {
-    icons: [ListIcon, XIcon],
+    icons: [TwoLinesIcon, XIcon],
     action: ShellActionType.DrawerToggled,
     hide: "md:hidden",
     labels: (t: Dictionary) => [t.shell.openDrawer, t.shell.closeDrawer],
@@ -31,6 +32,9 @@ const PANELS = {
 
 export interface PanelToggleOptions {
   panel: SheetVariant;
+  /** Over the words rather than in a bar, so it needs a face of its own. */
+  floating?: boolean;
+  className?: string;
   t: Dictionary;
 }
 
@@ -41,12 +45,15 @@ export default function PanelToggle(options: PanelToggleOptions) {
   const [show, hide] = panel.labels(options.t);
   const [Closed, Open] = panel.icons;
   const Icon = open ? Open : Closed;
+  const look = options.floating
+    ? "floating-control text-foreground"
+    : "tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground";
 
   return (
     <button
       aria-expanded={open}
       aria-label={open ? hide : show}
-      className={`tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground ${panel.hide}`}
+      className={`${look} ${panel.hide} ${options.className ?? ""}`}
       onClick={() => dispatch({ type: panel.action })}
       type="button"
     >

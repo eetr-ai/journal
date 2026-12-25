@@ -1,6 +1,7 @@
 "use client";
 
 import { NotePencilIcon } from "@phosphor-icons/react";
+import { MORE_ITEM } from "@/components/more_menu";
 import { useViewHref } from "@/features/shell/use_view_href";
 import type { Locale } from "@/i18n/config";
 
@@ -18,11 +19,12 @@ export default function NewChatLink(options: NewChatLinkOptions) {
   return (
     <a
       aria-label={options.label}
-      className="tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
+      className={`tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground ${MORE_ITEM}`}
       href={href(`/${options.locale}`, { chat: null })}
       title={options.label}
     >
       <NotePencilIcon size={ICON_SIZE} />
+      <span className="md:hidden">{options.label}</span>
     </a>
   );
 }

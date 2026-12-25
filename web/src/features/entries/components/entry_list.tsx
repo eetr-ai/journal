@@ -48,7 +48,7 @@ export default function EntryList(options: EntryListOptions) {
 
   return (
     <Section bar={options} keptOnly={keptOnly} onFilter={setKeptOnly}>
-      <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 max-md:flex-none max-md:overflow-visible max-md:pt-2 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
         {shown.map((entry) => (
           <li key={entry.id}>
             <Row
@@ -76,7 +76,9 @@ interface SectionOptions {
 
 function Section(options: SectionOptions) {
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <section
+      className={`flex min-h-0 min-w-0 flex-1 flex-col max-md:overflow-y-auto max-md:overscroll-contain `}
+    >
       <JournalBar
         keptOnly={options.keptOnly}
         locale={options.bar.locale}
