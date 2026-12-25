@@ -36,7 +36,7 @@ export default function AttachButton(options: AttachButtonOptions) {
       />
       <button
         aria-label={options.label}
-        className="pb-1 text-muted hover:text-foreground disabled:opacity-40 disabled:hover:text-muted"
+        className="pb-1 text-muted hover:text-foreground disabled:opacity-40 disabled:hover:text-muted max-md:grid max-md:size-9 max-md:place-items-center max-md:pb-0"
         disabled={options.disabled}
         onClick={() => input.current?.click()}
         title={options.label}

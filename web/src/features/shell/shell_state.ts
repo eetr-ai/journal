@@ -11,8 +11,8 @@ import { useContextNullSafe, type ReducerAction } from "@eetr/react-reducer-util
  * one set of rules for every size and no media query in any of the components
  * that read them.
  *
- * The two are mutually exclusive because each covers the screen where it
- * matters — raising one lowers the other rather than stacking on it.
+ * The drawer goes over the entry and comes off it again, so looking for
+ * something and not finding it leaves the reader where they were.
  */
 
 export interface ShellUiState {
@@ -39,7 +39,8 @@ export function initialShellState(): ShellUiState {
 
 const handlers: Record<ShellActionType, (state: ShellUiState) => ShellUiState> = {
   [ShellActionType.DrawerToggled]: (state) => ({
-    ...initialShellState(),
+    ...state,
+    searching: false,
     drawer: !state.drawer,
   }),
 
@@ -49,13 +50,15 @@ const handlers: Record<ShellActionType, (state: ShellUiState) => ShellUiState> =
   // and the list that was covering it has to go away.
   [ShellActionType.EntryRaised]: () => ({ ...initialShellState(), entry: true }),
 
-  // Asking clears the covers as well. The answer lands behind this box, and a
+  // Asking puts the drawer away as well. The answer lands behind this box, and a
   // drawer still up would be sitting on top of it.
-  [ShellActionType.SearchOpened]: () => ({ ...initialShellState(), searching: true }),
+  [ShellActionType.SearchOpened]: (state) => ({ ...state, drawer: false, searching: true }),
 
   [ShellActionType.SearchClosed]: (state) => ({ ...state, searching: false }),
 
-  [ShellActionType.Dismissed]: () => initialShellState(),
+  // Whichever is on top, and only that one.
+  [ShellActionType.Dismissed]: (state) =>
+    state.drawer ? { ...state, drawer: false } : initialShellState(),
 };
 
 export function shellReducer(state: ShellUiState, action: ShellAction): ShellUiState {

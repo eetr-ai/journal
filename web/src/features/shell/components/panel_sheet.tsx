@@ -13,9 +13,8 @@ export type SheetVariant = "drawer" | "entry";
  * all three as columns. There is no width at which one of them is a column and
  * the other is lying over it.
  *
- * A cover is positioned against the row of panels rather than the window, so it
- * stops below the header: the control that raised it is up there, and a panel
- * that buries its own way out is one you can only leave by guessing.
+ * A cover has the whole screen, and so carries its own way out: whatever raised
+ * it is underneath.
  *
  * Open and closed are `hidden` and `flex` rather than a transform alone,
  * because the breakpoint class then beats `hidden` on its own — a docked panel
@@ -38,7 +37,7 @@ export type SheetVariant = "drawer" | "entry";
 const SHEET: Record<SheetVariant, { docked: string; open: string; shut: string }> = {
   drawer: {
     docked:
-      "absolute inset-y-0 left-0 z-20 w-[85vw] max-w-xs shadow-xl starting:-translate-x-full md:static md:z-auto md:flex md:w-64 md:max-w-none md:shrink-0 md:translate-x-0 md:shadow-none md:transition-none",
+      "absolute inset-y-0 left-0 z-40 w-[85vw] max-w-xs shadow-xl starting:-translate-x-full md:static md:z-auto md:flex md:w-64 md:max-w-none md:shrink-0 md:translate-x-0 md:shadow-none md:transition-none",
     open: "flex translate-x-0",
     shut: "hidden -translate-x-full",
   },
@@ -53,10 +52,10 @@ const SHEET: Record<SheetVariant, { docked: string; open: string; shut: string }
 const MOTION =
   "transition-[display,transform] transition-discrete duration-200 ease-out motion-reduce:transition-none";
 
-/** Above this the panel is docked, so the backdrop must not be in the way. */
+/** Docked, there is no backdrop. The drawer's goes over an entry that is up. */
 const SCRIM: Record<SheetVariant, string> = {
-  drawer: "md:hidden",
-  entry: "md:hidden",
+  drawer: "z-30 md:hidden",
+  entry: "z-10 md:hidden",
 };
 
 const SCRIM_MOTION =
@@ -72,9 +71,11 @@ export default function PanelSheet(options: PanelSheetOptions) {
   const { state, dispatch } = useShell();
   const open = state[options.variant];
   const sheet = SHEET[options.variant];
+  // Escape is for the panel on top, and the drawer goes over the entry.
+  const onTop = open && (options.variant === "drawer" || !state.drawer);
 
   useEffect(() => {
-    if (!open) {
+    if (!onTop) {
       return;
     }
 
@@ -87,7 +88,7 @@ export default function PanelSheet(options: PanelSheetOptions) {
     document.addEventListener("keydown", onKeyDown);
 
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, dispatch]);
+  }, [onTop, dispatch]);
 
   return (
     <>
@@ -96,7 +97,7 @@ export default function PanelSheet(options: PanelSheetOptions) {
       <button
         aria-hidden={!open}
         aria-label={options.label}
-        className={`absolute inset-0 z-10 cursor-default bg-black/40 ${
+        className={`absolute inset-0 cursor-default bg-black/40 ${
           open ? "block opacity-100" : "hidden opacity-0"
         } ${SCRIM_MOTION} ${SCRIM[options.variant]}`}
         onClick={() => dispatch({ type: ShellActionType.Dismissed })}

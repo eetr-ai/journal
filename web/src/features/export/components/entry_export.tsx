@@ -19,8 +19,8 @@ export interface EntryExportOptions {
   pictures: OpenedImage[];
   /** Still fetching or opening them: an export now would leave them out. */
   picturesLoading: boolean;
-  /** The panel's top bar, where the menu goes. */
-  toolbar: HTMLElement | null;
+  /** Where among the entry's actions the menu goes. */
+  slot: HTMLElement | null;
 }
 
 /** Exporting the entry on screen, from the words and pictures the key opened. */
@@ -49,7 +49,7 @@ export default function EntryExport(options: EntryExportOptions) {
           )
         }
         onPrint={exporting.print}
-        slot={options.toolbar}
+        slot={options.slot}
         status={options.picturesLoading ? "waiting" : exporting.status}
       />
       {exporting.status === "failed" && (

@@ -282,6 +282,76 @@ body:has(.viewport-pinned) {
 }
 
 /*
+ * On a phone a panel has the whole screen, and its controls float over the
+ * words rather than taking a strip of it. Everything here is undone from the
+ * docked size up, where a bar is a bar.
+ *
+ * The words run underneath and fade out towards the edge, into `--bar-fade`,
+ * which each panel sets to its own background. The bar itself lets a touch
+ * through; only what is in it answers.
+ */
+:root {
+  /* What scrolling words start below: the bar, and the notch above it. */
+  --floating-bar: calc(max(0.5rem, env(safe-area-inset-top)) + 3.75rem);
+}
+
+@utility floating-bar {
+  @media (width < 48rem) {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.75rem 1rem;
+    background: linear-gradient(to bottom, var(--bar-fade) 35%, transparent);
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
+    }
+  }
+}
+
+@utility floating-control {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  backdrop-filter: blur(12px);
+}
+
+/* A line about something that failed, which would otherwise be under the bar. */
+@utility floating-note {
+  @media (width < 48rem) {
+    position: absolute;
+    inset: var(--floating-bar) 0.75rem auto;
+    z-index: 4;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  }
+}
+
+@utility composer-dock {
+  @media (width < 48rem) {
+    position: absolute;
+    inset: auto 0 0;
+    padding-top: 1.5rem;
+    background: linear-gradient(to top, var(--bar-fade) 50%, transparent);
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
+    }
+  }
+}
+
+/*
  * A control big enough to hit with a thumb. Only where the pointer is coarse:
  * on a mouse these are icon buttons sized to their icon, and growing them there
  * would space the toolbars out for no one.

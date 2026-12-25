@@ -3,12 +3,15 @@
 import { TrashIcon } from "@phosphor-icons/react";
 import NewChatLink from "./new_chat_link";
 import ChatNotice from "./chat_notice";
+import MoreMenu, { MORE_ITEM } from "@/components/more_menu";
+import PanelToggle from "@/features/shell/components/panel_toggle";
 import ConfirmDialog from "@/components/confirm_dialog";
-import Composer from "./composer";
+import Composer, { type ComposerOptions } from "./composer";
 import TurnList from "./turn_list";
 import BirthdaysLanding from "@/features/widgets/components/birthdays_landing";
 import MemoryLanding from "@/features/widgets/components/memory_landing";
 import { useChat } from "../chat_state";
+import { useComposerHeight } from "../use_composer_height";
 import { useStickToBottom } from "../use_stick_to_bottom";
 import { useOpenedTurns } from "../use_opened_turns";
 import { useForgetting } from "../use_forgetting";
@@ -40,7 +43,7 @@ export default function ChatBody(options: ChatBodyOptions) {
   const { region, onScroll } = useStickToBottom(written);
 
   return (
-    <section className="flex min-w-0 flex-1 flex-col bg-background">
+    <section className="relative flex min-w-0 flex-1 flex-col bg-background [--bar-fade:var(--background)]">
       <ChatHeader
         locale={options.locale}
         onForget={going.ask}
@@ -49,7 +52,9 @@ export default function ChatBody(options: ChatBodyOptions) {
       />
 
       {going.failed && (
-        <p className="border-b border-border px-5 py-2 text-xs text-accent">{t.deleteFailed}</p>
+        <p className="floating-note border-b border-border px-5 py-2 text-xs text-accent">
+          {t.deleteFailed}
+        </p>
       )}
 
       {going.asking && (
@@ -64,7 +69,7 @@ export default function ChatBody(options: ChatBodyOptions) {
       )}
 
       <div
-        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6"
+        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 max-md:isolate max-md:pt-(--floating-bar) max-md:pb-[var(--composer-height,6rem)]"
         onScroll={onScroll}
         ref={region}
       >
@@ -81,14 +86,25 @@ export default function ChatBody(options: ChatBodyOptions) {
         )}
       </div>
 
+      <Dock locale={options.locale} subject={options.subject} t={options.t} />
+    </section>
+  );
+}
+
+/** Where a message is written, floating over the conversation on a phone. */
+function Dock(options: ComposerOptions) {
+  const ref = useComposerHeight();
+
+  return (
+    <div className="composer-dock" ref={ref}>
       <ChatNotice t={options.t} />
 
       {/* The bottom edge is where the home indicator sits, so the padding is
           whichever is larger: the layout's own, or enough to clear it. */}
-      <div className="border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <Composer locale={options.locale} subject={options.subject} t={options.t} />
+      <div className="px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:border-t md:border-border md:p-4 md:pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <Composer {...options} />
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -144,22 +160,27 @@ function ChatHeader(options: ChatHeaderOptions) {
   const t = options.t.chat;
 
   return (
-    <header className="flex items-center gap-2 border-b border-border px-5 py-3">
-      <h2 className="min-w-0 flex-1 text-sm font-semibold">{t.title}</h2>
-      {options.started && (
-        <button
-          aria-label={t.delete}
-          className="tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-accent"
-          onClick={options.onForget}
-          title={t.delete}
-          type="button"
-        >
-          <TrashIcon size={ICON_SIZE} />
-        </button>
-      )}
-      {/* Last, where a new one is started: the conversation it replaces is
+    <header className="floating-bar flex items-center gap-2 border-border md:border-b md:px-5 md:py-3">
+      <PanelToggle className="mr-auto" floating panel="drawer" t={options.t} />
+      <h2 className="min-w-0 flex-1 text-sm font-semibold max-md:sr-only">{t.title}</h2>
+      <PanelToggle floating panel="entry" t={options.t} />
+      <MoreMenu label={options.t.shell.chatOptions}>
+        {options.started && (
+          <button
+            aria-label={t.delete}
+            className={`tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-accent max-md:order-last ${MORE_ITEM}`}
+            onClick={options.onForget}
+            title={t.delete}
+            type="button"
+          >
+            <TrashIcon size={ICON_SIZE} />
+            <span className="md:hidden">{t.delete}</span>
+          </button>
+        )}
+        {/* Last, where a new one is started: the conversation it replaces is
           the one on this bar. */}
-      <NewChatLink label={t.newChat} locale={options.locale} />
+        <NewChatLink label={t.newChat} locale={options.locale} />
+      </MoreMenu>
     </header>
   );
 }

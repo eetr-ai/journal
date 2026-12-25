@@ -1,6 +1,7 @@
 import DetectPreferences from "@/features/profile/components/detect_preferences";
 import VisibleViewport from "./visible_viewport";
 import VaultGuard from "@/features/vault/components/vault_guard";
+import AccountMenu from "./account_menu";
 import ShellHeader from "./shell_header";
 import ShellPanels from "./shell_panels";
 import ShellProvider from "./shell_provider";
@@ -41,6 +42,16 @@ export interface AppShellOptions {
 // carrying that arrive in the conversation's stream, and the drawer has to hear
 // them too. It wraps the header as well, which starts new entries.
 export default function AppShell(options: AppShellOptions) {
+  const account = (
+    <AccountMenu
+      email={options.profile.email}
+      hasImage={options.hasImage}
+      locale={options.locale}
+      name={options.profile.name}
+      t={options.t}
+    />
+  );
+
   return (
     <ShellProvider>
       <div className="viewport-pinned flex flex-col">
@@ -54,17 +65,12 @@ export default function AppShell(options: AppShellOptions) {
             showing={options.journal.showing}
             today={options.journal.today}
           >
-            <ShellHeader
-              email={options.profile.email}
-              hasImage={options.hasImage}
-              locale={options.locale}
-              name={options.profile.name}
-              t={options.t}
-            />
+            <ShellHeader account={account} locale={options.locale} t={options.t} />
             <ImagesConfigProvider view={options.images}>
               <BirthdaysProvider facts={options.profile.facts} subject={options.profile.subject}>
                 <EntryInsertsProvider>
                   <ShellPanels
+                    account={account}
                     conversations={options.conversations}
                     locale={options.locale}
                     subject={options.profile.subject}
