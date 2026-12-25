@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.30](https://github.com/eetr-ai/journal/compare/v0.0.29...v0.0.30) (2026-12-25)
+
+
+### Bug Fixes
+
+* **web:** stop Safari zooming in when an entry is tapped on a phone ([#105](https://github.com/eetr-ai/journal/issues/105)) ([352d5d3](https://github.com/eetr-ai/journal/commit/352d5d39b4cd6f2c2563c809319e267ccc11a43a))
+
 ## [0.0.29](https://github.com/eetr-ai/journal/compare/v0.0.28...v0.0.29) (2026-12-25)
 
 
