@@ -91,7 +91,7 @@ function SearchBar(options: SearchBarOptions) {
       <KindSwitch kind={options.kind} labels={labels} onKind={options.onKind} />
       <input
         aria-label={options.kind === "quotes" ? labels.findQuote : labels.findSong}
-        className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
+        className="min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm placeholder:text-muted"
         onChange={(event) => options.slot.type(event.target.value)}
         onKeyDown={(event) => keyed({ ...options, event })}
         placeholder={options.kind === "quotes" ? labels.findQuote : labels.findSong}

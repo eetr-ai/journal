@@ -16,7 +16,7 @@ export default function LanguagePicker(options: LanguagePickerOptions) {
     <label className="flex items-center gap-2 text-xs text-muted">
       <span className="sr-only">{options.label}</span>
       <select
-        className="rounded-lg border border-border bg-surface px-2 py-1 text-xs text-foreground outline-none focus:border-brand"
+        className="rounded-lg border border-border bg-surface px-2 py-1 text-base text-foreground md:text-xs outline-none focus:border-brand"
         onChange={(event) => choose(event.target.value as Locale)}
         value={options.current}
       >
