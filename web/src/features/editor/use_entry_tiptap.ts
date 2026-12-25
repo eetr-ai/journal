@@ -42,9 +42,11 @@ function picturesIn(transfer: DataTransfer | null | undefined): File[] {
   return Array.from(transfer?.files ?? []).filter((file) => file.type.startsWith("image/"));
 }
 
+// Safari zooms the whole page in on focusing text under 16px, and does not zoom
+// back out, so on a phone the words are that size.
 const ATTRIBUTES = {
   class:
-    "prose prose-sm max-w-none min-h-40 focus:outline-none prose-headings:font-semibold prose-p:my-2",
+    "prose prose-sm max-md:text-[1rem] max-w-none min-h-40 focus:outline-none prose-headings:font-semibold prose-p:my-2",
 };
 
 // The menu sees a key first; Ctrl+Space opens it anywhere.
