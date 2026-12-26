@@ -6,6 +6,7 @@ import editor from "./en_editor";
 import people from "./en_people";
 import exporting from "./en_export";
 import quotes from "./en_quotes";
+import transfer from "./en_transfer";
 import shell from "./en_shell";
 
 // The source dictionary. Every other locale is typed against this shape, so a
@@ -230,7 +231,7 @@ const en = {
     unlockedState: "Unlocked on this device",
     protectedTitle: "What this protects",
     protectedBody:
-      "Your password never leaves this browser, and we only hold the key made from it for as long as it takes to answer something you asked for. Everything you write is encrypted before it is stored, so what sits in our database and our backups is not readable — including to whoever runs this service. An entry you export is put together in this browser and never sent to us, but the file you save is not encrypted: keeping it safe is up to you.",
+      "Your password never leaves this browser, and we only hold the key made from it for as long as it takes to answer something you asked for. Everything you write is encrypted before it is stored, so what sits in our database and our backups is not readable — including to whoever runs this service. Anything you export, an entry or the whole journal, is put together in this browser and never sent to us, but the file you save is not encrypted: keeping it safe is up to you.",
     visibleTitle: "What we can see",
     visibleBody:
       "Making an entry searchable means reading it, so what you write passes through our server on its way to being encrypted, and the keywords and numerical embeddings taken from it are stored alongside it unencrypted. Pictures you send take the same path; the ones kept with a day are encrypted like your words, and only their file type is stored in the clear. None of that is written down or logged in the clear.",
@@ -282,6 +283,7 @@ const en = {
   people,
   exports: exporting,
   quotes,
+  transfer,
 
   datePicker,
 

@@ -108,6 +108,12 @@ export function attachmentsFrom(value: unknown, maxImages: number): Attachment[]
   return attachmentProblem(attachments, maxImages) ? null : attachments;
 }
 
+const PICTURE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
+
+function isPictureId(value: unknown): value is string | undefined {
+  return value === undefined || (typeof value === "string" && PICTURE_ID.test(value));
+}
+
 /**
  * A picture the reader is adding to an entry, as it may be sent, or null when
  * it is not one we would send ourselves. One picture, so one picture's body.
@@ -124,7 +130,11 @@ export function pictureAddFrom(value: unknown): PictureAdd | null {
     return null;
   }
 
-  return { key: candidate.key, picture: pictures[0] };
+  if (!isPictureId(candidate.id)) {
+    return null;
+  }
+
+  return { key: candidate.key, id: candidate.id, picture: pictures[0] };
 }
 
 /**

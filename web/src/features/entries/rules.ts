@@ -14,6 +14,8 @@ export const MAX_QUERY_CHARS = 200;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/u;
 
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
+
 // Entry ids are UUIDs, whoever minted them.
 const ENTRY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
@@ -64,6 +66,13 @@ export function searchFrom(query: string, key: string, locale: string): SearchAs
   return { query: query.trim(), key, locale };
 }
 
+/** The key in a posted ask to index, or null when there is not one. Total, as above. */
+export function reindexKeyFrom(input: unknown): string | null {
+  const key = (input as { key?: unknown } | null)?.key;
+
+  return typeof key === "string" && isAgentKey(key) ? key : null;
+}
+
 // A title is a line; a day is a few pages. Both are room to spare, and both stop
 // a runaway paste before it is sealed, embedded and paid for.
 export const MAX_TITLE_CHARS = 200;
@@ -84,6 +93,8 @@ export interface EntrySave {
   date: string;
   /** The version the reader's copy was opened at; 0 for one never written. */
   version: number;
+  /** When it was first written, as an ISO instant, for an entry brought in from elsewhere. */
+  writtenAt?: string;
 }
 
 export type SaveProblem = "titleTooLong" | "contentTooLong" | "badIcon" | "pictures";
@@ -140,6 +151,21 @@ function isText(value: unknown): value is string {
   return typeof value === "string";
 }
 
+// Exactly what `Date.toISOString` writes for a year in four digits, or absent.
+function isInstant(value: unknown): value is string | undefined {
+  if (value === undefined) {
+    return true;
+  }
+
+  return isText(value) && INSTANT.test(value) && !Number.isNaN(Date.parse(value));
+}
+
+type Dated = Pick<EntrySave, "date" | "writtenAt">;
+
+function isDated<T extends Partial<EntrySave>>(save: T): save is T & Dated {
+  return isText(save.date) && isDay(save.date) && isInstant(save.writtenAt);
+}
+
 /**
  * A save as it may be sent, or null when its shape is not one we would send
  * ourselves. Total, like `searchFrom`: what arrives at an action is unknown.
@@ -151,7 +177,7 @@ export function saveFrom(value: unknown, key: string): EntrySave | null {
     return null;
   }
 
-  if (!isText(save.title) || !isText(save.content) || !isText(save.date) || !isDay(save.date)) {
+  if (!isText(save.title) || !isText(save.content) || !isDated(save)) {
     return null;
   }
 
@@ -162,5 +188,6 @@ export function saveFrom(value: unknown, key: string): EntrySave | null {
     icon: isText(save.icon) ? save.icon : "",
     date: save.date,
     version: save.version,
+    writtenAt: save.writtenAt,
   };
 }

@@ -4,6 +4,7 @@ import { useAgentKey } from "@/features/chat/use_agent_key";
 import { EntriesActionType, useEntries } from "./entries_state";
 import { SearchActionType, useSearch } from "./search_state";
 import { searchEntriesAction } from "./actions";
+import { catchUpIndex } from "./catch_up";
 import { queryProblem } from "./rules";
 import type { Locale } from "@/i18n/config";
 
@@ -53,6 +54,11 @@ export function useAsking(locale: Locale, subject: string) {
     }
 
     dispatch({ type: SearchActionType.Answered, data: { ask, hits: outcome.hits } });
+
+    // Not waited on: this answer stands, and the next one sees more.
+    if (outcome.waiting > 0) {
+      void catchUpIndex(subject);
+    }
   }
 
   return (question: string) => void run(question);

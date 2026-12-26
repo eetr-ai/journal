@@ -542,3 +542,40 @@ VALUES
    'Is afraid of heights, oddly.', TIMESTAMPTZ '2026-02-02 10:00:00Z'),
   (UUID 'fa000000-0000-4000-8000-000000000606', UUID 'eeeeeeee-0000-4000-8000-000000000605', 'dolphin-people-merge',
    'Plays the drums at night.', TIMESTAMPTZ '2026-02-01 10:00:00Z');
+
+-- The entries above that have chunks are up to date with them.
+UPDATE journal_entry e SET indexed_version = version
+WHERE EXISTS (SELECT 1 FROM journal_entry_chunk c WHERE c.entry_id = e.id);
+
+-- Entries search is behind on, one person per case because a pass changes every
+-- row it finds. The words are the quiet day's from above: one paragraph.
+INSERT INTO user_profile (oidc_subject, email, name, config)
+VALUES
+  ('dolphin-reindex-up', 'reindex-up@example.com', 'Reindex Up', '{}'::jsonb),
+  ('dolphin-reindex-down', 'reindex-down@example.com', 'Reindex Down', '{}'::jsonb),
+  ('dolphin-reindex-sealed', 'reindex-sealed@example.com', 'Reindex Sealed', '{}'::jsonb),
+  ('dolphin-reindex-behind', 'reindex-behind@example.com', 'Reindex Behind', '{}'::jsonb)
+ON CONFLICT (oidc_subject) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name;
+
+DELETE FROM journal_entry WHERE oidc_subject LIKE 'dolphin-reindex-%';
+
+INSERT INTO journal_entry
+  (id, oidc_subject, thread_key, entry_date, title, content, version, indexed_version, index_failed_at)
+SELECT id::uuid, 'dolphin-reindex-' || who, '', DATE '2026-02-01', 'enc1:VsTmMrgQ/hm2XBEFXBwy3MEQGR58jEz42WJBtw63SiYTg5BBnLGjag==',
+       COALESCE(content, 'enc1:kIBo07ZT5GB+L+rrMYSk3VeKTYGpqe2FjV5/fYQOinExXvtAJR5aYtUs'), 2, indexed_version, now() - failed_ago::interval
+FROM (VALUES
+  -- Never indexed; indexed from words since replaced; failed an hour ago; no
+  -- words at all; just failed; and up to date. The first four are due. The one
+  -- that just failed is dated ahead, so that it stays so however long a run is.
+  ('e1d0e1d0-0000-4000-8000-000000000001', 'up', NULL, NULL::bigint, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000002', 'up', NULL, 1, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000003', 'up', NULL, NULL, '1 hour'),
+  ('e1d0e1d0-0000-4000-8000-000000000004', 'up', '', NULL, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000005', 'up', NULL, NULL, '-1 day'),
+  ('e1d0e1d0-0000-4000-8000-000000000006', 'up', NULL, 2, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000011', 'down', NULL, NULL, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000012', 'down', NULL, 1, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000021', 'sealed', 'enc1:x', NULL, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000022', 'sealed', NULL, NULL, NULL),
+  ('e1d0e1d0-0000-4000-8000-000000000031', 'behind', NULL, NULL, NULL)
+) AS due (id, who, content, indexed_version, failed_ago);

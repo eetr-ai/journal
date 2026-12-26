@@ -21,7 +21,11 @@ cases:
         - body.entries[4].id == "a1a1a1a1-0000-4000-8000-000000000005"
         - body.entries[0].entry_date == "2026-10-03"
         - body.entries[0].content.startsWith("enc1:")
-        - '!has(body.entries[0].title)'
+        - body.entries[0].title.startsWith("enc1:")
+        - body.entries[0].icon == ""
+        - body.entries[0].bookmarked == false
+        - timestamp(body.entries[0].created_at) == timestamp("2026-10-03T10:00:00.123456Z")
+        - body.entries[0].pictures == 0
         - body.next == ""
 
   - name: a page that is full names the row to carry on from
@@ -71,6 +75,16 @@ cases:
         - body.entries.size() == 1
         - body.entries[0].id == "a1a1a1a1-0000-4000-8000-000000000005"
         - body.next == ""
+
+  # Counted per entry, so a reader knows which ones to fetch pictures for. No
+  # suite adds or removes pictures on this entry.
+  - name: an entry says how many pictures it has
+    input:
+      data: {}
+      vars: { method: GET, subject: dolphin-images }
+    expect:
+      that:
+        - body.entries.filter(e, e.id == "f1f1f1f1-0000-4000-8000-000000000003")[0].pictures == 2
 
   # The subject is the whole access check.
   - name: another person's entries are not in the archive

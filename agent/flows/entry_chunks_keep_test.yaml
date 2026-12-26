@@ -1,0 +1,32 @@
+# See entries_test.yaml. This suite owns whether chunks are kept, for an entry
+# that may have moved on since its words were read.
+#
+# The seeded entry is at version 2 and up to date, and no pass picks it up, so
+# keeping an empty set for it leaves it as it was.
+flow: entry-chunks-keep
+
+env:
+  POSTGRES_DSN: postgres://journal:journal@localhost:5432/journal?sslmode=disable
+  OPENROUTER_API_KEY: dolphin-not-a-key
+  PARALLEL_API_KEY: dolphin-not-a-key
+
+cases:
+  - name: chunks made from the stored version are kept, even when there are none
+    input:
+      data: {}
+      vars:
+        chunkJson: "[]"
+        written: { id: e1d0e1d0-0000-4000-8000-000000000006, version: 2 }
+    expect:
+      vars: { chunksKept: true }
+
+  # Somebody wrote in between. Saying these were kept would count an entry as
+  # brought up to date when it was not.
+  - name: chunks made from an older version are not, and it says so
+    input:
+      data: {}
+      vars:
+        chunkJson: "[]"
+        written: { id: e1d0e1d0-0000-4000-8000-000000000006, version: 1 }
+    expect:
+      vars: { chunksKept: false }

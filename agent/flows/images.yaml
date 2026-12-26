@@ -171,8 +171,8 @@ flows:
                   value: >
                     "enc1:" + base64.encode(toAes(
                       has(vars.ask.caption) ? vars.ask.caption : "", base64.decode(vars.dataKey)))
-              # Appended: the next ordinal is computed in the same statement so
-              # two pictures kept in one turn cannot both take the same place.
+              # Appended: next_entry_image_ordinal locks the entry until this
+              # commits, so pictures kept at once each take a place of their own.
               - type: sql
                 name: insert-image
                 settings:
@@ -180,9 +180,7 @@ flows:
                   query: |
                     INSERT INTO journal_entry_image
                       (entry_id, oidc_subject, ordinal, mime_type, caption, data)
-                    SELECT $2::uuid, $1,
-                           COALESCE((SELECT max(ordinal) + 1 FROM journal_entry_image
-                                     WHERE entry_id = $2::uuid), 0),
+                    SELECT $2::uuid, $1, next_entry_image_ordinal($2::uuid),
                            $3, $4, $5
                     RETURNING id, entry_id
                   args:
@@ -219,8 +217,9 @@ flows:
                        .replace("]", "").replace("\n", " ") + "](image:" + vars.kept.id + ")"}
 
   # A picture the reader pasted or picked in the editor, sealed under the key
-  # the request carries: {key, mimeType, data, caption?}, data base64. Only an
-  # entry that exists and is theirs takes one; anything else is a 404.
+  # the request carries: {key, mimeType, data, caption?, id?}, data base64. Only
+  # an entry that exists and is theirs takes one; anything else is a 404. Adding
+  # an id the entry already has changes nothing and answers as if it had.
   - name: entry-image-add
     process:
       - type: set-variable
@@ -238,21 +237,23 @@ flows:
           value: >
             "enc1:" + base64.encode(toAes(
               has(body.caption) ? body.caption : "", base64.decode(vars.dataKey)))
-      # The ownership check and the next ordinal are part of the one statement,
-      # so a foreign entry inserts nothing and two adds cannot share a place.
+      # The ownership check is part of the statement, so a foreign entry inserts
+      # nothing and is never locked. next_entry_image_ordinal locks the entry
+      # until this commits, so adds at once each take a place of their own.
       - type: sql
         name: insert-image
         settings:
           connector: db
           query: |
             INSERT INTO journal_entry_image
-              (entry_id, oidc_subject, ordinal, mime_type, caption, data)
-            SELECT e.id, e.oidc_subject,
-                   COALESCE((SELECT max(ordinal) + 1 FROM journal_entry_image
-                             WHERE entry_id = e.id), 0),
+              (id, entry_id, oidc_subject, ordinal, mime_type, caption, data)
+            SELECT COALESCE(NULLIF($6, '')::uuid, gen_random_uuid()), e.id, e.oidc_subject,
+                   next_entry_image_ordinal(e.id),
                    $3, $4, $5
             FROM journal_entry e
             WHERE e.oidc_subject = $1 AND e.id = $2::uuid
+            ON CONFLICT (id) DO UPDATE SET id = EXCLUDED.id
+            WHERE journal_entry_image.entry_id = EXCLUDED.entry_id
             RETURNING id, entry_id
           args:
             - vars.subject
@@ -260,6 +261,7 @@ flows:
             - body.mimeType
             - vars.sealedCaption
             - vars.sealedData
+            - 'has(body.id) ? body.id : ""'
           single: true
       - type: switch
         name: answer

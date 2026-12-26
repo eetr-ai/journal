@@ -56,6 +56,7 @@ export const imagesClient = {
       `/entries/${encodeURIComponent(subject)}/${encodeURIComponent(entryId)}/images`,
       {
         key: add.key,
+        id: add.id ?? "",
         mimeType: add.picture.mimeType,
         data: add.picture.data,
         caption: "",

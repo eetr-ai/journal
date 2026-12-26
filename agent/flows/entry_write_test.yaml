@@ -20,7 +20,7 @@ env:
 mocks:
   # Unreachable in every case, which is also the interesting half: an entry has
   # to survive its embedding failing.
-  entry-write.embed-if-we-can[process].embed-chunks:
+  entry-chunks.anything-to-embed[then].embed-if-we-can[process].embed-chunks:
     default:
       error: no embedding provider here
 
@@ -127,7 +127,7 @@ cases:
       that:
         - body.saved == true
     spies:
-      entry-write.embed-if-we-can[process].embed-chunks:
+      entry-chunks.anything-to-embed[then].embed-if-we-can[process].embed-chunks:
         records:
           - input:
               that:
@@ -136,7 +136,7 @@ cases:
       # The provider is down in this case, so the chunks that are already there
       # are the best ones there are. Emptying them would take the entry out of
       # search until somebody happened to write it again.
-      entry-write.check-written[else].chunks-to-write[then].write-chunks:
+      entry-chunks-keep.chunks-to-write[then].write-chunks:
         count: 0
 
   # Every other case in this file forces the embedding to fail, which leaves the
@@ -167,7 +167,7 @@ cases:
     # Replaces the file's mock for this block, whole: here the provider answers.
     # A list in, a list back — one vector, because one paragraph.
     mocks:
-      entry-write.embed-if-we-can[process].embed-chunks:
+      entry-chunks.anything-to-embed[then].embed-if-we-can[process].embed-chunks:
         cases:
           - when: "true"
             body:
@@ -180,7 +180,7 @@ cases:
         - body.saved == true
         - body.id != ""
     spies:
-      entry-write.check-written[else].chunks-to-write[then].write-chunks:
+      entry-chunks-keep.chunks-to-write[then].write-chunks:
         records:
           - input:
               that:
@@ -293,7 +293,7 @@ cases:
       body:
         saved: false
     spies:
-      entry-write.check-written[else].chunks-to-write[then].write-chunks:
+      entry-chunks-keep.chunks-to-write[then].write-chunks:
         count: 0
 
   # Out of sequence the other way: a version that has not been written yet is

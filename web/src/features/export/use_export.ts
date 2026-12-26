@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { EntryDocument } from "./docx";
+import { saveFile } from "./save_file";
 
 /**
  * Taking the entry on screen out of the journal, as a printout or a Word file.
@@ -24,16 +25,6 @@ export interface EntryExport {
   downloadDocx: (entry: EntryDocument, date: string) => Promise<void>;
 }
 
-function save(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  // The click has handed the bytes to the download; the URL is only a handle on them.
-  setTimeout(() => URL.revokeObjectURL(url));
-}
-
 export function useExport(): EntryExport {
   const [status, setStatus] = useState<ExportStatus>("idle");
   const [printing, setPrinting] = useState(false);
@@ -43,7 +34,7 @@ export function useExport(): EntryExport {
 
     try {
       const { entryDocx } = await import("./docx");
-      save(await entryDocx(entry), `journal-${date}.docx`);
+      saveFile(await entryDocx(entry), `journal-${date}.docx`);
       setStatus("idle");
     } catch {
       setStatus("failed");
