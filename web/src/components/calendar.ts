@@ -88,14 +88,40 @@ export function gridFor(month: Month, locale: string): GridDay[] {
   return ret;
 }
 
-/** "September 2026", in the reader's language. */
-export function monthLabel(month: Month, locale: string): string {
+/** The seven days of the week a date falls in, in the order this locale runs them. */
+export function weekOf(date: string, locale: string): GridDay[] {
+  const days = gridFor(monthOf(date), locale);
+  const at = days.findIndex((day) => day.date === date);
+  const start = Math.max(at, 0) - (Math.max(at, 0) % DAYS_IN_WEEK);
+
+  // Every day counts as in the month: a week on its own has no month to be outside of.
+  return days.slice(start, start + DAYS_IN_WEEK).map((day) => ({ ...day, inMonth: true }));
+}
+
+/** "September 2026", in the reader's language, or "September" without the year. */
+export function monthLabel(month: Month, locale: string, year = true): string {
   const at = new Date(Date.UTC(month.year, month.month, FIRST_OF_MONTH));
 
   try {
-    return at.toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+    return at.toLocaleDateString(locale, {
+      month: "long",
+      year: year ? "numeric" : undefined,
+      timeZone: "UTC",
+    });
   } catch {
     return `${month.year}-${month.month + FIRST_OF_MONTH}`;
+  }
+}
+
+/** "Fri", in the reader's language. */
+export function weekdayIn(date: string, locale: string): string {
+  try {
+    return new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, {
+      weekday: "short",
+      timeZone: "UTC",
+    });
+  } catch {
+    return "";
   }
 }
 

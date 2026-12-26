@@ -16,7 +16,7 @@ import type { Entry, OpenedEntry } from "./types";
  */
 
 export interface EntriesUiState {
-  /** Newest first, sealed. */
+  /** Latest day first, sealed. */
   entries: Entry[];
   opened: Record<string, OpenedEntry>;
   /** The entry the panel is on. Null means today's, whatever that turns out to be. */
@@ -91,9 +91,12 @@ export function initialEntriesState(
   };
 }
 
-// Newest first, the order the list is kept in and the order the drawer reads.
+// Latest day first, and within a day the one last written to. Editing an old
+// entry leaves it on its day.
 function byNewest(entries: Entry[]): Entry[] {
-  return entries.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return entries.toSorted(
+    (a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt),
+  );
 }
 
 function restated(state: EntriesUiState, entry: Entry): boolean {
@@ -241,7 +244,7 @@ const handlers: Record<
   // draft, but the panel stays on "today" rather than on its id: there is no row
   // for an address to name, and today's entry is still whatever is newest.
   //
-  // It carries no time, so it sorts behind every written entry: one that turns
+  // It carries no time, so it sorts behind everything written today: one that turns
   // up for today later — a search hit, a widget's read — is what today shows.
   [EntriesActionType.TodayDrafted]: (state, action) => {
     const draft = { ...(action.data as Entry), createdAt: "", updatedAt: "" };

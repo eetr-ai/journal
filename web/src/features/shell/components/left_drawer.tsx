@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChatsCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import ConversationList from "@/features/chat/components/conversation_list";
 import EntryList from "@/features/entries/components/entry_list";
+import { useEntries } from "@/features/entries/entries_state";
 import DrawerHeader from "./drawer_header";
 import type { Conversation } from "@/features/chat/types";
 import type { Dictionary } from "@/i18n/en";
@@ -32,6 +33,7 @@ type Tab = "journal" | "chats";
  */
 export default function LeftDrawer(options: LeftDrawerOptions) {
   const [tab, setTab] = useState<Tab>("journal");
+  const { state } = useEntries();
 
   // min-w-0 because this is a flex item with no width of its own: the automatic
   // minimum is the widest thing inside it, and one long title would otherwise
@@ -63,6 +65,7 @@ export default function LeftDrawer(options: LeftDrawerOptions) {
             subject={options.subject}
             t={options.t}
             timezone={options.timezone}
+            today={state.today}
           />
         </TabPanel>
       </div>
