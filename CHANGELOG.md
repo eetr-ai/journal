@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.31](https://github.com/eetr-ai/journal/compare/v0.0.30...v0.0.31) (2026-12-26)
+
+
+### Features
+
+* **transfer:** export the whole journal, and import from stoic. ([#102](https://github.com/eetr-ai/journal/issues/102)) ([a6ce705](https://github.com/eetr-ai/journal/commit/a6ce7050676f09010c112b6431d86bd2cadd3c0c))
+* **web:** day cards and a week strip in the drawer on a phone ([#109](https://github.com/eetr-ai/journal/issues/109)) ([207ac86](https://github.com/eetr-ai/journal/commit/207ac86452f0517dff661f2c1d915579c2120e5e))
+
+
+### Bug Fixes
+
+* **agent:** keep every picture added to an entry at the same moment ([#107](https://github.com/eetr-ai/journal/issues/107)) ([1873fc1](https://github.com/eetr-ai/journal/commit/1873fc1c3e5a4fac3f54dfdb219ed2f91066bd61))
+
 ## [0.0.30](https://github.com/eetr-ai/journal/compare/v0.0.29...v0.0.30) (2026-12-25)
 
 
