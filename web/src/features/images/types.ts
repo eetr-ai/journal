@@ -20,6 +20,8 @@ export interface Attachment {
 /** A picture the reader adds to an entry, and the key it is sealed under. */
 export interface PictureAdd {
   key: string;
+  /** Chosen by the caller so that adding it twice keeps one; minted when absent. */
+  id?: string;
   picture: Attachment;
 }
 

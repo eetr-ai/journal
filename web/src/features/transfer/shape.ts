@@ -55,7 +55,10 @@ function folders(files: string[]): string[] {
 
 export function shapeOf(backup: Pick<Backup, "documents" | "files">): string {
   const fields = new Map<string, Set<string>>();
-  backup.documents.forEach((document, path) => collect(document, path, 0, fields));
+  // Without its folders, which somebody named.
+  backup.documents.forEach((document, path) =>
+    collect(document, path.slice(path.lastIndexOf("/") + 1), 0, fields),
+  );
 
   const lines = [...fields].map(([path, types]) => `${path}: ${[...types].join(" | ")}`);
 

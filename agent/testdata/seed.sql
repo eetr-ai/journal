@@ -565,12 +565,13 @@ SELECT id::uuid, 'dolphin-reindex-' || who, '', DATE '2026-02-01', 'enc1:VsTmMrg
        COALESCE(content, 'enc1:kIBo07ZT5GB+L+rrMYSk3VeKTYGpqe2FjV5/fYQOinExXvtAJR5aYtUs'), 2, indexed_version, now() - failed_ago::interval
 FROM (VALUES
   -- Never indexed; indexed from words since replaced; failed an hour ago; no
-  -- words at all; failed a moment ago; and up to date. The first four are due.
+  -- words at all; just failed; and up to date. The first four are due. The one
+  -- that just failed is dated ahead, so that it stays so however long a run is.
   ('e1d0e1d0-0000-4000-8000-000000000001', 'up', NULL, NULL::bigint, NULL),
   ('e1d0e1d0-0000-4000-8000-000000000002', 'up', NULL, 1, NULL),
   ('e1d0e1d0-0000-4000-8000-000000000003', 'up', NULL, NULL, '1 hour'),
   ('e1d0e1d0-0000-4000-8000-000000000004', 'up', '', NULL, NULL),
-  ('e1d0e1d0-0000-4000-8000-000000000005', 'up', NULL, NULL, '1 second'),
+  ('e1d0e1d0-0000-4000-8000-000000000005', 'up', NULL, NULL, '-1 day'),
   ('e1d0e1d0-0000-4000-8000-000000000006', 'up', NULL, 2, NULL),
   ('e1d0e1d0-0000-4000-8000-000000000011', 'down', NULL, NULL, NULL),
   ('e1d0e1d0-0000-4000-8000-000000000012', 'down', NULL, 1, NULL),

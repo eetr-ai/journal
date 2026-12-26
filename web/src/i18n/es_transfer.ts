@@ -18,6 +18,8 @@ const transfer: TransferDictionary = {
   opening: "Leyendo el backup...",
   notABackup:
     "Ese archivo no se pudo leer como un backup de stoic. Elegí el backup JSON (.zip), no la exportación TXT.",
+  tooLarge:
+    "Ese backup tiene más de 200 MB de texto, más de lo que se puede leer acá. No se importó nada, y elegirlo de nuevo no va a cambiarlo. Quien opera este servicio puede subir el límite.",
   nothing: "No se reconoció ninguna entrada en ese archivo. No se importó nada.",
   found: "Se encontraron {count} entradas, del {first} al {last}, con {pictures} fotos.",
   wordless:

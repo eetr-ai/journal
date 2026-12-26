@@ -17,7 +17,7 @@ mocks:
       error: no embedding provider here
 
 cases:
-  # Four are due. One failed a moment ago and one is up to date, and neither is
+  # Four are due. One has just failed and one is up to date, and neither is
   # touched. One of the four has no words, so it is done without being embedded.
   - name: entries that were never indexed, or were from older words, are brought up to date
     input:

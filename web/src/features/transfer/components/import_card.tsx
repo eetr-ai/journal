@@ -59,6 +59,7 @@ function Pick(options: PickOptions) {
       <p aria-live="polite" className="text-xs text-muted">
         {importing.state.status === "opening" && t.opening}
         {importing.state.status === "unreadable" && t.notABackup}
+        {importing.state.status === "tooLarge" && t.tooLarge}
       </p>
     </>
   );

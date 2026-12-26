@@ -11,11 +11,12 @@ export const isWritten = (text: string) => WRITTEN.test(text);
 
 /** Splits off the heading the app opens a titled entry with. */
 export function titled(text: string): { title: string; body: string } {
-  const heading = HEADING.exec(text);
+  const lines = text.replaceAll("\r\n", "\n");
+  const heading = HEADING.exec(lines);
 
   return heading
-    ? { title: heading[1].trim(), body: text.slice(heading[0].length) }
-    : { title: "", body: text };
+    ? { title: heading[1].trim(), body: lines.slice(heading[0].length) }
+    : { title: "", body: lines };
 }
 
 function together(above: string, below: string): boolean {

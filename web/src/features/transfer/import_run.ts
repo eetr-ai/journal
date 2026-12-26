@@ -92,36 +92,31 @@ async function pictureFrom(path: string, run: ImportRun): Promise<Attachment | n
   return ready && "attachment" in ready ? ready.attachment : null;
 }
 
-// How many pictures an entry already had, so a run that was cut short carries
-// on after the last one it kept. Null when that could not be asked.
-async function keptWith(id: string): Promise<number | null> {
+// Which pictures an entry already has. None when that could not be asked, since
+// adding one twice keeps one.
+async function keptWith(id: string): Promise<Set<string>> {
   const outcome = await entryImagesAction(id).catch(() => null);
 
-  return outcome?.kind === "found" ? outcome.images.length : null;
+  return new Set(outcome?.kind === "found" ? outcome.images.map((image) => image.id) : []);
 }
 
-/** How many of an entry's pictures were lost. */
+/** How many of an entry's pictures were lost. A later run tries those again. */
 async function keepPictures(id: string, entry: FoundEntry, run: ImportRun, saved: Saved) {
   if (entry.pictures.length === 0) {
     return 0;
   }
 
-  const kept = saved === "added" ? 0 : await keptWith(id);
-  let usable = 0;
+  const kept = saved === "added" ? new Set<string>() : await keptWith(id);
   let lost = 0;
 
-  for (const path of entry.pictures) {
+  for (const { source, path } of entry.pictures) {
     run.signal.throwIfAborted();
-    const picture = await pictureFrom(path, run).catch(() => null);
-    const place = usable;
-    usable += picture ? 1 : 0;
+    const pictureId = await importedId(run.subject, `picture\n${entry.source}\n${source}`);
 
-    // One this browser cannot open takes no place, on this run or the next.
-    if (!picture || kept === null) {
-      lost += 1;
-    } else if (place >= kept && !(await storePicture(id, { key: run.key, picture }))) {
-      // The rest would take the wrong places, so a later run starts from here.
-      return lost + entry.pictures.length - entry.pictures.indexOf(path);
+    if (!kept.has(pictureId)) {
+      const picture = await pictureFrom(path, run).catch(() => null);
+      const add = picture && { key: run.key, id: pictureId, picture };
+      lost += add && (await storePicture(id, add)) ? 0 : 1;
     }
   }
 

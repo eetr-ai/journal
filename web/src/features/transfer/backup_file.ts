@@ -19,6 +19,9 @@ export interface Backup {
 // into more than a browser tab can hold.
 const MAX_JSON_BYTES = 209_715_200;
 
+/** Thrown for a backup that may well be sound and is too large to read here. */
+export class BackupTooLarge extends Error {}
+
 const ZIP_SIGNATURE = "PK";
 const isJson = (path: string) => path.toLowerCase().endsWith(".json");
 // What macOS adds to a zip beside each file: same name, none of its content.
@@ -48,7 +51,7 @@ function fromZip(bytes: Uint8Array): Backup {
       budget -= file.originalSize;
 
       if (budget < 0) {
-        throw new Error("the backup holds more JSON than can be read here");
+        throw new BackupTooLarge();
       }
 
       return true;
@@ -66,7 +69,7 @@ function fromZip(bytes: Uint8Array): Backup {
   };
 }
 
-/** Throws when it is not a zip of readable JSON, or is too large to read here. */
+/** Throws when it is not a zip of readable JSON, and `BackupTooLarge` when it is too large. */
 export async function openBackup(file: File): Promise<Backup> {
   const bytes = new Uint8Array(await file.arrayBuffer());
 

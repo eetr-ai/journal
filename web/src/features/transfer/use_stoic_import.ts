@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { openBackup, type Backup } from "./backup_file";
+import { BackupTooLarge, openBackup, type Backup } from "./backup_file";
 import { importEntries, NO_TALLY, type Tally } from "./import_run";
 import { shapeOf } from "./shape";
 import { readStoic, type Kind, type Reading } from "./stoic";
@@ -25,6 +25,7 @@ export type ImportState =
   | { status: "idle" }
   | { status: "opening" }
   | { status: "unreadable" }
+  | { status: "tooLarge" }
   | { status: "found"; found: Found }
   | { status: "working"; tally: Tally; total: number }
   | { status: "done"; tally: Tally }
@@ -50,8 +51,8 @@ async function read(file: File, zone: string): Promise<ImportState> {
     const found = { backup, reading: readStoic(backup, zone), shape: shapeOf(backup) };
 
     return { status: "found", found };
-  } catch {
-    return { status: "unreadable" };
+  } catch (error) {
+    return { status: error instanceof BackupTooLarge ? "tooLarge" : "unreadable" };
   }
 }
 

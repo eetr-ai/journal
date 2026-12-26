@@ -17,6 +17,8 @@ const transfer = {
   opening: "Reading the backup...",
   notABackup:
     "That file could not be read as a stoic. backup. Pick the JSON backup (.zip), not the TXT export.",
+  tooLarge:
+    "That backup holds more than 200 MB of text, which is more than can be read here. Nothing was imported, and picking it again will not help. Whoever runs this service can raise the limit.",
   nothing: "No entries were recognised in that file. Nothing was imported.",
   found: "Found {count} entries, from {first} to {last}, with {pictures} pictures.",
   wordless:

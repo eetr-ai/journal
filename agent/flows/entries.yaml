@@ -844,7 +844,8 @@ flows:
                   settings: { name: chunkJson, value: '""' }
 
   # Keep what `entry-chunks` made for the entry in `written`, an id and the
-  # version its words were read at, and record how that went.
+  # version its words were read at, and record how that went. `chunksKept` says
+  # whether they were: false too for an entry that has moved on since.
   #
   # Wholesale: the words were the whole entry, so its chunks are the whole of
   # its chunks. When there are none to keep the last good set is left standing,
@@ -904,20 +905,30 @@ flows:
                     SET indexed_version = current.version, index_failed_at = NULL
                     FROM current
                     WHERE e.id = $1::uuid AND current.version = $3::bigint
+                    RETURNING e.id
+                  ),
+                  trimmed AS (
+                    DELETE FROM journal_entry_chunk
+                    WHERE entry_id = $1::uuid
+                      AND ordinal >= (SELECT count(*) FROM written)
+                      AND EXISTS (
+                        SELECT 1 FROM current WHERE version = $3::bigint
+                      )
                   )
-                  DELETE FROM journal_entry_chunk
-                  WHERE entry_id = $1::uuid
-                    AND ordinal >= (SELECT count(*) FROM written)
-                    AND EXISTS (
-                      SELECT 1 FROM current WHERE version = $3::bigint
-                    )
+                  SELECT count(*) AS applied FROM indexed
                 args:
                   - vars.written.id
                   - vars.chunkJson
                   - string(vars.written.version)
-                exec: true
+                single: true
+            - type: set-variable
+              name: hold-applied
+              settings: { name: chunksKept, value: 'body.applied > 0' }
         else:
           process:
+            - type: set-variable
+              name: none-applied
+              settings: { name: chunksKept, value: 'false' }
             - type: sql
               name: mark-failed
               settings:
@@ -993,7 +1004,7 @@ flows:
               settings: { flow: entry-chunks-keep }
             - type: set-payload
               name: how-it-went
-              settings: { value: '{"indexed": vars.chunkJson != ""}' }
+              settings: { value: '{"indexed": vars.chunksKept}' }
       - type: set-variable
         name: hold-indexed
         settings: { name: indexed, value: 'size(body.filter(e, e.indexed))' }

@@ -24,6 +24,13 @@ export type Kind =
   | "daily"
   | "thought";
 
+export interface FoundPicture {
+  /** What makes it the same picture the next time a backup is read. */
+  source: string;
+  /** Where it is in the backup. */
+  path: string;
+}
+
 export interface FoundEntry {
   /** What makes it the same entry the next time a backup is read. */
   source: string;
@@ -35,8 +42,7 @@ export interface FoundEntry {
   /** Empty when it had none. */
   title: string;
   content: string;
-  /** Paths in the backup of the pictures it names. */
-  pictures: string[];
+  pictures: FoundPicture[];
 }
 
 export interface Reading {
@@ -101,24 +107,30 @@ function sourcesIn(tables: Tables): Source[] {
 
 function answered(answer: Row, tables: Tables): string {
   const text = textOf(answer, "text");
-  const question = textOf(tables.questions.get(textOf(answer, "question")), "text");
+  const asked = tables.questions.get(textOf(answer, "question"));
+  const question = textOf(asked, "text");
+  const typed = textOf(asked, "type") === "text" && !Array.isArray(answer.selectedOptions);
 
-  if (!isWritten(text)) {
+  // A bare number is a rating unless its question is there to say it was typed.
+  // For now one typed to a question the backup leaves out is lost with them.
+  if (text === "" || !(typed || isWritten(text))) {
     return "";
   }
 
   return question === "" ? paragraphs(text) : `### ${question}\n\n${paragraphs(text)}`;
 }
 
-function picturesOf(source: Source, tables: Tables): string[] {
-  const paths = [source.record, ...source.answers].flatMap((row) =>
+function picturesOf(source: Source, tables: Tables): FoundPicture[] {
+  const assets = [source.record, ...source.answers].flatMap((row) =>
     named(row, "assets", tables.assets)
       .filter((asset) => textOf(asset, "type") === "image")
-      .toSorted((left, right) => (numberOf(left, "order") ?? 0) - (numberOf(right, "order") ?? 0))
-      .map((asset) => `${tables.root}${textOf(asset, "relativePath")}`),
+      .toSorted((left, right) => (numberOf(left, "order") ?? 0) - (numberOf(right, "order") ?? 0)),
   );
 
-  return [...new Set(paths)];
+  return [...new Set(assets)].map((asset) => ({
+    source: textOf(asset, "uuid"),
+    path: `${tables.root}${textOf(asset, "relativePath")}`,
+  }));
 }
 
 function entryFrom(source: Source, tables: Tables, zone: string): FoundEntry | null {
