@@ -22,7 +22,7 @@ const YEARS_BACK = 120;
 const DAY_OF_MONTH = -2;
 const STEP = "tap-target rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground";
 const SELECT =
-  "rounded-md border border-border bg-surface px-1.5 py-1 text-sm outline-none focus:border-brand";
+  "rounded-md border border-border bg-surface px-1.5 py-1 text-base md:text-sm outline-none focus:border-brand";
 
 export interface DatePickerPanelOptions {
   value: string;

@@ -32,11 +32,15 @@ export default function JournalBar(options: JournalBarOptions) {
 
   return (
     <>
-      <header className="flex items-center gap-1 px-4 py-3">
-        <span className="shrink-0 text-muted">
+      {/* On a phone the tab above already says which list this is, and only the
+          controls are left, on that same line. */}
+      <header className="flex items-center gap-1 px-4 py-3 max-md:absolute max-md:top-0 max-md:right-0 max-md:h-14 max-md:px-3 max-md:py-0">
+        <span className="shrink-0 text-muted max-md:hidden">
           <NotebookIcon size={ICON_SIZE} weight="fill" />
         </span>
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{options.t.shell.entries}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold max-md:sr-only">
+          {options.t.shell.entries}
+        </h2>
         <Action
           label={panel === "days" ? options.t.entries.days.close : options.t.entries.days.open}
           on={panel === "days"}

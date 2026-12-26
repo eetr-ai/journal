@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookmarkSimpleIcon, SunHorizonIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  BookmarkSimpleIcon,
+  CalendarCheckIcon,
+  SunHorizonIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
+import MoreMenu, { MORE_ITEM } from "@/components/more_menu";
+import PanelToggle from "@/features/shell/components/panel_toggle";
 import ConfirmDialog from "@/components/confirm_dialog";
 import EntryContent from "./entry_content";
 import PanelSheet from "@/features/shell/components/panel_sheet";
@@ -52,8 +59,10 @@ export default function EntryPanel(options: EntryPanelOptions) {
   useEntryUrl();
   useTodayDraft();
 
-  // The header's slot for the editor's save button, which lives with the words.
-  const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
+  // The header's slots for what lives with the words: saving them, which stays
+  // in reach, and exporting them, which goes with the entry's other actions.
+  const [saveSlot, setSaveSlot] = useState<HTMLElement | null>(null);
+  const [exportSlot, setExportSlot] = useState<HTMLElement | null>(null);
   const { entry, opened, previous, standing } = onScreen(state);
 
   return (
@@ -62,7 +71,7 @@ export default function EntryPanel(options: EntryPanelOptions) {
           automatic minimum is the widest thing inside it, and a header that
           cannot shrink would otherwise carry the whole panel past the box
           holding it and off the side of a phone. */}
-      <aside className="flex min-h-0 w-full min-w-0 flex-1 flex-col bg-surface">
+      <aside className="flex min-h-0 w-full min-w-0 flex-1 flex-col bg-surface [--bar-fade:var(--surface)]">
         <PanelHeader
           entry={entry}
           locale={options.locale}
@@ -73,10 +82,13 @@ export default function EntryPanel(options: EntryPanelOptions) {
           title={standing?.title}
           todayPage={state.showing === null}
           today={state.today}
-          toolbar={setToolbar}
+          exportSlot={setExportSlot}
+          saveSlot={setSaveSlot}
         />
-        {going.failed && <Failure text={options.t.entries.deleteFailed} />}
-        {keeping.failed && <Failure text={options.t.entries.bookmarkFailed} />}
+        <div className="floating-note empty:hidden">
+          {going.failed && <Failure text={options.t.entries.deleteFailed} />}
+          {keeping.failed && <Failure text={options.t.entries.bookmarkFailed} />}
+        </div>
         <EntryContent
           entry={entry}
           locale={options.locale}
@@ -84,7 +96,9 @@ export default function EntryPanel(options: EntryPanelOptions) {
           previous={previous}
           subject={options.subject}
           t={options.t}
-          toolbar={toolbar}
+          dayLine={dayLineOf(entry, state.today, options)}
+          exportSlot={exportSlot}
+          saveSlot={saveSlot}
         />
       </aside>
       {going.asking && entry && <ThrowAwayDialog entry={entry} going={going} t={options.t} />}
@@ -117,7 +131,7 @@ interface ToolbarSlotOptions {
   onSlot: (element: HTMLElement | null) => void;
 }
 
-// Where the editor puts its save button, handed up once it is in the page.
+// Where a control kept with the words is drawn, handed up once it is in the page.
 function ToolbarSlot(params: ToolbarSlotOptions) {
   const own = useRef<HTMLSpanElement>(null);
   const report = params.onSlot;
@@ -132,7 +146,11 @@ function ToolbarSlot(params: ToolbarSlotOptions) {
 }
 
 function Failure(options: { text: string }) {
-  return <p className="border-b border-border px-4 py-2 text-xs text-accent">{options.text}</p>;
+  return (
+    <p className="border-b border-border px-4 py-2 text-xs text-accent max-md:last:border-b-0">
+      {options.text}
+    </p>
+  );
 }
 
 interface PanelHeaderOptions {
@@ -148,51 +166,71 @@ interface PanelHeaderOptions {
   todayPage: boolean;
   onThrowAway: () => void;
   onKeep: (entry: Entry) => void;
-  toolbar: (element: HTMLElement | null) => void;
+  saveSlot: (element: HTMLElement | null) => void;
+  exportSlot: (element: HTMLElement | null) => void;
 }
 
 function PanelHeader(options: PanelHeaderOptions) {
-  const { dispatch } = useEntries();
-  const showingToday = !options.entry || options.entry.date === options.today;
+  const showingToday = isToday(options.entry, options.today);
+  const actions = hasActions(options);
 
   return (
-    <header className="flex items-center gap-2 border-b border-border px-4 py-3">
+    <header className="floating-bar flex items-center gap-2 border-border md:border-b md:px-4 md:py-3">
+      <PanelToggle className="mr-auto" floating panel="drawer" t={options.t} />
       {options.icon ? (
-        <span aria-hidden className="text-base leading-none">
+        <span aria-hidden className="text-base leading-none max-md:hidden">
           {options.icon}
         </span>
       ) : (
-        <span className="text-highlight">
+        <span className="text-highlight max-md:hidden">
           <SunHorizonIcon size={ICON_SIZE} weight="fill" />
         </span>
       )}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 max-md:sr-only">
         <h2 className="truncate text-sm font-semibold">{headingOf(options, showingToday)}</h2>
-        <p className="text-xs text-muted">{dayLineOf(options, showingToday)}</p>
+        <p className="text-xs text-muted">{dayLineOf(options.entry, options.today, options)}</p>
       </div>
       {/* Only when the panel has been moved off today. Getting back is the one
           thing a reader cannot do from the drawer, because today may have
           nothing in it to click. */}
-      {showingToday ? null : (
-        <button
-          className="shrink-0 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
-          onClick={() => dispatch({ type: EntriesActionType.Closed })}
-          type="button"
-        >
-          {options.t.entries.backToToday}
-        </button>
-      )}
-      <ToolbarSlot onSlot={options.toolbar} />
-      {hasActions(options) && options.entry && (
-        <HeaderActions
-          entry={options.entry}
-          onKeep={options.onKeep}
-          onThrowAway={options.onThrowAway}
-          t={options.t}
-        />
+      {!showingToday && <BackToToday className="max-md:hidden" t={options.t} />}
+      <ToolbarSlot onSlot={options.saveSlot} />
+      <PanelToggle floating panel="entry" t={options.t} />
+      {(actions || !showingToday) && (
+        <MoreMenu label={options.t.shell.entryOptions}>
+          {!showingToday && <BackToToday className={`md:hidden ${MORE_ITEM}`} t={options.t} />}
+          <ToolbarSlot onSlot={options.exportSlot} />
+          {actions && options.entry && (
+            <HeaderActions
+              entry={options.entry}
+              onKeep={options.onKeep}
+              onThrowAway={options.onThrowAway}
+              t={options.t}
+            />
+          )}
+        </MoreMenu>
       )}
     </header>
   );
+}
+
+function BackToToday(options: { t: Dictionary; className: string }) {
+  const { dispatch } = useEntries();
+
+  return (
+    <button
+      className={`shrink-0 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground ${options.className}`}
+      onClick={() => dispatch({ type: EntriesActionType.Closed })}
+      type="button"
+    >
+      <CalendarCheckIcon className="md:hidden" size={ICON_SIZE} />
+      {options.t.entries.backToToday}
+    </button>
+  );
+}
+
+function isToday(entry: Entry | null, today: string): boolean {
+  return !entry || entry.date === today;
 }
 
 // A blank page has nothing to keep or throw away: it is not a row yet, and
@@ -211,10 +249,14 @@ function headingOf(options: PanelHeaderOptions, showingToday: boolean): string {
   return showingToday ? options.t.shell.todayTitle : options.t.entries.untitled;
 }
 
-function dayLineOf(options: PanelHeaderOptions, showingToday: boolean): string {
-  const day = dayIn(options.entry?.date ?? options.today, options.locale);
+function dayLineOf(
+  entry: Entry | null,
+  today: string,
+  { t, locale }: { t: Dictionary; locale: Locale },
+): string {
+  const day = dayIn(entry?.date ?? today, locale);
 
-  return showingToday ? format(options.t.shell.todayDate, { day }) : day;
+  return isToday(entry, today) ? format(t.shell.todayDate, { day }) : day;
 }
 
 interface HeaderActionsOptions {
@@ -239,7 +281,7 @@ function HeaderActions(options: HeaderActionsOptions) {
         <button
           aria-label={keepLabel}
           aria-pressed={kept}
-          className={`tap-target shrink-0 rounded p-1 hover:bg-surface-muted ${
+          className={`tap-target shrink-0 rounded p-1 hover:bg-surface-muted ${MORE_ITEM} ${
             kept ? "text-highlight" : "text-muted hover:text-foreground"
           }`}
           onClick={() => options.onKeep(options.entry)}
@@ -247,16 +289,18 @@ function HeaderActions(options: HeaderActionsOptions) {
           type="button"
         >
           <BookmarkSimpleIcon size={ICON_SIZE} weight={kept ? "fill" : "regular"} />
+          <span className="md:hidden">{keepLabel}</span>
         </button>
       )}
       <button
         aria-label={options.t.entries.delete}
-        className="tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-accent"
+        className={`tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-accent ${MORE_ITEM}`}
         onClick={options.onThrowAway}
         title={options.t.entries.delete}
         type="button"
       >
         <TrashIcon size={ICON_SIZE} />
+        <span className="md:hidden">{options.t.entries.delete}</span>
       </button>
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   GearSixIcon,
   LockKeyIcon,
@@ -12,6 +12,7 @@ import Avatar from "./avatar";
 import { forgetEveryKey } from "@/features/vault/session";
 import LanguageOptions from "./language_options";
 import MenuRow from "./menu_row";
+import { useDismiss } from "@/components/use_dismiss";
 import { useViewHref } from "../use_view_href";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
@@ -28,44 +29,6 @@ export interface UserMenuOptions {
   t: Dictionary;
   /** The sign-out server action, handed down so this stays a plain form post. */
   signOutAction: () => Promise<void>;
-}
-
-/**
- * Closes the menu on a click anywhere outside it, and on Escape.
- *
- * Only while it is open: a closed menu that listens still answers every
- * pointerdown on the page with a state update that changes nothing.
- */
-function useDismiss(open: boolean, onDismiss: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    function onPointerDown(event: PointerEvent) {
-      if (!ref.current?.contains(event.target as Node)) {
-        onDismiss();
-      }
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onDismiss();
-      }
-    }
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, onDismiss]);
-
-  return ref;
 }
 
 function MenuBody(options: UserMenuOptions) {
@@ -124,7 +87,12 @@ function MenuBody(options: UserMenuOptions) {
 
 export default function UserMenu(options: UserMenuOptions) {
   const [open, setOpen] = useState(false);
-  const ref = useDismiss(open, () => setOpen(false));
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(
+    ref,
+    open,
+    useCallback(() => setOpen(false), []),
+  );
 
   return (
     <div className="relative" ref={ref}>

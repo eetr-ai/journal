@@ -21,12 +21,33 @@ const NEAR_BOTTOM_PX = 64;
 export function useStickToBottom(written: number) {
   const region = useRef<HTMLDivElement>(null);
   const following = useRef(true);
+  const empty = written === 0;
 
   function onScroll(event: UIEvent<HTMLDivElement>) {
     const at = event.currentTarget;
 
     following.current = at.scrollHeight - at.scrollTop - at.clientHeight <= NEAR_BOTTOM_PX;
   }
+
+  // The room it has changes too: a keyboard comes up, or the padding that keeps
+  // the last words clear of something grows. Neither is the reader leaving.
+  useEffect(() => {
+    const at = region.current;
+
+    if (!at || empty) {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (following.current) {
+        at.scrollTop = at.scrollHeight;
+      }
+    });
+
+    observer.observe(at);
+
+    return () => observer.disconnect();
+  }, [empty]);
 
   useEffect(() => {
     const at = region.current;

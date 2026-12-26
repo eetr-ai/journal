@@ -5,6 +5,9 @@ import type { Dictionary } from "@/i18n/en";
 
 const ICON_SIZE = 16;
 
+// Something a thumb can hit, at the height of the line it sits beside.
+const ROUND = "max-md:grid max-md:size-9 max-md:place-items-center max-md:rounded-full max-md:pb-0";
+
 export interface ComposerActionsOptions {
   /** Whether a run is in flight, which is the only time stopping means anything. */
   busy: boolean;
@@ -23,7 +26,7 @@ export default function ComposerActions(options: ComposerActionsOptions) {
       {options.busy ? (
         <button
           aria-label={t.stop}
-          className="pb-1 text-muted hover:text-foreground"
+          className={`pb-1 text-muted hover:text-foreground ${ROUND}`}
           onClick={options.onStop}
           type="button"
         >
@@ -32,7 +35,7 @@ export default function ComposerActions(options: ComposerActionsOptions) {
       ) : null}
       <button
         aria-label={t.send}
-        className="pb-1 text-muted hover:text-foreground disabled:opacity-40 disabled:hover:text-muted"
+        className={`pb-1 text-muted hover:text-foreground disabled:opacity-40 disabled:hover:text-muted max-md:bg-brand max-md:text-on-brand max-md:hover:text-on-brand ${ROUND}`}
         disabled={!options.canSend}
         onClick={options.onSend}
         type="button"

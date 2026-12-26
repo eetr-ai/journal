@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 const ROW =
-  "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-surface-muted";
+  "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-surface-muted disabled:opacity-50";
 
 export interface MenuRowOptions {
   icon?: React.ReactNode;
@@ -12,6 +12,8 @@ export interface MenuRowOptions {
   onClick?: () => void;
   /** Renders the row as a submit button, for a row that posts a form. */
   submit?: boolean;
+  disabled?: boolean;
+  className?: string;
 }
 
 /** One line in the user menu, whichever of the three things it happens to be. */
@@ -32,7 +34,12 @@ export default function MenuRow(options: MenuRowOptions) {
   }
 
   return (
-    <button className={ROW} onClick={options.onClick} type={options.submit ? "submit" : "button"}>
+    <button
+      className={`${ROW} ${options.className ?? ""}`}
+      disabled={options.disabled}
+      onClick={options.onClick}
+      type={options.submit ? "submit" : "button"}
+    >
       {body}
     </button>
   );

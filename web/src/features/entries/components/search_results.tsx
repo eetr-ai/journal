@@ -30,7 +30,7 @@ export default function SearchResults(options: SearchResultsOptions) {
 
   return (
     <div className={`absolute inset-0 z-30 flex-col bg-background ${showing ? "flex" : "hidden"}`}>
-      <header className="flex items-center gap-2 border-b border-border px-5 py-3">
+      <header className="flex items-center gap-2 border-b border-border px-5 py-3 max-md:pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button
           aria-label={t.close}
           className="tap-target shrink-0 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"

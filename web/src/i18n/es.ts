@@ -8,6 +8,7 @@ import people from "./es_people";
 import exporting from "./es_export";
 import quotes from "./es_quotes";
 import transfer from "./es_transfer";
+import shell from "./es_shell";
 
 // Typed as Dictionary rather than inferred, which is what makes a missing or
 // misspelled key fail the build instead of silently falling back to English.
@@ -81,25 +82,7 @@ const es: Dictionary = {
     },
   },
 
-  shell: {
-    transcripts: "Charlas recientes",
-    entries: "Diario",
-    todayTitle: "Hoy",
-    todayDate: "Hoy · {day}",
-    resizeToday: "Redimensionar la entrada de hoy",
-    resizeChat: "Redimensionar la charla",
-    layout: {
-      label: "Disposición de la página",
-      conversation: "La charla en el centro",
-      writing: "La entrada en el centro",
-      focus: "Solo la entrada",
-    },
-    openDrawer: "Ver charlas y diario",
-    closeDrawer: "Ocultar charlas y diario",
-    openToday: "Ver la entrada",
-    closeToday: "Ocultar la entrada",
-    dismiss: "Cerrar este panel",
-  },
+  shell,
 
   entries: {
     opening: "Abriendo...",
@@ -149,7 +132,7 @@ const es: Dictionary = {
 
   chat: {
     title: "Chat",
-    placeholder: "Preguntá sobre el día de hoy, o simplemente empezá a escribir...",
+    placeholder: "Contame de tu día...",
     send: "Enviar",
     stop: "Parar",
     thinking: "Pensando...",

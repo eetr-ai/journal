@@ -19,6 +19,8 @@ export interface ShellPanelsOptions {
   conversations: Conversation[];
   unavailable: boolean;
   todayWidth: number;
+  /** The person's own menu, for the drawer to hold where nothing else does. */
+  account: React.ReactNode;
 }
 
 /**
@@ -50,6 +52,7 @@ export default function ShellPanels(options: ShellPanelsOptions) {
         drawer={
           <PanelSheet label={options.t.shell.dismiss} variant="drawer">
             <LeftDrawer
+              account={options.account}
               conversations={options.conversations}
               current={options.threadId}
               locale={options.locale}

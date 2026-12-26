@@ -26,7 +26,7 @@ export default function QuotesControls(options: QuotesControlsOptions) {
         <MagnifyingGlassIcon aria-hidden className="shrink-0 text-muted" size={ICON_SIZE} />
         <input
           aria-label={t.search}
-          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
+          className="min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm placeholder:text-muted"
           onChange={(event) => options.onFilters({ ...filters, query: event.target.value })}
           placeholder={t.search}
           type="search"

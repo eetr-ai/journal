@@ -134,7 +134,7 @@ export default function Composer(options: ComposerOptions) {
   const { images, pictures } = composer;
 
   return (
-    <div className="rounded-xl border border-border bg-surface px-3 py-2">
+    <div className="rounded-xl border border-border bg-surface px-3 py-2 max-md:rounded-3xl max-md:shadow-lg">
       <AttachmentTray
         attachments={pictures.attachments}
         maxImages={images.maxImages}
@@ -151,7 +151,7 @@ export default function Composer(options: ComposerOptions) {
           />
         ) : null}
         <textarea
-          className="max-h-44 flex-1 resize-none bg-transparent py-1 text-base outline-none md:text-sm"
+          className="max-h-44 flex-1 resize-none bg-transparent py-1 text-base max-md:py-1.5 outline-none md:text-sm"
           onChange={(event) => composer.setDraft(event.target.value)}
           enterKeyHint="enter"
           onPaste={composer.paste}
