@@ -37,6 +37,8 @@ resources:
       as: widgets
     - resource: skills/resonance.md
       as: resonance
+    - resource: skills/mermaid.md
+      as: mermaid
 
 connectors:
   - name: api

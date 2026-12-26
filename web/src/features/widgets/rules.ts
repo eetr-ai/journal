@@ -1,5 +1,6 @@
 import { isEntryId } from "@/features/entries/rules";
 import { constellationFrom, type Constellation } from "./constellation";
+import { diagramFrom, type Diagram } from "./diagram";
 
 /**
  * The widgets a reply may draw, and what it has to say for one to be drawn.
@@ -13,7 +14,9 @@ import { constellationFrom, type Constellation } from "./constellation";
  * opened in the browser, so a memory or a search hit cannot be made up and an
  * entry's text never enters the chat. Quotes and lyrics are the agent's own
  * words to show, so they carry their text, and are held to an excerpt. A
- * constellation carries names and short labels, held to a few dozen people.
+ * constellation carries names and short labels, held to a few dozen people. A
+ * diagram is the one card with a language of its own: it is drawn apart from
+ * the page, as an image, so what its lines say is all they can do.
  */
 
 export type Widget =
@@ -21,7 +24,8 @@ export type Widget =
   | { name: "search"; query: string; ids: string[] }
   | { name: "quote"; text: string; by: string; source: string; href: string }
   | { name: "lyrics"; title: string; by: string; lines: string[]; href: string; cut: boolean }
-  | Constellation;
+  | Constellation
+  | Diagram;
 
 type Attributes = Record<string, string | null | undefined>;
 
@@ -155,6 +159,7 @@ const CATALOG: Record<string, Listing> = {
   quote: { shape: "container", places: ANYWHERE, read: quoteFrom },
   lyrics: { shape: "container", places: ANYWHERE, read: lyricsFrom },
   constellation: { shape: "container", places: ANYWHERE, read: constellationFrom },
+  mermaid: { shape: "container", places: ANYWHERE, read: diagramFrom },
 };
 
 export interface Found {
@@ -180,13 +185,13 @@ export function widgetFrom(found: Found, place: Place): Widget | null {
 // braces not yet closed.
 const TRAILING_TAG = /(?:^|\n):{2,3}([a-z][\w-]*)(\{[^}\n]*)?$/u;
 
-const CONSTELLATION_OPENING = /(?:^|\n):::constellation\{/gu;
+const WHOLE_ONLY_OPENING = /(?:^|\n):::(?:constellation|mermaid)\{/gu;
 const CLOSING_FENCE = /\n:::[ \t]*(?:\n|$)/u;
 
-// Where a constellation still without its closing fence begins, or -1. Its lines
-// are names, and one half-arrived would be drawn as somebody else.
-function openConstellationAt(text: string): number {
-  for (const found of text.matchAll(CONSTELLATION_OPENING)) {
+// Where a card that is only drawn whole begins while its closing fence is still
+// to come, or -1. Half a name is somebody else, and half a diagram is an error.
+function openWholeOnlyAt(text: string): number {
+  for (const found of text.matchAll(WHOLE_ONLY_OPENING)) {
     if (!CLOSING_FENCE.test(text.slice(found.index + found[0].length))) {
       return found.index;
     }
@@ -203,10 +208,11 @@ function openConstellationAt(text: string): number {
  *
  * A container whose opening line is whole is drawn while its body arrives, so
  * a quote or a song fills its card the way prose fills the reply. A
- * constellation is the exception: it waits for its closing fence.
+ * constellation and a diagram are the exceptions: they wait for their closing
+ * fence.
  */
 export function withoutUnfinished(text: string): string {
-  const open = openConstellationAt(text);
+  const open = openWholeOnlyAt(text);
 
   if (open >= 0) {
     return text.slice(0, open);

@@ -1,6 +1,7 @@
 "use client";
 
 import ConstellationWidget from "./constellation_widget";
+import DiagramWidget from "./diagram_widget";
 import LyricsWidget from "./lyrics_widget";
 import MemoryWidget from "./memory_widget";
 import QuoteWidget from "./quote_widget";
@@ -44,6 +45,8 @@ export default function ChatWidget(options: ChatWidgetOptions) {
       return <LyricsWidget live={options.live} lyrics={widget} place={place} t={options.t} />;
     case "constellation":
       return <ConstellationWidget constellation={widget} t={options.t} />;
+    case "mermaid":
+      return <DiagramWidget diagram={widget} t={options.t} />;
     default:
       return null;
   }

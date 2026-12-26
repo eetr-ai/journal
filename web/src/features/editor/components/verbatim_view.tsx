@@ -12,7 +12,7 @@ import ChatWidget from "@/features/widgets/components/chat_widget";
 import { EntryEditorContext } from "../editor_context";
 
 // The kept cards draw their own corner; anything else here, a table, gets one.
-const CARD = /^:{2,3}(?:quote|lyrics|constellation|memory)\{/u;
+const CARD = /^:{2,3}(?:quote|lyrics|constellation|mermaid|memory)\{/u;
 
 /**
  * A card or a table, drawn exactly as the entry draws it when read. It can be

@@ -3,12 +3,13 @@ import { createRoot } from "react-dom/client";
 import type { Nodes } from "mdast";
 import ConstellationGraph from "@/features/widgets/components/constellation_graph";
 import ConstellationLegend from "@/features/widgets/components/constellation_legend";
-import { cardOf } from "@/features/widgets/remark_widgets";
 import { layoutOf } from "@/features/widgets/constellation_layout";
 import type { Constellation } from "@/features/widgets/constellation";
 import type { WidgetsDictionary } from "@/i18n/en_widgets";
 import { keyOf, type ConstellationKey } from "./constellation_key";
+import { cardsIn } from "./kept_cards";
 import type { PreparedPicture } from "./pictures";
+import { borrowedCorner, PRINTED_WIDTH_PX, rasterised, type Size } from "./rasterise";
 
 /**
  * A constellation as a picture a document can hold, drawn in this tab.
@@ -27,9 +28,6 @@ export interface Drawing extends PreparedPicture {
   key: ConstellationKey;
 }
 
-// Drawn at twice the size it is printed at, so the names stay sharp.
-const PRINTED_WIDTH_PX = 600;
-const DENSITY = 2;
 const STYLED = [
   "fill",
   "fill-opacity",
@@ -64,43 +62,13 @@ function inlined(svg: SVGSVGElement): string {
   return new XMLSerializer().serializeToString(svg);
 }
 
-function sizeOf(svg: SVGSVGElement): { width: number; height: number } {
+function sizeOf(svg: SVGSVGElement): Size {
   const box = svg.viewBox.baseVal;
 
   return {
     width: PRINTED_WIDTH_PX,
     height: Math.round((PRINTED_WIDTH_PX * box.height) / box.width),
   };
-}
-
-async function rasterised(markup: string, size: { width: number; height: number }) {
-  const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
-
-  try {
-    const image = new Image(size.width * DENSITY, size.height * DENSITY);
-    image.src = url;
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = image.width;
-    canvas.height = image.height;
-    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-
-    return png ? new Uint8Array(await png.arrayBuffer()) : null;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-// Off-screen but laid out: a hidden element has no computed colours to copy.
-function borrowedCorner(): HTMLDivElement {
-  const ret = document.createElement("div");
-  ret.setAttribute("data-export-host", "");
-  ret.setAttribute("aria-hidden", "true");
-  ret.style.cssText = `position:fixed;left:-10000px;top:0;width:${PRINTED_WIDTH_PX}px;height:${PRINTED_WIDTH_PX}px`;
-  document.body.append(ret);
-
-  return ret;
 }
 
 async function drawOne(constellation: Constellation, t: Words): Promise<Drawing | null> {
@@ -143,36 +111,16 @@ async function drawOne(constellation: Constellation, t: Words): Promise<Drawing 
   }
 }
 
-function constellationsIn(node: Nodes, source: string, into: Constellation[]): void {
-  if (node.type === "containerDirective") {
-    const card = cardOf(node, source, "entry");
-
-    if (card?.name === "constellation") {
-      into.push(card);
-    }
-
-    return;
-  }
-
-  if ("children" in node) {
-    for (const child of node.children) {
-      constellationsIn(child, source, into);
-    }
-  }
-}
-
 /** Every constellation in the parsed words that could be drawn, by its key. */
 export async function drawConstellations(
   tree: Nodes,
   source: string,
   t: Words,
 ): Promise<Map<string, Drawing>> {
-  const found: Constellation[] = [];
-  constellationsIn(tree, source, found);
   const ret = new Map<string, Drawing>();
 
   // One at a time: each borrows the same corner of the page to be drawn in.
-  for (const constellation of found) {
+  for (const constellation of cardsIn(tree, source, "constellation")) {
     const drawn = await drawOne(constellation, t);
 
     if (drawn) {

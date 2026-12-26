@@ -1,18 +1,16 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ArrowsOutSimpleIcon } from "@phosphor-icons/react";
 import ConstellationDialog from "./constellation_dialog";
 import ConstellationGraph from "./constellation_graph";
 import ConstellationLegend from "./constellation_legend";
-import WidgetFrame, { WIDGET_BUTTON } from "./widget_frame";
+import ExpandButton from "./expand_button";
+import WidgetFrame from "./widget_frame";
 import { layoutOf } from "../constellation_layout";
 import { linesOf } from "../constellation_text";
 import { format } from "@/i18n/format";
 import type { Constellation } from "../constellation";
 import type { Dictionary } from "@/i18n/en";
-
-const ICON_SIZE = 14;
 
 export interface ConstellationWidgetOptions {
   constellation: Constellation;
@@ -38,14 +36,7 @@ export default function ConstellationWidget(options: ConstellationWidgetOptions)
   return (
     <WidgetFrame
       actions={
-        <button
-          className={`${WIDGET_BUTTON} flex items-center gap-1.5`}
-          onClick={() => setOpen(true)}
-          type="button"
-        >
-          <ArrowsOutSimpleIcon aria-hidden size={ICON_SIZE} />
-          {t.expand}
-        </button>
+        <ExpandButton label={options.t.widgets.viewer.expand} onExpand={() => setOpen(true)} />
       }
       label={<span className="font-semibold text-brand-strong">{t.label}</span>}
     >
@@ -74,7 +65,7 @@ export default function ConstellationWidget(options: ConstellationWidgetOptions)
           label={label}
           layout={layout}
           onClose={close}
-          t={t}
+          t={options.t.widgets}
           title={title}
         />
       ) : null}

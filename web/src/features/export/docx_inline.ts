@@ -17,6 +17,8 @@ export interface Writing {
   pictures: Map<string, PreparedPicture>;
   /** Constellations already drawn, by their drawing key. */
   drawings: Map<string, Drawing>;
+  /** Diagrams already drawn, by their source. */
+  diagrams: Map<string, PreparedPicture>;
   labels: ExportDictionary;
 }
 

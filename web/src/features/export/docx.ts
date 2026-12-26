@@ -1,4 +1,5 @@
 import { drawConstellations } from "./constellation_picture";
+import { drawDiagrams } from "./diagram_picture";
 import type { WidgetsDictionary } from "@/i18n/en_widgets";
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 import remarkDirective from "remark-directive";
@@ -43,6 +44,7 @@ export async function entryDocx(entry: EntryDocument): Promise<Blob> {
     source: entry.content,
     pictures: await preparePictures(entry.pictures),
     drawings: await drawConstellations(tree, entry.content, entry.constellation),
+    diagrams: await drawDiagrams(tree, entry.content),
     labels: entry.labels,
   };
   const body = tree.children.flatMap((node) => blocksOf(node, writing));
