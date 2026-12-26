@@ -14,7 +14,7 @@ export interface DrawnDiagram {
   height: number;
 }
 
-/** `unreadable`: the lines are not valid. `unavailable`: what draws them did not load. */
+/** `unreadable`: the lines are not valid. `unavailable`: what draws them did not load or broke. */
 export type Undrawn = "unreadable" | "unavailable";
 
 // About a page's width on paper, and past a card's on screen: layouts that can
@@ -24,6 +24,10 @@ const MAX_EDGES = 200;
 
 // The look is the app's: a diagram's own directives may not change it.
 const LOCKED = ["theme", "themeVariables", "themeCSS", "fontFamily", "look", "layout"];
+
+// The ways the lines themselves can be at fault. The rest is ours: each kind's
+// renderer loads on its first drawing, and one that does not is an error too.
+const LINES_AT_FAULT = new Set(["SYNTAX", "SEMANTIC", "UNSUPPORTED_DIAGRAM", "LIMIT"]);
 
 // An image is sized by its own attributes; a percentage would leave it none.
 function sized(svg: string, width: number, height: number): string {
@@ -49,8 +53,10 @@ export async function drawDiagram(
     });
 
     return { svg: sized(svg, width, height), width, height };
-  } catch {
-    return "unreadable";
+  } catch (error) {
+    const fault = error instanceof mermaid.MermaidError && LINES_AT_FAULT.has(error.code);
+
+    return fault ? "unreadable" : "unavailable";
   }
 }
 

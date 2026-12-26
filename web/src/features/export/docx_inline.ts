@@ -3,6 +3,7 @@ import type { PhrasingContent } from "mdast";
 import { anchoredId } from "@/features/images/rules";
 import type { ExportDictionary } from "@/i18n/en_export";
 import type { PreparedPicture } from "./pictures";
+import type { Pixels } from "./rasterise";
 import type { Drawing } from "./constellation_picture";
 
 /**
@@ -18,7 +19,7 @@ export interface Writing {
   /** Constellations already drawn, by their drawing key. */
   drawings: Map<string, Drawing>;
   /** Diagrams already drawn, by their source. */
-  diagrams: Map<string, PreparedPicture>;
+  diagrams: Map<string, Pixels>;
   labels: ExportDictionary;
 }
 

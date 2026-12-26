@@ -8,6 +8,11 @@ export interface Size {
   height: number;
 }
 
+/** A picture as PNG bytes, and the size to print it at. */
+export interface Pixels extends Size {
+  data: Uint8Array;
+}
+
 // The width a picture is printed at, in the 96-to-the-inch pixels a document
 // measures pictures in.
 export const PRINTED_WIDTH_PX = 600;

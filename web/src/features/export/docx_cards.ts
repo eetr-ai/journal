@@ -1,7 +1,7 @@
 import { ImageRun, Paragraph, TextRun } from "docx";
 import { drawingKey } from "./constellation_picture";
 import type { ConstellationKey } from "./constellation_key";
-import type { PreparedPicture } from "./pictures";
+import type { Pixels } from "./rasterise";
 import { format } from "@/i18n/format";
 import type { ExportDictionary } from "@/i18n/en_export";
 import type { Constellation } from "@/features/widgets/constellation";
@@ -76,8 +76,8 @@ function titled(title: string): Paragraph {
   return new Paragraph({ children: [new TextRun({ text: title, bold: true })] });
 }
 
-function pictured(picture: PreparedPicture, after = 0): Paragraph {
-  const { caption, data, height, width } = picture;
+function pictured(picture: Pixels, caption: string, after = 0): Paragraph {
+  const { data, height, width } = picture;
 
   return new Paragraph({
     spacing: { after },
@@ -98,7 +98,7 @@ function diagram(widget: Diagram, writing: Writing): Paragraph[] {
   return [
     titled(widget.title),
     drawn
-      ? pictured(drawn, AFTER_CARD)
+      ? pictured(drawn, widget.alt, AFTER_CARD)
       : new Paragraph({
           spacing: { after: AFTER_CARD },
           children: widget.source
@@ -117,7 +117,7 @@ function constellation(widget: Constellation, writing: Writing): Paragraph[] {
 
   return [
     ...(widget.title === "" ? [] : [titled(widget.title)]),
-    pictured(drawn),
+    pictured(drawn, widget.title),
     ...keyLines(drawn.key, writing.labels),
   ];
 }
