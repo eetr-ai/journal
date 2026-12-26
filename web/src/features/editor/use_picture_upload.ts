@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { Editor } from "@tiptap/core";
 import { prepared } from "@/features/images/prepare";
-import type { OpenedImage, PictureAdd } from "@/features/images/types";
+import { storePicture } from "@/features/images/store_picture";
+import type { OpenedImage } from "@/features/images/types";
 import { fillSlot, markSlot, pictureSlot } from "./extensions/slots";
 
 /**
@@ -31,20 +32,6 @@ export interface PictureUpload {
   place: (editor: Editor, files: File[], at: number) => void;
 }
 
-// The stored picture's id, or null for any answer but a stored picture.
-async function stored(entryId: string, add: PictureAdd): Promise<string | null> {
-  const response = await fetch(`/api/entries/${encodeURIComponent(entryId)}/images`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(add),
-  }).catch(() => null);
-  const answer = response?.ok
-    ? ((await response.json().catch(() => null)) as { id?: unknown })
-    : null;
-
-  return typeof answer?.id === "string" ? answer.id : null;
-}
-
 function failed(editor: Editor, token: string, problem: UploadProblem): void {
   markSlot(editor, token, { status: "failed", problem });
 }
@@ -61,7 +48,7 @@ async function upload(editor: Editor, file: File, token: string, options: Pictur
   }
 
   const { mimeType, data } = ready.attachment;
-  const id = await stored(options.entryId, { key: options.key, picture: ready.attachment });
+  const id = await storePicture(options.entryId, { key: options.key, picture: ready.attachment });
 
   if (!id) {
     return failed(editor, token, "failed");

@@ -96,6 +96,20 @@ cases:
         - body.results.size() == 1
         - body.results[0].entry.id == "aaaaaaaa-0000-4000-8000-000000000012"
 
+  # Written, and not yet findable. An empty answer that did not say so would
+  # read as a journal with nothing in it on the subject.
+  - name: a search that could not see an entry says how many it missed
+    input:
+      data:
+        query: what happened to the knee
+        key: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        locale: en
+      vars: { method: POST, subject: dolphin-reindex-behind }
+    expect:
+      body:
+        results: []
+        waiting: 1
+
   # Nothing to rank is an ordinary answer, and no model call to pay for.
   - name: a person with nothing written gets an empty answer and no model call
     input:
@@ -107,6 +121,7 @@ cases:
     expect:
       body:
         results: []
+        waiting: 0
     spies:
       entry-search.anything-to-rank[else].rank-hits:
         count: 0
@@ -130,6 +145,7 @@ cases:
     expect:
       body:
         results: []
+        waiting: 0
     spies:
       entry-search.anything-to-rank[else].rank-hits:
         records:
@@ -185,6 +201,7 @@ cases:
     expect:
       body:
         results: []
+        waiting: 0
     spies:
       entry-search.search-chunks:
         records:

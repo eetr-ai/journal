@@ -99,6 +99,21 @@ export interface SearchHitEntity {
 
 export interface SearchEntity {
   results: SearchHitEntity[];
+  /** Absent from an agent that predates it. */
+  waiting?: number;
+}
+
+export interface SearchAnswer {
+  hits: SearchHit[];
+  /** How many entries the search could not see as they stand, and could be put right. */
+  waiting: number;
+}
+
+/** What one pass over the entries search is behind on came to. */
+export interface IndexPass {
+  indexed: number;
+  /** Still worth another pass. Ones that just failed are not. */
+  waiting: number;
 }
 
 export interface DaysEntity {
@@ -161,6 +176,8 @@ export interface EntrySaveEntity {
   icon: string;
   date: string;
   version: number;
+  /** An ISO instant, or empty for now. Dates only the row a first save makes. */
+  writtenAt: string;
 }
 
 export interface SavedEntity {

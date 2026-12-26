@@ -55,3 +55,35 @@ cases:
       body:
         added: false
         error: entry not found
+
+  # The seeded entry has this one already. An import that is run again names it
+  # again, and must neither fail nor keep a second copy.
+  - name: a picture added again under its id is the one already there
+    input:
+      data:
+        key: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        id: f2f2f2f2-0000-4000-8000-000000000004
+        mimeType: image/png
+        data: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC
+      vars: { subject: dolphin-images, id: f1f1f1f1-0000-4000-8000-000000000002 }
+    expect:
+      body:
+        added: true
+        id: f2f2f2f2-0000-4000-8000-000000000004
+        entryId: f1f1f1f1-0000-4000-8000-000000000002
+
+  # The same id under another entry is somebody else's picture as far as this
+  # one is concerned.
+  - name: an id that belongs to another entry's picture takes nothing
+    input:
+      data:
+        key: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+        id: f2f2f2f2-0000-4000-8000-000000000001
+        mimeType: image/png
+        data: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC
+      vars: { subject: dolphin-images, id: f1f1f1f1-0000-4000-8000-000000000002 }
+    expect:
+      vars: { httpStatus: 404 }
+      body:
+        added: false
+        error: entry not found
