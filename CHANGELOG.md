@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.32](https://github.com/eetr-ai/journal/compare/v0.0.31...v0.0.32) (2026-12-26)
+
+
+### Features
+
+* **widgets:** draw mermaid diagrams and charts as cards ([#110](https://github.com/eetr-ai/journal/issues/110)) ([efc41ac](https://github.com/eetr-ai/journal/commit/efc41ac285204459cdfe7277fc6d23a1816bbc37))
+
 ## [0.0.31](https://github.com/eetr-ai/journal/compare/v0.0.30...v0.0.31) (2026-12-26)
 
 
