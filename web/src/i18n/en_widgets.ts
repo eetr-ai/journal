@@ -33,11 +33,6 @@ const widgets = {
     title: "Your people",
     you: "You",
     others: "Others",
-    expand: "Expand",
-    close: "Close",
-    zoomIn: "Zoom in",
-    zoomOut: "Zoom out",
-    fit: "Fit to view",
     // What the picture means, channel by channel.
     nearer: "Closer to the centre is closer to you",
     colour: "Colour is the circle they belong to",
@@ -50,6 +45,23 @@ const widgets = {
     closeness: "closeness {near} of {of}",
     unknown: "closeness not known yet",
     between: "{one} and {other}",
+  },
+  // The picture on a card, opened large.
+  viewer: {
+    expand: "Expand",
+    close: "Close",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit to view",
+  },
+  diagram: {
+    label: "Diagram",
+    drawing: "Drawing...",
+    // What the lines hold is shown under either of these.
+    unreadable:
+      "This diagram could not be drawn: what was written for it is not a valid diagram. Ask for it again. This is what was written:",
+    unavailable:
+      "This diagram could not be drawn because part of the app did not load. Check your connection and reload the page. This is what it says:",
   },
   search: {
     label: "From your journal",

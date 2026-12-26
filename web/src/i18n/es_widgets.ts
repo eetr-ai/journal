@@ -33,11 +33,6 @@ const widgets: WidgetsDictionary = {
     title: "Tu gente",
     you: "Vos",
     others: "Otros",
-    expand: "Ampliar",
-    close: "Cerrar",
-    zoomIn: "Acercar",
-    zoomOut: "Alejar",
-    fit: "Ajustar a la vista",
     nearer: "Más cerca del centro es más cerca tuyo",
     colour: "El color es el círculo al que pertenece",
     size: "El tamaño es cuán conectada está",
@@ -54,6 +49,21 @@ const widgets: WidgetsDictionary = {
     closeness: "cercanía {near} de {of}",
     unknown: "cercanía todavía desconocida",
     between: "{one} y {other}",
+  },
+  viewer: {
+    expand: "Ampliar",
+    close: "Cerrar",
+    zoomIn: "Acercar",
+    zoomOut: "Alejar",
+    fit: "Ajustar a la vista",
+  },
+  diagram: {
+    label: "Diagrama",
+    drawing: "Dibujando...",
+    unreadable:
+      "Este diagrama no se pudo dibujar: lo que se escribió no es un diagrama válido. Pedilo de nuevo. Esto es lo que se escribió:",
+    unavailable:
+      "Este diagrama no se pudo dibujar porque una parte de la app no se cargó. Revisá tu conexión y recargá la página. Esto es lo que dice:",
   },
   search: {
     label: "De tu diario",

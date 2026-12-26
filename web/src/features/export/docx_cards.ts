@@ -1,16 +1,19 @@
 import { ImageRun, Paragraph, TextRun } from "docx";
 import { drawingKey } from "./constellation_picture";
 import type { ConstellationKey } from "./constellation_key";
+import type { Pixels } from "./rasterise";
 import { format } from "@/i18n/format";
 import type { ExportDictionary } from "@/i18n/en_export";
 import type { Constellation } from "@/features/widgets/constellation";
+import type { Diagram } from "@/features/widgets/diagram";
 import type { Widget } from "@/features/widgets/rules";
 import type { Writing } from "./docx_inline";
 
 /**
  * The cards an entry keeps, as a document can hold them: a quote or a verse as
  * an indented epigraph with who said it beneath; a constellation as its
- * picture, titled, with its circles and scale beneath. A memory only means
+ * picture, titled, with its circles and scale beneath; a diagram as its picture,
+ * titled, or as its lines when it could not be drawn. A memory only means
  * something inside the journal, and leaves a line saying what stood there, as
  * does a constellation that could not be drawn.
  */
@@ -18,6 +21,7 @@ import type { Writing } from "./docx_inline";
 // Twips: a twentieth of a point, the unit Word indents in. Half an inch.
 const EPIGRAPH_INDENT = 720;
 const AFTER_CARD = 240;
+const CODE_FONT = "Courier New";
 
 function epigraph(lines: string[]): Paragraph {
   return new Paragraph({
@@ -68,6 +72,42 @@ function keyLines(key: ConstellationKey, labels: ExportDictionary): Paragraph[] 
   );
 }
 
+function titled(title: string): Paragraph {
+  return new Paragraph({ children: [new TextRun({ text: title, bold: true })] });
+}
+
+function pictured(picture: Pixels, caption: string, after = 0): Paragraph {
+  const { data, height, width } = picture;
+
+  return new Paragraph({
+    spacing: { after },
+    children: [
+      new ImageRun({
+        type: "png",
+        data,
+        transformation: { width, height },
+        altText: { name: caption, description: caption, title: caption },
+      }),
+    ],
+  });
+}
+
+function diagram(widget: Diagram, writing: Writing): Paragraph[] {
+  const drawn = writing.diagrams.get(widget.source);
+
+  return [
+    titled(widget.title),
+    drawn
+      ? pictured(drawn, widget.alt, AFTER_CARD)
+      : new Paragraph({
+          spacing: { after: AFTER_CARD },
+          children: widget.source
+            .split("\n")
+            .map((text, at) => new TextRun({ text, font: CODE_FONT, break: at === 0 ? 0 : 1 })),
+        }),
+  ];
+}
+
 function constellation(widget: Constellation, writing: Writing): Paragraph[] {
   const drawn = writing.drawings.get(drawingKey(widget));
 
@@ -75,23 +115,9 @@ function constellation(widget: Constellation, writing: Writing): Paragraph[] {
     return [standIn(writing.labels.constellation)];
   }
 
-  const title =
-    widget.title === ""
-      ? []
-      : [new Paragraph({ children: [new TextRun({ text: widget.title, bold: true })] })];
-
   return [
-    ...title,
-    new Paragraph({
-      children: [
-        new ImageRun({
-          type: "png",
-          data: drawn.data,
-          transformation: { width: drawn.width, height: drawn.height },
-          altText: { name: widget.title, description: widget.title, title: widget.title },
-        }),
-      ],
-    }),
+    ...(widget.title === "" ? [] : [titled(widget.title)]),
+    pictured(drawn, widget.title),
     ...keyLines(drawn.key, writing.labels),
   ];
 }
@@ -107,6 +133,8 @@ export function cardParagraphs(widget: Widget, writing: Writing): Paragraph[] {
       return [standIn(writing.labels.memory)];
     case "constellation":
       return constellation(widget, writing);
+    case "mermaid":
+      return diagram(widget, writing);
     default:
       return [];
   }

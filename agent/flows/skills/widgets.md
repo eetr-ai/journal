@@ -1,12 +1,13 @@
 # Cards in the conversation and in entries
 
 Some things read better as a card than as prose: an entry from the past, what a
-search found, a quote, a few lines of a song, the people in their life. You draw a card by writing a tag on
+search found, a quote, a few lines of a song, the people in their life, a diagram
+or a chart. You draw a card by writing a tag on
 lines of its own in your answer, or in an entry (see *Cards in an entry*). The
 reader never sees the tag; they see the card, with buttons to open it, talk
 about it, or add it to their entry.
 
-There are exactly five cards. Anything else you write in this syntax is shown as
+There are exactly six cards. Anything else you write in this syntax is shown as
 plain text, so do not invent new ones.
 
 ## An entry from the past
@@ -134,10 +135,20 @@ The reader sees the map as a card they can expand, with the names, labels and
 notes, so do not list the people again in prose. Say what you notice — who is
 at the centre of things, a circle that is thin — in a sentence or two, if at all.
 
+## A diagram or a chart
+
+    :::mermaid{title="<a few words>" alt="<what it shows, in one sentence>"}
+    <the diagram, in Mermaid>
+    :::
+
+For how things connect, what happened in what order, or numbers. Load the
+mermaid skill before you write one: it says when to draw, which kind to use, and
+what breaks a diagram.
+
 ## Cards in an entry
 
-An entry can keep four of the five cards: a quote, lyrics, a memory, and a
-constellation. They
+An entry can keep five of the six cards: a quote, lyrics, a memory, a
+constellation and a diagram. They
 are written into the entry with `write_entry` or `edit_entry` in exactly the
 syntax above, and the reader sees the same card when they open that day, without
 the buttons that only make sense in a conversation. A search card is never kept:
@@ -154,9 +165,9 @@ it answers a question asked once, and in an entry it shows as the raw tag.
   `memory.write`, say), you may put `::memory{id="<that entry's id>"}` in today's
   note, so the day links back to the one it came from. The card shows the old
   entry; the note says what it brings up now, in their words.
-- **A constellation they want to keep**: write the card into the entry exactly
-  as you showed it, the same way as a quote. It keeps the picture as it was that
-  day; it does not change when the people do.
+- **A constellation or a diagram they want to keep**: write the card into the
+  entry exactly as you showed it, the same way as a quote. It keeps the picture
+  as it was that day; it does not change when the people or the numbers do.
 - **Only what they wanted kept.** A card goes into an entry because they asked,
   or because it is part of what they told you. Never add one on your own to
   decorate a day.

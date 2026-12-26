@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Markdown from "@/components/markdown";
 import { anchoredId, IMAGE_SCHEME } from "@/features/images/rules";
 import InlinePicture from "@/features/images/components/inline_picture";
 import ChatWidget from "@/features/widgets/components/chat_widget";
+import { whenDrawn } from "../when_drawn";
 import type { OpenedImage } from "@/features/images/types";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
@@ -32,6 +33,7 @@ export interface PrintViewOptions {
  */
 export default function PrintView(options: PrintViewOptions) {
   const { locale, t, pictures, onDone } = options;
+  const root = useRef<HTMLElement>(null);
   const draw = useCallback(
     (encoded: string) => <ChatWidget encoded={encoded} locale={locale} place="entry" t={t} />,
     [locale, t],
@@ -49,14 +51,27 @@ export default function PrintView(options: PrintViewOptions) {
   );
 
   useEffect(() => {
-    window.addEventListener("afterprint", onDone, { once: true });
-    window.print();
+    if (!root.current) {
+      return undefined;
+    }
 
-    return () => window.removeEventListener("afterprint", onDone);
+    let gone = false;
+
+    window.addEventListener("afterprint", onDone, { once: true });
+    void whenDrawn(root.current).then(() => {
+      if (!gone) {
+        window.print();
+      }
+    });
+
+    return () => {
+      gone = true;
+      window.removeEventListener("afterprint", onDone);
+    };
   }, [onDone]);
 
   return createPortal(
-    <article className="p-8" data-print-root>
+    <article className="p-8" data-print-root ref={root}>
       <h1 className="font-serif text-2xl font-semibold">
         {[options.icon, options.title].filter((part) => part !== "").join(" ")}
       </h1>

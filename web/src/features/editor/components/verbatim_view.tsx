@@ -11,9 +11,6 @@ import CardCorner, {
 import ChatWidget from "@/features/widgets/components/chat_widget";
 import { EntryEditorContext } from "../editor_context";
 
-// The kept cards draw their own corner; anything else here, a table, gets one.
-const CARD = /^:{2,3}(?:quote|lyrics|constellation|memory)\{/u;
-
 /**
  * A card or a table, drawn exactly as the entry draws it when read. It can be
  * moved by its grip and taken out, but what it says is not the editor's to change.
@@ -42,13 +39,17 @@ export default function VerbatimView(params: ReactNodeViewProps) {
       spellCheck={false}
     >
       {/* Shrinks to a card that fits its content, so its corner stays on the card. */}
-      <div className="relative mx-auto max-w-full has-[[data-fit]]:w-fit">
+      <div className="group/verbatim relative mx-auto max-w-full has-[[data-fit]]:w-fit">
         <CardMoveContext value={move}>
           <CardRemoveContext value={remove}>
             <Markdown place="entry" widget={draw}>
               {source}
             </Markdown>
-            {CARD.test(source) ? null : <CardCorner place="top-1 right-1" />}
+            {/* A card has a corner of its own. A table does not, and neither does a
+                card whose values do not hold, which is drawn as its text. */}
+            <div className="group-has-[.not-prose]/verbatim:hidden">
+              <CardCorner place="top-1 right-1" />
+            </div>
           </CardRemoveContext>
         </CardMoveContext>
       </div>
