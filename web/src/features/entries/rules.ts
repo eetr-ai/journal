@@ -66,6 +66,13 @@ export function searchFrom(query: string, key: string, locale: string): SearchAs
   return { query: query.trim(), key, locale };
 }
 
+/** The key in a posted ask to index, or null when there is not one. Total, as above. */
+export function reindexKeyFrom(input: unknown): string | null {
+  const key = (input as { key?: unknown } | null)?.key;
+
+  return typeof key === "string" && isAgentKey(key) ? key : null;
+}
+
 // A title is a line; a day is a few pages. Both are room to spare, and both stop
 // a runaway paste before it is sealed, embedded and paid for.
 export const MAX_TITLE_CHARS = 200;

@@ -8,6 +8,7 @@ import {
   namesPictures,
   saveFrom,
   saveProblem,
+  reindexKeyFrom,
   searchFrom,
   type SaveProblem,
 } from "./rules";
@@ -15,7 +16,7 @@ import { imagesClient } from "@/features/images/client";
 import { memoryDays, pickOne } from "./memory";
 import { momentFor } from "@/features/chat/now";
 import { currentProfile } from "@/features/profile/service";
-import type { Entry, SearchHit } from "./types";
+import type { Entry, IndexPass, SearchAnswer } from "./types";
 
 /**
  * The rules the BFF owns between the session and the agent.
@@ -116,7 +117,7 @@ export async function setBookmark(id: string, keep: boolean): Promise<Entry | nu
 }
 
 export type SearchOutcome =
-  | { status: "found"; hits: SearchHit[] }
+  | ({ status: "found" } & SearchAnswer)
   | { status: "invalid" }
   | { status: "failed" };
 
@@ -140,9 +141,30 @@ export async function searchEntries(
   }
 
   try {
-    return { status: "found", hits: await entriesClient.search(subject, ask) };
+    return { status: "found", ...(await entriesClient.search(subject, ask)) };
   } catch {
     return { status: "failed" };
+  }
+}
+
+/**
+ * One pass over the entries search is behind on, or null when it could not be
+ * made. Never log the argument: it carries the key.
+ */
+export async function reindexEntries(input: unknown): Promise<IndexPass | null> {
+  const subject = (await auth())?.user?.subject;
+  const key = reindexKeyFrom(input);
+
+  if (!subject || !key) {
+    return null;
+  }
+
+  try {
+    return await entriesClient.reindex(subject, key);
+  } catch (error) {
+    console.error("[entries] could not index entries", error);
+
+    return null;
   }
 }
 

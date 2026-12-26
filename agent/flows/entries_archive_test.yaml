@@ -24,7 +24,7 @@ cases:
         - body.entries[0].title.startsWith("enc1:")
         - body.entries[0].icon == ""
         - body.entries[0].bookmarked == false
-        - body.entries[0].created_at.startsWith("2026-10-03T10:00:00")
+        - timestamp(body.entries[0].created_at) == timestamp("2026-10-03T10:00:00.123456Z")
         - body.entries[0].pictures == 0
         - body.next == ""
 

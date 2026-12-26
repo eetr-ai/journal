@@ -7,8 +7,8 @@ import { strFromU8, unzipSync } from "fflate";
  */
 
 export interface Backup {
-  /** Every JSON document in it, parsed. */
-  documents: unknown[];
+  /** Every JSON document in it, parsed, by its path. */
+  documents: Map<string, unknown>;
   /** The path of everything that is not JSON. */
   files: string[];
   /** One file's bytes, or null when it is not there. */
@@ -56,7 +56,7 @@ function fromZip(bytes: Uint8Array): Backup {
   });
 
   return {
-    documents: Object.values(documents).map(parsed),
+    documents: new Map(Object.entries(documents).map(([path, json]) => [path, parsed(json)])),
     files,
     read: (path) => {
       const found = unzipSync(bytes, { filter: (file) => file.name === path })[path];
@@ -66,13 +66,13 @@ function fromZip(bytes: Uint8Array): Backup {
   };
 }
 
-/** Throws when it is neither a zip nor JSON, or is too large to read here. */
+/** Throws when it is not a zip of readable JSON, or is too large to read here. */
 export async function openBackup(file: File): Promise<Backup> {
   const bytes = new Uint8Array(await file.arrayBuffer());
 
-  if (strFromU8(bytes.subarray(0, ZIP_SIGNATURE.length), true) === ZIP_SIGNATURE) {
-    return fromZip(bytes);
+  if (strFromU8(bytes.subarray(0, ZIP_SIGNATURE.length), true) !== ZIP_SIGNATURE) {
+    throw new Error("not a zip");
   }
 
-  return { documents: [parsed(bytes)], files: [], read: () => null };
+  return fromZip(bytes);
 }

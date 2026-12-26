@@ -20,7 +20,8 @@ const transfer: TransferDictionary = {
     "Ese archivo no se pudo leer como un backup de stoic. Elegí el backup JSON (.zip), no la exportación TXT.",
   nothing: "No se reconoció ninguna entrada en ese archivo. No se importó nada.",
   found: "Se encontraron {count} entradas, del {first} al {last}, con {pictures} fotos.",
-  wordless: "{count} elementos con fecha no tienen texto y no se van a importar.",
+  wordless:
+    "{count} elementos eran solo puntajes, o no tenían nada escrito, y no se van a importar.",
   sample: "Las más recientes",
   shape: "De qué está hecho este archivo (solo nombres de campos, nada de lo que escribiste)",
   start: "Importar {count} entradas",
@@ -33,7 +34,17 @@ const transfer: TransferDictionary = {
   failed: "Estos días tienen una entrada que no se pudo guardar: {days}.",
   picturesLost: "{count} fotos no se pudieron guardar.",
   again: "Importar otro archivo",
-  untitled: "Desde stoic.",
+  untitled: {
+    entry: "Desde stoic.",
+    morning: "Reflexión de la mañana",
+    evening: "Reflexión de la noche",
+    checkIn: "Registro de emociones",
+    letter: "Carta sin enviar",
+    whys: "Cinco porqués",
+    therapy: "Resumen de la sesión de terapia",
+    daily: "Registro del día",
+    thought: "Pensamiento",
+  },
 };
 
 export default transfer;

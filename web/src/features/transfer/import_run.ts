@@ -8,7 +8,7 @@ import { storePicture } from "@/features/images/store_picture";
 import type { Attachment } from "@/features/images/types";
 import type { Backup } from "./backup_file";
 import { importedId } from "./entry_id";
-import type { FoundEntry } from "./stoic";
+import type { FoundEntry, Kind } from "./stoic";
 
 /**
  * Bringing entries in, one at a time and oldest first, so a day's entries keep
@@ -35,8 +35,8 @@ export interface ImportRun {
   backup: Pick<Backup, "read">;
   subject: string;
   key: string;
-  /** The title for an entry that came with none. */
-  untitled: string;
+  /** The title for an entry that came with none, by what it was. */
+  untitled: Record<Kind, string>;
   signal: AbortSignal;
   onProgress: (tally: Tally) => void;
 }
@@ -64,7 +64,7 @@ async function save(id: string, entry: FoundEntry, run: ImportRun): Promise<Save
   const content = fits ? entry.content : [entry.title, entry.content].filter(Boolean).join("\n\n");
   const written = {
     id,
-    title: fits ? entry.title : run.untitled,
+    title: fits ? entry.title : run.untitled[entry.kind],
     content,
     icon: "",
     date: entry.date,

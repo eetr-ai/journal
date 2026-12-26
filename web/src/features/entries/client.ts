@@ -10,9 +10,10 @@ import {
   type Entry,
   type EntryEntity,
   type EntrySaveEntity,
+  type IndexPass,
   type SavedEntity,
+  type SearchAnswer,
   type SearchEntity,
-  type SearchHit,
 } from "./types";
 
 /**
@@ -39,6 +40,10 @@ const SEARCH_TIMEOUT_MS = 70_000;
 // And it is not retried: a second attempt is a second model call, paid for, for
 // a question the reader can simply ask again.
 const SEARCH_ATTEMPTS = 1;
+// A pass embeds several entries one after another. Longer than the flow's own
+// 60s, for the reason above, and not retried: the next pass is the retry.
+const REINDEX_TIMEOUT_MS = 70_000;
+const REINDEX_ATTEMPTS = 1;
 // A save is sealed and embedded before it answers, so it waits on the vector
 // provider. It is not retried: a save that landed and lost its answer would be
 // refused the second time as stale, and the reader told of a conflict that was
@@ -137,13 +142,29 @@ export const entriesClient = {
    * plaintext beside each saying why it is there — the ranking happened on the
    * other side of this boundary, where the key was.
    */
-  async search(subject: string, ask: SearchAsk): Promise<SearchHit[]> {
+  async search(subject: string, ask: SearchAsk): Promise<SearchAnswer> {
     const response = await agent().post<SearchEntity>(`${entriesPath(subject)}/search`, ask, {
       timeoutMs: SEARCH_TIMEOUT_MS,
       retry: { attempts: SEARCH_ATTEMPTS },
     });
 
-    return response.getOrThrow().results.map(hitFromEntity);
+    const { results, waiting } = response.getOrThrow();
+
+    return { hits: results.map(hitFromEntity), waiting: waiting ?? 0 };
+  },
+
+  /**
+   * Bring a few of the entries search is behind on up to date. The key is in the
+   * body because their words have to be opened to be indexed.
+   */
+  async reindex(subject: string, key: string): Promise<IndexPass> {
+    const response = await agent().post<IndexPass>(
+      `${entriesPath(subject)}/reindex`,
+      { key },
+      { timeoutMs: REINDEX_TIMEOUT_MS, retry: { attempts: REINDEX_ATTEMPTS } },
+    );
+
+    return response.getOrThrow();
   },
 
   /**

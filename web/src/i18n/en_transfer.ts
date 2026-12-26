@@ -19,7 +19,8 @@ const transfer = {
     "That file could not be read as a stoic. backup. Pick the JSON backup (.zip), not the TXT export.",
   nothing: "No entries were recognised in that file. Nothing was imported.",
   found: "Found {count} entries, from {first} to {last}, with {pictures} pictures.",
-  wordless: "{count} dated items had no words in them and will be left out.",
+  wordless:
+    "{count} items were only ratings, or had nothing written in them, and will be left out.",
   sample: "The most recent ones",
   shape: "What this file is made of (field names only, none of your writing)",
   start: "Import {count} entries",
@@ -32,8 +33,18 @@ const transfer = {
   failed: "These days have an entry that could not be saved: {days}.",
   picturesLost: "{count} pictures could not be kept.",
   again: "Import another file",
-  // The title of an entry that came without one.
-  untitled: "From stoic.",
+  // The title of an entry that came without one, by what it was in the other app.
+  untitled: {
+    entry: "From stoic.",
+    morning: "Morning reflection",
+    evening: "Evening reflection",
+    checkIn: "Emotions check-in",
+    letter: "Unsent letter",
+    whys: "Five whys",
+    therapy: "Therapy session summary",
+    daily: "Daily check-in",
+    thought: "Thought",
+  },
 };
 
 export type TransferDictionary = typeof transfer;

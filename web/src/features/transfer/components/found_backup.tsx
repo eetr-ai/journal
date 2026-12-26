@@ -28,7 +28,7 @@ function Sample(options: Pick<FoundBackupOptions, "found" | "locale" | "t">) {
         {recent.map((entry) => (
           <li className="rounded-md bg-surface-muted p-2" key={entry.source}>
             <p className="text-muted">{fullDayIn(entry.date, options.locale)}</p>
-            <p className="font-medium">{entry.title || options.t.untitled}</p>
+            <p className="font-medium">{entry.title || options.t.untitled[entry.kind]}</p>
             <p className="line-clamp-3 whitespace-pre-line break-words">{entry.content}</p>
           </li>
         ))}

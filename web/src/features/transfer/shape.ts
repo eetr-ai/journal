@@ -1,5 +1,4 @@
 import type { Backup } from "./backup_file";
-import { isFields } from "./stoic_fields";
 
 /**
  * What a backup is made of, without anything it says: the name and type of
@@ -7,10 +6,14 @@ import { isFields } from "./stoic_fields";
  * to somebody fixing the import, which is what it is for.
  */
 
-const MAX_LINES = 120;
+const MAX_LINES = 400;
 const MAX_DEPTH = 8;
 // A key like this names a thing rather than a field, so it is not repeated.
 const NAMES_A_THING = /\d{3,}|\s|^.{41,}$/u;
+
+function isFields(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 function kindOf(value: unknown): string {
   if (value === null) {
@@ -52,7 +55,7 @@ function folders(files: string[]): string[] {
 
 export function shapeOf(backup: Pick<Backup, "documents" | "files">): string {
   const fields = new Map<string, Set<string>>();
-  backup.documents.forEach((document) => collect(document, "$", 0, fields));
+  backup.documents.forEach((document, path) => collect(document, path, 0, fields));
 
   const lines = [...fields].map(([path, types]) => `${path}: ${[...types].join(" | ")}`);
 

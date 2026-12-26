@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { openBackup, type Backup } from "./backup_file";
 import { importEntries, NO_TALLY, type Tally } from "./import_run";
 import { shapeOf } from "./shape";
-import { readStoic, type Reading } from "./stoic";
+import { readStoic, type Kind, type Reading } from "./stoic";
 
 /**
  * Bringing a stoic. backup in: read in this browser and shown first, and only
@@ -34,7 +34,7 @@ export type ImportState =
 export interface ImportAs {
   subject: string;
   key: string;
-  untitled: string;
+  untitled: Record<Kind, string>;
 }
 
 export interface StoicImport {

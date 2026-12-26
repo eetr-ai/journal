@@ -11,7 +11,7 @@ env:
   PARALLEL_API_KEY: dolphin-not-a-key
 
 mocks:
-  entry-write.embed-if-we-can[process].embed-chunks:
+  entry-chunks.anything-to-embed[then].embed-if-we-can[process].embed-chunks:
     default:
       error: no embedding provider here
 
@@ -35,6 +35,10 @@ cases:
         # Sealed on the way in, and still sealed on the way back.
         - body.entry.title.startsWith("enc1:")
         - body.entry.content.startsWith("enc1:")
+    spies:
+      # Saved all the same, and marked as one search cannot find yet.
+      entry-chunks-keep.chunks-to-write[else].mark-failed:
+        count: 1
 
   # Brought in from another app: dated when it was written, not when it arrived.
   - name: a new entry that says when it was written is dated then
@@ -49,8 +53,8 @@ cases:
     expect:
       that:
         - body.saved == true
-        - body.entry.created_at.startsWith("2024-05-06T21:30:00")
-        - body.entry.updated_at.startsWith("2024-05-06T21:30:00")
+        - timestamp(body.entry.created_at) == timestamp("2024-05-06T21:30:00Z")
+        - timestamp(body.entry.updated_at) == timestamp("2024-05-06T21:30:00Z")
 
   - name: a save from the stored version lands and comes back one version on
     input:

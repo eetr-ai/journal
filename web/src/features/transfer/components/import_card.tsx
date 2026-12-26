@@ -42,7 +42,7 @@ function Pick(options: PickOptions) {
   return (
     <>
       <input
-        accept=".zip,.json,application/zip,application/json"
+        accept=".zip,application/zip"
         aria-label={t.choose}
         className="hidden"
         onChange={pick}
