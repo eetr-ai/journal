@@ -12,6 +12,8 @@ import {
   monthOf,
   shiftMonth,
   weekdayInitials,
+  weekOf,
+  type GridDay,
   type Month,
 } from "@/components/calendar";
 import { useBirthdays } from "@/features/people/birthdays_provider";
@@ -27,10 +29,15 @@ const A_MONTH = 1;
 export interface DayPickerOptions {
   t: Dictionary;
   locale: Locale;
+  /** Whether it is out where the drawer is a column. */
+  inColumn: boolean;
+  /** Whether a phone shows the whole month rather than this week. */
+  wholeMonth: boolean;
 }
 
 /**
- * The days with something on them, as a month.
+ * The days with something on them, as a month, or on a phone as this week until
+ * the month is asked for.
  *
  * A day nobody wrote on is not a place to go: it is shown and it does not
  * respond. `useState` for the month on screen because it is this component's
@@ -61,28 +68,39 @@ export default function DayPicker(options: DayPickerOptions) {
     }
   }
 
+  function cell(day: GridDay) {
+    return (
+      <Cell
+        day={day}
+        key={day.date}
+        locale={options.locale}
+        onPick={() => void pick(day.date)}
+        marks={marksOn(celebrated, day.date, options.t)}
+        today={day.date === state.today}
+        t={options.t}
+        written={written.has(day.date)}
+      />
+    );
+  }
+
   return (
-    <div className="border-b border-border px-4 pb-3">
-      <MonthHeading labels={t} locale={options.locale} month={month} onMonth={setMonth} />
+    <div className={`border-b border-border px-4 pb-3 ${options.inColumn ? "" : "md:hidden"}`}>
+      <div className={options.wholeMonth ? "" : "max-md:hidden"}>
+        <MonthHeading labels={t} locale={options.locale} month={month} onMonth={setMonth} />
+      </div>
       <div aria-hidden className="grid grid-cols-7 gap-1 pb-1 text-center text-xs text-muted">
         {weekdayInitials(options.locale).map((initial, at) => (
           <span key={`${initial}-${at}`}>{initial}</span>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-1">
-        {gridFor(month, options.locale).map((day) => (
-          <Cell
-            day={day}
-            key={day.date}
-            locale={options.locale}
-            onPick={() => void pick(day.date)}
-            marks={marksOn(celebrated, day.date, options.t)}
-            today={day.date === state.today}
-            t={options.t}
-            written={written.has(day.date)}
-          />
-        ))}
+      <div className={`grid grid-cols-7 gap-1 ${options.wholeMonth ? "" : "max-md:hidden"}`}>
+        {gridFor(month, options.locale).map(cell)}
       </div>
+      {!options.wholeMonth && (
+        <div className="grid grid-cols-7 gap-1 md:hidden">
+          {weekOf(state.today, options.locale).map(cell)}
+        </div>
+      )}
     </div>
   );
 }
@@ -138,7 +156,7 @@ function looksOf(options: CellOptions): string {
   const faded = options.day.inMonth ? "" : "opacity-40";
   const ring = options.today ? "ring-1 ring-highlight" : "";
 
-  return `relative grid aspect-square w-full place-items-center rounded text-center text-xs pointer-coarse:min-h-9 ${tone} ${faded} ${ring}`;
+  return `relative grid aspect-square w-full place-items-center rounded text-center text-xs max-md:text-sm pointer-coarse:min-h-9 ${tone} ${faded} ${ring}`;
 }
 
 // The card opens on hover and on focus. It hangs off a wrapper, because a

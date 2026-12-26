@@ -8,8 +8,6 @@ import type { Locale } from "@/i18n/config";
 
 const ICON_SIZE = 16;
 
-type Panel = "none" | "days";
-
 export interface JournalBarOptions {
   t: Dictionary;
   locale: Locale;
@@ -21,14 +19,13 @@ export interface JournalBarOptions {
 /**
  * The journal's heading, the calendar and the bookmark filter.
  *
- * The calendar starts open: a journal is found again by its days.
+ * The calendar starts open: a journal is found again by its days. On a phone it
+ * starts as this week, and the same control brings out the month. Which of the
+ * two a reader is on is left to the breakpoint, so each has its own flag.
  */
 export default function JournalBar(options: JournalBarOptions) {
-  const [panel, setPanel] = useState<Panel>("days");
-
-  function toggle(wanted: Panel) {
-    setPanel((showing) => (showing === wanted ? "none" : wanted));
-  }
+  const [inColumn, setInColumn] = useState(true);
+  const [wholeMonth, setWholeMonth] = useState(false);
 
   return (
     <>
@@ -41,13 +38,16 @@ export default function JournalBar(options: JournalBarOptions) {
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold max-md:sr-only">
           {options.t.shell.entries}
         </h2>
-        <Action
-          label={panel === "days" ? options.t.entries.days.close : options.t.entries.days.open}
-          on={panel === "days"}
-          onPress={() => toggle("days")}
-        >
-          <CalendarBlankIcon size={ICON_SIZE} />
-        </Action>
+        <span className="contents max-md:hidden">
+          <CalendarAction on={inColumn} onPress={() => setInColumn(!inColumn)} t={options.t} />
+        </span>
+        <span className="contents md:hidden">
+          <CalendarAction
+            on={wholeMonth}
+            onPress={() => setWholeMonth(!wholeMonth)}
+            t={options.t}
+          />
+        </span>
         <Action
           label={options.keptOnly ? options.t.entries.allEntries : options.t.entries.onlyKept}
           on={options.keptOnly}
@@ -56,8 +56,29 @@ export default function JournalBar(options: JournalBarOptions) {
           <BookmarkSimpleIcon size={ICON_SIZE} weight={options.keptOnly ? "fill" : "regular"} />
         </Action>
       </header>
-      {panel === "days" && <DayPicker locale={options.locale} t={options.t} />}
+      <DayPicker
+        inColumn={inColumn}
+        locale={options.locale}
+        t={options.t}
+        wholeMonth={wholeMonth}
+      />
     </>
+  );
+}
+
+interface CalendarActionOptions {
+  t: Dictionary;
+  on: boolean;
+  onPress: () => void;
+}
+
+function CalendarAction(options: CalendarActionOptions) {
+  const t = options.t.entries.days;
+
+  return (
+    <Action label={options.on ? t.close : t.open} on={options.on} onPress={options.onPress}>
+      <CalendarBlankIcon size={ICON_SIZE} />
+    </Action>
   );
 }
 

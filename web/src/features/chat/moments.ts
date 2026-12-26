@@ -68,6 +68,11 @@ export function conversationMoment(options: MomentOptions): string {
   return format(options.iso, options.timezone, options.locale, WITH_DAY);
 }
 
+/** The time alone, for where the day is already said. */
+export function clockMoment(options: MomentOptions): string {
+  return format(options.iso, options.timezone, options.locale, TIME_ONLY);
+}
+
 // Compared as rendered dates rather than by arithmetic, so "today" is today in
 // the reader's zone and not in the runtime's.
 function isToday(iso: string, timezone: string, locale: string): boolean {

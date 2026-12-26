@@ -1,13 +1,23 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { conversationMoment, readerLocale, turnMoment, type MomentOptions } from "../moments";
+import {
+  clockMoment,
+  conversationMoment,
+  readerLocale,
+  turnMoment,
+  type MomentOptions,
+} from "../moments";
+
+const SHAPES = { turn: turnMoment, conversation: conversationMoment, time: clockMoment };
+
+type Shape = keyof typeof SHAPES;
 
 export interface MomentOptionsProps extends Omit<MomentOptions, "locale"> {
   /** The app's language, which is all the server has to render with. */
   fallbackLocale: string;
-  /** A conversation is always dated; a turn from today is not. */
-  shape?: "turn" | "conversation";
+  /** A conversation is always dated; a turn from today is not; a time never is. */
+  shape?: Shape;
   className?: string;
 }
 
@@ -33,7 +43,7 @@ export default function Moment(options: MomentOptionsProps) {
   );
 
   const moment = { iso: options.iso, timezone: options.timezone, locale };
-  const shown = options.shape === "conversation" ? conversationMoment(moment) : turnMoment(moment);
+  const shown = SHAPES[options.shape ?? "turn"](moment);
 
   return (
     <time className={options.className} dateTime={options.iso}>

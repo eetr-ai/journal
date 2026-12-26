@@ -1,6 +1,8 @@
 "use client";
 
+import DayCards, { DAY_CARD, DAY_CARD_BODY, DAY_CARD_TITLE, DayLead } from "@/components/day_cards";
 import Moment from "./moment";
+import { momentFor } from "../now";
 import { useViewHref } from "@/features/shell/use_view_href";
 import { useOpenedTitles } from "../use_opened_titles";
 import { titleText } from "@/features/widgets/taps";
@@ -13,6 +15,8 @@ export interface ConversationListOptions {
   current: string | null;
   locale: Locale;
   timezone: string;
+  /** The reader's day, YYYY-MM-DD. */
+  today: string;
   subject: string;
   t: Dictionary;
 }
@@ -30,32 +34,47 @@ export default function ConversationList(options: ConversationListOptions) {
   const titles = useOpenedTitles(options.conversations, options.subject, t.unreadable);
   const href = useViewHref();
 
+  // The day it was last spoken in, where the reader is.
+  function dayOf(conversation: Conversation): string {
+    return momentFor(options.timezone, new Date(conversation.lastActivityAt)).date;
+  }
+
   if (options.conversations.length === 0) {
     return <p className="px-4 py-2 text-xs text-muted">{t.noConversations}</p>;
   }
 
   return (
-    <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-      {options.conversations.map((conversation) => (
-        <li key={conversation.id}>
-          <a
-            aria-current={conversation.id === options.current ? "page" : undefined}
-            className="block rounded-lg px-2 py-2 hover:bg-surface-muted aria-[current]:bg-surface-muted"
-            href={href(`/${options.locale}`, { chat: conversation.id })}
-          >
-            <p className="truncate text-sm">
+    <DayCards
+      className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 max-md:overscroll-contain max-md:px-3 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
+      dateOf={dayOf}
+      items={options.conversations}
+      locale={options.locale}
+      today={options.today}
+    >
+      {(conversation) => (
+        <a
+          aria-current={conversation.id === options.current ? "page" : undefined}
+          className={DAY_CARD}
+          href={href(`/${options.locale}`, { chat: conversation.id })}
+        >
+          <DayLead date={dayOf(conversation)} locale={options.locale} />
+          <span className={DAY_CARD_BODY}>
+            <span className={DAY_CARD_TITLE}>
               {titleText(titles[conversation.id] ?? "", options.t.widgets.taps, options.locale)}
-            </p>
-            <Moment
-              className="text-xs text-muted"
-              fallbackLocale={options.locale}
-              iso={conversation.lastActivityAt}
-              shape="conversation"
-              timezone={options.timezone}
-            />
-          </a>
-        </li>
-      ))}
-    </ul>
+            </span>
+            {(["conversation", "time"] as const).map((shape) => (
+              <Moment
+                className={`text-xs text-muted ${shape === "time" ? "md:hidden" : "max-md:hidden"}`}
+                fallbackLocale={options.locale}
+                iso={conversation.lastActivityAt}
+                key={shape}
+                shape={shape}
+                timezone={options.timezone}
+              />
+            ))}
+          </span>
+        </a>
+      )}
+    </DayCards>
   );
 }
