@@ -62,7 +62,7 @@ function byMonth<T>(items: T[], dateOf: (item: T) => string): MonthGroup<T>[] {
 }
 
 export interface DayCardsOptions<T extends { id: string }> {
-  /** Latest first. */
+  /** Latest first, so each month is one run: the month is its section's key. */
   items: T[];
   /** The day an item belongs to, YYYY-MM-DD. */
   dateOf: (item: T) => string;
@@ -83,7 +83,7 @@ export default function DayCards<T extends { id: string }>(options: DayCardsOpti
         const month = monthOf(`${group.month}-01`);
 
         return (
-          <section key={`${group.month}-${group.items[0].id}`}>
+          <section key={group.month}>
             <h3 className="px-1 pt-4 pb-2 text-sm font-semibold text-brand-strong first-letter:uppercase md:hidden">
               {monthLabel(month, options.locale, month.year !== thisYear)}
             </h3>
