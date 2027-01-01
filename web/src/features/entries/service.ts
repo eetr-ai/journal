@@ -76,7 +76,8 @@ export async function entriesOnDay(date: string): Promise<Entry[]> {
   }
 }
 
-export type RemoveOutcome = "removed" | "failed";
+/** `failed` is an entry known to be there still; `unknown` is nobody having said. */
+export type RemoveOutcome = "removed" | "failed" | "unknown";
 
 /**
  * Throw an entry away. The subject comes from the session, so an id is not
@@ -85,8 +86,9 @@ export type RemoveOutcome = "removed" | "failed";
 export async function deleteEntry(id: string): Promise<RemoveOutcome> {
   const subject = (await auth())?.user?.subject;
 
+  // Signed out since: an earlier ask may have gone through, and this cannot look.
   if (!subject) {
-    return "failed";
+    return "unknown";
   }
 
   try {
@@ -94,7 +96,16 @@ export async function deleteEntry(id: string): Promise<RemoveOutcome> {
 
     return "removed";
   } catch {
-    return "failed";
+    return await outcomeOnceRead(subject, id);
+  }
+}
+
+// A removal that got no answer may still have happened, so the entry is looked for.
+async function outcomeOnceRead(subject: string, id: string): Promise<RemoveOutcome> {
+  try {
+    return (await entriesClient.read(subject, id)) === null ? "removed" : "failed";
+  } catch {
+    return "unknown";
   }
 }
 

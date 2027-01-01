@@ -106,6 +106,7 @@ VALUES
   ('dolphin-entries-write', 'entries-w@example.com', 'Entries Write', '{}'::jsonb),
   ('dolphin-entries-other', 'entries-o@example.com', 'Entries Other', '{}'::jsonb),
   ('dolphin-entries-delete', 'entries-d@example.com', 'Entries Delete', '{}'::jsonb),
+  ('dolphin-entries-create', 'entries-n@example.com', 'Entries Create', '{}'::jsonb),
   ('dolphin-archive',       'archive@example.com',   'Archive',       '{}'::jsonb),
   ('dolphin-kept',          'kept@example.com',      'Kept',          '{}'::jsonb),
   ('dolphin-kept-none',     'kept-n@example.com',    'Kept None',     '{}'::jsonb)

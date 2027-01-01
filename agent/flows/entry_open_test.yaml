@@ -21,6 +21,43 @@ cases:
       entry-open.check-found[else].tell-the-reader[then].open-frame:
         count: 0
 
+  # The frame is stood in for: there is no stream under test to write it to.
+  - name: a reader who asked to be taken there is told so with the entry
+    input:
+      data: { id: aaaaaaaa-0000-4000-8000-000000000001, asked: true }
+      vars: { subject: dolphin-entries, sseStream: dolphin-reader }
+    mocks:
+      entry-open.check-found[else].tell-the-reader[then].open-frame:
+        default: { body: {} }
+    expect:
+      that:
+        - body.opened == true
+    spies:
+      entry-open.check-found[else].tell-the-reader[then].open-frame:
+        count: 1
+        records:
+          - input:
+              that:
+                - vars.opened.asked == true
+
+  - name: an entry brought up unasked does not claim to have been asked for
+    input:
+      data: { id: aaaaaaaa-0000-4000-8000-000000000001 }
+      vars: { subject: dolphin-entries, sseStream: dolphin-reader }
+    mocks:
+      entry-open.check-found[else].tell-the-reader[then].open-frame:
+        default: { body: {} }
+    expect:
+      that:
+        - body.opened == true
+    spies:
+      entry-open.check-found[else].tell-the-reader[then].open-frame:
+        count: 1
+        records:
+          - input:
+              that:
+                - vars.opened.asked == false
+
   - name: another person's entry cannot be opened with its id alone
     input:
       data: { id: bbbbbbbb-0000-4000-8000-000000000001 }

@@ -14,7 +14,8 @@ import type { WidgetsDictionary } from "@/i18n/en_widgets";
  * conversation reads the same in either language.
  *
  * `talk`, `write` and `add` ask for an answer. `open` is only something the
- * agent should know, and waits for the next thing the reader says.
+ * agent should know, and so are `deleted` and `kept`, the reader's answer about
+ * an entry: each waits for the next thing the reader says.
  *
  * A memory tap names its entry, and a birthday or date tap its person, by id: what
  * they hold is sealed and stays out of the line. An add tap names what it adds
@@ -24,6 +25,7 @@ import type { WidgetsDictionary } from "@/i18n/en_widgets";
  */
 
 export type MemoryAct = "talk" | "write" | "open";
+export type EntryAct = "deleted" | "kept";
 
 export type Tap =
   | {
@@ -31,6 +33,13 @@ export type Tap =
       act: MemoryAct;
       id: string;
       /** The entry's day, so the line can be read back without fetching it. */
+      date: string;
+    }
+  | {
+      /** What the reader answered when asked whether to throw an entry away. */
+      widget: "entry";
+      act: EntryAct;
+      id: string;
       date: string;
     }
   | {
@@ -57,6 +66,7 @@ export type Tap =
 
 const MEMORY_LINE =
   /^\[tap memory\.(talk|write|open) id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
+const ENTRY_LINE = /^\[tap entry\.(deleted|kept) id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
 const BIRTHDAY_LINE =
   /^\[tap (birthday|date)\.talk id=([0-9a-f-]{36}) date=(\d{4}-\d{2}-\d{2})\]$/u;
 const THEMES_LINE = "[tap quotes.themes]";
@@ -71,6 +81,7 @@ function quoted(value: string): string {
 export function tapLine(tap: Tap): string {
   switch (tap.widget) {
     case "memory":
+    case "entry":
     case "birthday":
     case "date":
       return `[tap ${tap.widget}.${tap.act} id=${tap.id} date=${tap.date}]`;
@@ -94,6 +105,14 @@ function memoryFrom(line: string): Tap | null {
 
   return memory && isEntryId(memory[2]) && isRealDay(memory[3])
     ? { widget: "memory", act: memory[1] as MemoryAct, id: memory[2], date: memory[3] }
+    : null;
+}
+
+function entryFrom(line: string): Tap | null {
+  const answered = ENTRY_LINE.exec(line);
+
+  return answered && isEntryId(answered[2]) && isRealDay(answered[3])
+    ? { widget: "entry", act: answered[1] as EntryAct, id: answered[2], date: answered[3] }
     : null;
 }
 
@@ -129,7 +148,7 @@ function addFrom(line: string): Tap | null {
 export function tapFrom(line: string): Tap | null {
   const themes: Tap | null = line === THEMES_LINE ? { widget: "quotes", act: "themes" } : null;
 
-  return themes ?? memoryFrom(line) ?? birthdayFrom(line) ?? addFrom(line);
+  return themes ?? memoryFrom(line) ?? entryFrom(line) ?? birthdayFrom(line) ?? addFrom(line);
 }
 
 /** A message as it is sent: the taps first, one per line, then what was typed. */
@@ -159,15 +178,19 @@ export function splitTaps(text: string): { taps: Tap[]; typed: string } {
   return { taps, typed: lines.slice(at).join("\n") };
 }
 
+const TOLD_ONLY = new Set<Tap["act"]>(["open", "deleted", "kept"]);
+
 /** Whether a tap is one the agent should answer now. */
 export function asksForAnswer(tap: Tap): boolean {
-  return tap.act !== "open";
+  return !TOLD_ONLY.has(tap.act);
 }
 
 /** What a tap meant, in the reader's words. */
 export function tapText(tap: Tap, t: WidgetsDictionary["taps"], locale: string): string {
   switch (tap.widget) {
     case "memory":
+      return format(t[tap.act], { date: dayText(tap.date, locale, "long") });
+    case "entry":
       return format(t[tap.act], { date: dayText(tap.date, locale, "long") });
     case "birthday":
       return format(t.birthdayTalk, { date: dayText(tap.date, locale, "long") });

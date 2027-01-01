@@ -43,7 +43,7 @@ cases:
         - body.version == 1
     # What reaches the statement is what is stored. The plaintext must not.
     spies:
-      entry-write.new-or-known[2].upsert-entry:
+      entry-write.new-or-known[3].upsert-entry:
         records:
           - input:
               that:

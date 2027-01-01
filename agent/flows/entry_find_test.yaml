@@ -55,6 +55,26 @@ cases:
         - body.entries[0].date == "2026-09-15"
         - body.entries[2].date == "2026-09-10"
 
+  - name: asked for the oldest, the first one ever written leads
+    input:
+      data: { order: oldest, limit: 1 }
+      vars: { subject: dolphin-entries, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.entries.size() == 1
+        - body.entries[0].date == "2025-09-12"
+
+  # Newest first would answer the 15th: the far end of the range, not the
+  # entry that comes next.
+  - name: the entry right after a day is the nearest one, not the latest
+    input:
+      data: { from: "2026-09-11", order: oldest, limit: 1 }
+      vars: { subject: dolphin-entries, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.entries.size() == 1
+        - body.entries[0].date == "2026-09-14"
+
   - name: another person's entries are not found
     input:
       data: { date: "2026-09-15" }

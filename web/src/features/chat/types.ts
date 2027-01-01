@@ -148,7 +148,8 @@ export type AgentFrame =
   // reader to an entry. Both carry it sealed, the way a page does, so there is
   // one kind of entry in the browser however it arrived.
   | { kind: "entry"; entry: Entry }
-  | { kind: "open"; entry: Entry }
+  // `asked` is whether the reader asked to be taken there.
+  | { kind: "open"; entry: Entry; asked: boolean }
   // A picture kept with an entry. Ids only; the picture is fetched sealed.
   | { kind: "image"; entryId: string }
   // The agent rearranging the page, because the reader asked it to.

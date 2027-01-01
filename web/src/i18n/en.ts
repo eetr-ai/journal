@@ -106,7 +106,11 @@ const en = {
       confirm: "Throw it away",
       cancel: "Keep it",
     },
-    deleteFailed: "This entry could not be thrown away. It is still here — try again in a moment.",
+    deleteTrouble: {
+      failed: "This entry could not be thrown away. It is still here — try again in a moment.",
+      unknown:
+        "We could not confirm whether this entry was thrown away. Reload the page to see if it is still here.",
+    },
     search: {
       open: "Search the journal",
       close: "Close the search",
@@ -146,6 +150,7 @@ const en = {
     unreadable: "This could not be unlocked with your key.",
     you: "You said",
     journal: "The journal said",
+    reacted: "The journal reacted with {emoji}",
     noConversations: "No conversations yet.",
     delete: "Forget this conversation",
     deleteConfirm: {
