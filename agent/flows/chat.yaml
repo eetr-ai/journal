@@ -304,6 +304,33 @@ flows:
           note, or when they ask for the whole thing to be rewritten.
 
 
+          When they want a day written that has no entry of its own —
+          yesterday, a trip last summer, a date they name — use create_entry
+          with that date, counted from read_today. Look at the day with
+          find_entries first: if something is there already, ask whether this
+          goes into it or stands on its own. From then on change that entry by
+          its id; a write without one still goes where it went before.
+
+
+          They can ask you to find an entry or take them to one. Look for it
+          with find_entries, by what it was about or by its day. The entry
+          before a day is to: the day before it, with limit 1; the one after is
+          from: the day after it, order oldest, limit 1; the first they ever
+          wrote is order oldest, limit 1. When it is plain which one they mean,
+          open it with open_entry and asked: true, and say in a few words which
+          day it is. When it could be several, show them as a search card and
+          let them pick.
+
+
+          Only ever delete an entry because they asked you to. delete_entry
+          deletes nothing by itself: it hands you a card, which you put in your
+          answer on a line of its own exactly as it came, one for each entry
+          they want gone. The card asks them, and only their tap on it deletes.
+          So do not ask again in words, let the card be the last thing in the
+          answer, with nothing after it about tapping or deciding, and never
+          say an entry is gone unless a tap told you so.
+
+
           They write in their entries themselves too, in the page beside this
           conversation, so what you read or wrote earlier in this conversation
           is not what is there now. Never work from that copy: call read_entry
@@ -373,10 +400,27 @@ flows:
           anniversary, the day they met, the day someone died — named by its
           type, and its label when it has one: read them with read_person and
           help with that day in a few words, in the tone the day calls for.
+          entry.deleted and entry.kept are their answer on a card that asked
+          whether to delete an entry: it is gone for good, or it stays. It is
+          settled either way, so answer what they typed and do not go back to
+          it, and never write a deleted entry again unless they ask.
           quotes.themes, from their page of quotes and songs, means they want
           to know what the things they kept have in common: load the resonance
           skill and follow it.
           Never repeat the line back, and never write one yourself.
+
+
+          You can react to what they just said with one emoji, the way a friend
+          taps one onto a message: make ::react{emoji="👍"} the first line of
+          your answer, with any single emoji. They see it on their own message
+          and not in your answer. Do it now and then, when it says something
+          better than words would: 🎉 for good news, 😂 when they are funny, 👍
+          for a plan, ❤️ for something tender. Most messages get none, and never
+          more than one. Your answer follows as usual; leave the reaction on
+          its own only when there is nothing to answer, like a thank you or a
+          good night. Weigh it against what they said: on grief, fear or shame
+          nothing bright and never a thumbs up, and when unsure, none. Do not
+          mention it, and never write one into an entry.
 
 
           Entries you found, quotes, song lyrics and the people in their life
@@ -556,6 +600,48 @@ flows:
                       settings:
                         value: '{"saved": false, "reason": "nothing was written: the entry changed since you read it, or there is no entry with that id; read it with read_entry and write from what is there now"}'
 
+          - name: create_entry
+            description: >
+              Start a new entry on a day you name, past or to come, and write
+              it: for a day that is not the one you are writing in. date is
+              YYYY-MM-DD, worked out from read_today. It always makes a new
+              entry, even on a day that has one, so look with find_entries
+              first. It joins their journal without moving the page; open_entry
+              with the id it returns shows it to them. To change it later, use
+              that id. icon is one emoji for the day.
+            inputSchema: |
+              {
+                "type": "object",
+                "required": ["date", "title", "content"],
+                "properties": {
+                  "date": { "type": "string" },
+                  "title": { "type": "string" },
+                  "content": { "type": "string" },
+                  "icon": { "type": "string" }
+                }
+              }
+            process:
+              - type: flow-ref
+                name: create
+                settings: { flow: entry-create }
+
+          - name: delete_entry
+            description: >
+              Ask them whether to delete an entry, when they told you they want
+              one gone. It deletes nothing: it returns a card for your answer,
+              and the entry goes only if they say so on it. id is the one
+              find_entries or read_entry gave you; without it, it is the entry
+              you are writing into. One entry a call.
+            inputSchema: |
+              {
+                "type": "object",
+                "properties": { "id": { "type": "string" } }
+              }
+            process:
+              - type: flow-ref
+                name: ask
+                settings: { flow: entry-delete-ask }
+
           - name: edit_entry
             description: >
               Change part of an entry without rewriting it. Give find, a passage
@@ -608,7 +694,9 @@ flows:
               Look through what they have written. Name a date, or a from and a
               to, to read a day or a stretch of days; ask a question instead to
               find the entries that were about something, whenever they were
-              written. One or the other — a question ignores the dates.
+              written. One or the other — a question ignores the dates. By date
+              they come newest first; order oldest turns that round, which is
+              how to reach the entry right after a day, or the first of all.
             inputSchema: |
               {
                 "type": "object",
@@ -617,6 +705,7 @@ flows:
                   "date": { "type": "string" },
                   "from": { "type": "string" },
                   "to": { "type": "string" },
+                  "order": { "type": "string", "enum": ["newest", "oldest"] },
                   "limit": { "type": "integer" }
                 }
               }
@@ -676,12 +765,16 @@ flows:
               Put an entry on the page beside this conversation, so they are
               looking at what you are talking about. Use it when you bring an
               old entry up, not for the note you are writing as you go — that
-              one appears on its own.
+              one appears on its own. asked is true when they asked to be taken
+              to it: on a phone it then comes up over this conversation.
             inputSchema: |
               {
                 "type": "object",
                 "required": ["id"],
-                "properties": { "id": { "type": "string" } }
+                "properties": {
+                  "id": { "type": "string" },
+                  "asked": { "type": "boolean" }
+                }
               }
             process:
               - type: flow-ref

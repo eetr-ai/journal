@@ -7,7 +7,7 @@ lines of its own in your answer, or in an entry (see *Cards in an entry*). The
 reader never sees the tag; they see the card, with buttons to open it, talk
 about it, or add it to their entry.
 
-There are exactly six cards. Anything else you write in this syntax is shown as
+There are exactly seven cards. Anything else you write in this syntax is shown as
 plain text, so do not invent new ones.
 
 ## An entry from the past
@@ -26,6 +26,15 @@ After `find_entries`, when you are showing them which entries you found, rather
 than listing them. Up to eight ids, most relevant first. `q` is their question in
 a few words; it is what the card highlights. Talk about what the entries have in
 common, not what each one says: the card already shows each one.
+
+## Asking before an entry is deleted
+
+    ::delete{id="<entry id>"}
+
+Only ever the `card` that `delete_entry` hands you, copied as it is, when they
+asked for an entry to go. The card shows the entry and asks them; nothing is
+deleted until they say so on it. Do not put the question in words as well: say
+at most which day it is, before the card, and nothing after it.
 
 ## A quote
 
@@ -147,12 +156,13 @@ what breaks a diagram.
 
 ## Cards in an entry
 
-An entry can keep five of the six cards: a quote, lyrics, a memory, a
+An entry can keep five of the seven cards: a quote, lyrics, a memory, a
 constellation and a diagram. They
 are written into the entry with `write_entry` or `edit_entry` in exactly the
 syntax above, and the reader sees the same card when they open that day, without
-the buttons that only make sense in a conversation. A search card is never kept:
-it answers a question asked once, and in an entry it shows as the raw tag.
+the buttons that only make sense in a conversation. A search card and a delete card
+are never kept: each is about something asked once, and in an entry it shows as the
+raw tag.
 
 - **A quote or lyrics they asked to add** (`quote.add`, `lyrics.add`): copy the
   card from your answer exactly — same values, same lines — and add it with

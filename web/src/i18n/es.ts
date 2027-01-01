@@ -106,8 +106,11 @@ const es: Dictionary = {
       confirm: "Tirarla",
       cancel: "Conservarla",
     },
-    deleteFailed:
-      "No se pudo tirar esta entrada. Sigue aqu\u00ed: prob\u00e1 de nuevo en un momento.",
+    deleteTrouble: {
+      failed: "No se pudo tirar esta entrada. Sigue aqu\u00ed: prob\u00e1 de nuevo en un momento.",
+      unknown:
+        "No pudimos confirmar si esta entrada se tiró. Recargá la página para ver si sigue aquí.",
+    },
     search: {
       open: "Buscar en el diario",
       close: "Cerrar la b\u00fasqueda",
@@ -146,6 +149,7 @@ const es: Dictionary = {
     unreadable: "Esto no se pudo abrir con tu clave.",
     you: "Vos dijiste",
     journal: "El diario dijo",
+    reacted: "El diario reaccionó con {emoji}",
     noConversations: "Todavía no hay charlas.",
     delete: "Olvidar esta charla",
     deleteConfirm: {

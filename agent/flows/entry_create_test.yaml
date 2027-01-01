@@ -1,0 +1,105 @@
+# See entries_test.yaml. This suite owns the tool that starts an entry on a day
+# the model names, and the `dolphin-entries-create` subject.
+#
+# The embedding is mocked into failure throughout, for the reasons in
+# entry_write_test.yaml.
+flow: entry-create
+
+env:
+  POSTGRES_DSN: postgres://journal:journal@localhost:5432/journal?sslmode=disable
+  OPENROUTER_API_KEY: dolphin-not-a-key
+  PARALLEL_API_KEY: dolphin-not-a-key
+
+mocks:
+  entry-chunks.anything-to-embed[then].embed-if-we-can[process].embed-chunks:
+    default:
+      error: no embedding provider here
+
+cases:
+  - name: an entry is filed under the day named rather than today, and sealed
+    input:
+      data:
+        date: "2025-08-03"
+        title: The ferry to Colonia
+        content: We missed the first one and had breakfast on the pier.
+        icon: "⛴️"
+      vars:
+        subject: dolphin-entries-create
+        threadId: dolphin-create-past
+        today: "2026-09-15"
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+    expect:
+      that:
+        - body.created == true
+        - body.date == "2025-08-03"
+        - body.version == 1
+        - body.id != ""
+    spies:
+      entry-write.new-or-known[1].insert-entry:
+        count: 1
+        records:
+          - input:
+              that:
+                - vars.sealedTitle.startsWith("enc1:")
+                - vars.sealedContent.startsWith("enc1:")
+                - vars.sealedIcon.startsWith("enc1:")
+
+  # The entry on the page is where every other write goes. A new day must not
+  # land in it, and must not take its place for the writes that follow.
+  - name: the entry open on the page is neither written into nor replaced
+    input:
+      data:
+        date: "2026-09-14"
+        title: Yesterday
+        content: It rained and we stayed in.
+      vars:
+        subject: dolphin-entries-create
+        threadId: dolphin-create-open
+        entryId: cccccccc-0000-4000-8000-0000000000c1
+        entryDate: "2026-09-15"
+        today: "2026-09-15"
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+    expect:
+      vars:
+        entryId: cccccccc-0000-4000-8000-0000000000c1
+        entryDate: "2026-09-15"
+      that:
+        - body.created == true
+        - body.date == "2026-09-14"
+        - body.id != "cccccccc-0000-4000-8000-0000000000c1"
+    spies:
+      entry-write.new-or-known[2].write-open-entry:
+        count: 0
+      entry-write.new-or-known[3].upsert-entry:
+        count: 0
+
+  - name: a day that is not on the calendar is refused, and nothing is written
+    input:
+      data: { date: "2026-02-31", title: Never, content: There is no such day. }
+      vars:
+        subject: dolphin-entries-create
+        threadId: dolphin-create-unreal
+        today: "2026-09-15"
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+    expect:
+      that:
+        - body.created == false
+        - body.reason.contains("YYYY-MM-DD")
+    spies:
+      entry-create.check-day[else].write:
+        count: 0
+
+  - name: a day in words is refused rather than guessed at
+    input:
+      data: { date: yesterday, title: Never, content: Which day is that. }
+      vars:
+        subject: dolphin-entries-create
+        threadId: dolphin-create-words
+        today: "2026-09-15"
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+    expect:
+      that:
+        - body.created == false
+    spies:
+      entry-create.check-day[else].write:
+        count: 0

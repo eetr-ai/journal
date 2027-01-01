@@ -92,7 +92,9 @@ function entryFrame(kind: "entry" | "open", body: unknown): AgentFrame | null {
     return null;
   }
 
-  return { kind, entry: entryFromEntity(body as EntryEntity) };
+  const entry = entryFromEntity(body as EntryEntity);
+
+  return kind === "open" ? { kind, entry, asked: row.asked === true } : { kind, entry };
 }
 
 function imageFrame(body: unknown): AgentFrame | null {

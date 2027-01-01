@@ -16,6 +16,16 @@ const tools = {
     done: "Wrote in your journal",
     failed: "Could not write in your journal",
   },
+  create_entry: {
+    running: "Starting a new entry...",
+    done: "Wrote a new entry",
+    failed: "Could not write a new entry",
+  },
+  delete_entry: {
+    running: "Finding the entry to throw away...",
+    done: "Found the entry to throw away",
+    failed: "Could not find the entry to throw away",
+  },
   keep_image: {
     running: "Keeping your picture...",
     done: "Kept your picture with the day",

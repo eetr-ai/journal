@@ -16,6 +16,16 @@ const tools: ToolDictionary = {
     done: "Escribí en tu diario",
     failed: "No pude escribir en tu diario",
   },
+  create_entry: {
+    running: "Empezando una entrada nueva...",
+    done: "Escribí una entrada nueva",
+    failed: "No pude escribir una entrada nueva",
+  },
+  delete_entry: {
+    running: "Buscando la entrada para tirar...",
+    done: "Encontré la entrada para tirar",
+    failed: "No encontré la entrada para tirar",
+  },
   keep_image: {
     running: "Guardando tu foto...",
     done: "Guardé tu foto con el día",

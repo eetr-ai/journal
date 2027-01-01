@@ -68,6 +68,22 @@ const widgets: WidgetsDictionary = {
   search: {
     label: "De tu diario",
   },
+  delete: {
+    label: "¿Tirar esta entrada?",
+    warning: "Se va para siempre. No se puede deshacer.",
+    confirm: "Tirarla",
+    deleting: "Tirándola...",
+    keep: "Conservarla",
+    kept: "Conservaste esta entrada.",
+    missing: "Esta entrada ya no está en tu diario.",
+    unreachable:
+      "No se pudo abrir esta entrada, así que no se tiró. Recargá la página para probar de nuevo.",
+    trouble: {
+      failed: "No se pudo tirar esta entrada. Sigue aquí. Probá de nuevo en un momento.",
+      unknown:
+        "No pudimos confirmar si esta entrada se tiró. Recargá la página para ver si sigue aquí.",
+    },
+  },
   birthdays: {
     label: "Se acercan",
     today: "Hoy",
@@ -86,6 +102,8 @@ const widgets: WidgetsDictionary = {
     talk: "Elegiste charlar sobre el recuerdo del {date}",
     write: "Empezaste a escribir a partir del recuerdo del {date}",
     open: "Abriste el recuerdo del {date}",
+    deleted: "Tiraste la entrada del {date}",
+    kept: "Conservaste la entrada del {date}",
     birthdayTalk: "Pediste ayuda con el cumpleaños del {date}",
     dateTalk: "Pediste ayuda con el día {date}",
     quotesThemes: "Preguntaste qué tienen en común las citas y canciones que guardaste",

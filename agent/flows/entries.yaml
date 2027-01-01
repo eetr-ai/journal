@@ -645,6 +645,27 @@ flows:
                   - vars.sealedIcon
                 single: true
 
+          # A new entry, filed under the day named. It belongs to no conversation,
+          # so nothing that writes without an id will ever reach it.
+          - when: 'has(body.newOn) && body.newOn != ""'
+            process:
+            - type: sql
+              name: insert-entry
+              settings:
+                connector: db
+                query: |
+                  INSERT INTO journal_entry
+                    (oidc_subject, thread_key, entry_date, title, content, icon)
+                  VALUES ($1, '', $2::date, $3, $4, $5)
+                  RETURNING id, thread_key, entry_date, title, icon, content, bookmarked, version, created_at, updated_at
+                args:
+                  - vars.subject
+                  - body.newOn
+                  - vars.sealedTitle
+                  - vars.sealedContent
+                  - vars.sealedIcon
+                single: true
+
           # The entry the reader has open, which they may have started
           # themselves a moment ago — the browser mints the id, so an entry that
           # has never been written is addressed the same way as one that has.
@@ -778,6 +799,78 @@ flows:
                   {"saved": true, "id": vars.written.id,
                    "date": vars.written.entry_date.substring(0, 10),
                    "version": vars.written.version}
+
+  # A new entry on a day the model names, whatever the reader has open.
+  #
+  # The day travels on the body and no variable is touched: a run's tools share
+  # its variables, and the entry open on the page must still be the one the next
+  # write lands in.
+  - name: entry-create
+    process:
+      # A date that is not on the calendar parses as none, so the model is told
+      # what to fix rather than the tool failing under it.
+      - type: handle-errors
+        name: read-the-day
+        process:
+          - type: set-variable
+            name: hold-day
+            settings:
+              name: newOn
+              value: 'string(timestamp(body.date + "T00:00:00Z")).substring(0, 10)'
+        error:
+          - type: set-variable
+            settings: { name: newOn, value: '""' }
+      - type: if
+        name: check-day
+        condition: 'vars.newOn == ""'
+        then:
+          process:
+            - type: set-payload
+              settings:
+                value: '{"created": false, "reason": "date has to be a real day, written YYYY-MM-DD; work it out from read_today"}'
+        else:
+          process:
+            - type: set-payload
+              name: the-write
+              settings:
+                value: >
+                  has(body.icon)
+                    ? {"newOn": vars.newOn, "title": body.title, "content": body.content, "icon": body.icon}
+                    : {"newOn": vars.newOn, "title": body.title, "content": body.content}
+            - type: flow-ref
+              name: write
+              settings: { flow: entry-write }
+            - type: set-payload
+              name: created-result
+              settings:
+                value: '{"created": true, "id": body.id, "date": body.date, "version": body.version}'
+
+  # Ask the reader whether to throw an entry away. Deletes nothing, ever: what
+  # comes back is the card to put the question to them, and only their answer
+  # on it, from their own session, removes the row.
+  - name: entry-delete-ask
+    process:
+      - type: flow-ref
+        name: find-entry
+        settings: { flow: entry-target }
+      - type: if
+        name: check-found
+        condition: 'body == null'
+        then:
+          process:
+            - type: set-payload
+              settings:
+                value: '{"asked": false, "reason": "there is no entry there to delete; find the one they mean with find_entries"}'
+        else:
+          process:
+            - type: set-payload
+              name: the-question
+              settings:
+                value: >
+                  {"asked": true, "deleted": false, "id": body.id, "date": body.entry_date.substring(0, 10),
+                   "title": body.title.startsWith("enc1:") ? string(fromAes(base64.decode(body.title.substring(5)), base64.decode(vars.dataKey))) : body.title,
+                   "card": "::delete{id=\"" + body.id + "\"}",
+                   "next": "nothing is deleted yet; put card on a line of its own in your answer, exactly as it is, and they decide there"}
 
   # Cut an entry into chunks and embed them, leaving `chunkJson` for whoever
   # keeps them: the rows as JSON, or empty when they could not be embedded. Takes
@@ -1077,7 +1170,11 @@ flows:
                     AND ($2 = '' OR entry_date = $2::date)
                     AND ($3 = '' OR entry_date >= $3::date)
                     AND ($4 = '' OR entry_date <= $4::date)
-                  ORDER BY entry_date DESC, created_at DESC
+                  -- NULL for every row unless the oldest were asked for, which
+                  -- leaves the order to the two keys after them.
+                  ORDER BY CASE WHEN $6::boolean THEN entry_date END ASC,
+                           CASE WHEN $6::boolean THEN created_at END ASC,
+                           entry_date DESC, created_at DESC
                   LIMIT $5
                 args:
                   - vars.subject
@@ -1085,6 +1182,7 @@ flows:
                   - 'has(body.from) && body.from != "" ? body.from : ""'
                   - 'has(body.to) && body.to != "" ? body.to : ""'
                   - 'has(body.limit) && body.limit > 0 ? body.limit : 10'
+                  - 'has(body.order) && body.order == "oldest"'
       - type: set-payload
         name: opened
         settings:
@@ -1386,7 +1484,9 @@ flows:
   # Move the reader's panel to an entry. Writes nothing.
   #
   # The frame carries the row sealed, the way the routes do, so the panel has
-  # exactly one kind of entry to open however it arrived.
+  # exactly one kind of entry to open however it arrived. `asked` goes with it:
+  # whether the reader asked to be taken there, which is what makes it right to
+  # put the entry over what they are reading on a screen with room for one.
   - name: entry-open
     process:
       - type: sql
@@ -1394,12 +1494,14 @@ flows:
         settings:
           connector: db
           query: |
-            SELECT id, thread_key, entry_date, title, icon, content, bookmarked, version, created_at, updated_at
+            SELECT id, thread_key, entry_date, title, icon, content, bookmarked, version, created_at, updated_at,
+                   $3::boolean AS asked
             FROM journal_entry
             WHERE oidc_subject = $1 AND id = $2::uuid
           args:
             - vars.subject
             - body.id
+            - 'has(body.asked) && body.asked == true'
           single: true
       - type: if
         name: check-found
