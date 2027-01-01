@@ -160,16 +160,27 @@ flows:
         # and stops there: reasoning rides on the assistant turn and is never
         # folded into the answer, so nothing here records it. `signal` is what
         # lets a reader see their own follow-up arrive in the stream they are
-        # already reading.
-        emit: [thinking, text, tool_call, tool_result, signal, memory_start, memory, memory_end, done]
+        # already reading. `turn_end` is how full the context is.
+        emit: [thinking, text, tool_call, tool_result, turn_end, signal, memory_start, memory, memory_end, done]
         events:
           process:
-            # A closed tab is ordinary, and ifClosed: stop turns it into a stop
-            # that ends the agent — so nobody is paying for a run with no reader.
-            - type: sse-event
-              settings:
-                event: agent
-                ifClosed: stop
+            - type: if
+              name: tell-apart
+              condition: 'body.type == "turn_end"'
+              then:
+                process:
+                  - type: flow-ref
+                    name: context
+                    settings: { flow: chat-context }
+              else:
+                process:
+                  # A closed tab is ordinary, and ifClosed: stop turns it into a
+                  # stop that ends the agent — so nobody is paying for a run with
+                  # no reader.
+                  - type: sse-event
+                    settings:
+                      event: agent
+                      ifClosed: stop
         skills:
           - name: counselling
             description: >

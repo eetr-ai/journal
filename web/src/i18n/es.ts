@@ -150,6 +150,10 @@ const es: Dictionary = {
     you: "Vos dijiste",
     journal: "El diario dijo",
     reacted: "El diario reaccionó con {emoji}",
+    context: {
+      used: "Contexto usado: {percent}%",
+      detail: "{used} de {max} tokens. Cuando se llena, la parte más vieja se resume.",
+    },
     noConversations: "Todavía no hay charlas.",
     delete: "Olvidar esta charla",
     deleteConfirm: {
