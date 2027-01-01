@@ -81,7 +81,7 @@ const widgets: WidgetsDictionary = {
     trouble: {
       failed: "No se pudo tirar esta entrada. Sigue aquí. Probá de nuevo en un momento.",
       unknown:
-        "El diario no respondió, así que esta entrada puede seguir aquí o no. Revisá tu conexión y volvé a tirarla.",
+        "No pudimos confirmar si esta entrada se tiró. Recargá la página para ver si sigue aquí.",
     },
   },
   birthdays: {

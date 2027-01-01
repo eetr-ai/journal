@@ -86,8 +86,9 @@ export type RemoveOutcome = "removed" | "failed" | "unknown";
 export async function deleteEntry(id: string): Promise<RemoveOutcome> {
   const subject = (await auth())?.user?.subject;
 
+  // Signed out since: an earlier ask may have gone through, and this cannot look.
   if (!subject) {
-    return "failed";
+    return "unknown";
   }
 
   try {

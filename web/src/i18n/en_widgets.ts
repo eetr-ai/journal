@@ -80,7 +80,7 @@ const widgets = {
     trouble: {
       failed: "This entry could not be thrown away. It is still here. Try again in a moment.",
       unknown:
-        "The journal did not answer, so this entry may or may not be gone. Check your connection and throw it away again to be sure.",
+        "We could not confirm whether this entry was thrown away. Reload the page to see if it is still here.",
     },
   },
   birthdays: {

@@ -109,7 +109,7 @@ const es: Dictionary = {
     deleteTrouble: {
       failed: "No se pudo tirar esta entrada. Sigue aqu\u00ed: prob\u00e1 de nuevo en un momento.",
       unknown:
-        "El diario no respondió, así que esta entrada puede seguir aquí o no. Revisá tu conexión y volvé a tirarla.",
+        "No pudimos confirmar si esta entrada se tiró. Recargá la página para ver si sigue aquí.",
     },
     search: {
       open: "Buscar en el diario",
