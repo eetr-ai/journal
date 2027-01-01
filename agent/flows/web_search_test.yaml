@@ -1,0 +1,66 @@
+# The search is mocked. What is worth proving is what it is handed, whichever way
+# it is asked, and that what it found comes back whole, with the url an answer
+# has to name.
+flow: web-search
+
+env:
+  POSTGRES_DSN: postgres://journal:journal@localhost:5432/journal?sslmode=disable
+  OPENROUTER_API_KEY: dolphin-not-a-key
+  PARALLEL_API_KEY: dolphin-not-a-key
+
+cases:
+  - name: the searches asked for are the ones run, and the pages come back with their urls
+    input:
+      data:
+        question: "How tall is Aconcagua?"
+        queries: [Aconcagua height metres, Aconcagua elevation survey]
+    mocks:
+      web-search.search:
+        cases:
+          - when: "true"
+            body: { results: [{ url: "https://example.org/aconcagua", title: Aconcagua, excerpts: ["6,961 metres"] }] }
+    expect:
+      that:
+        - body.results.size() == 1
+        - body.results[0].url == "https://example.org/aconcagua"
+        - body.results[0].excerpts[0] == "6,961 metres"
+    spies:
+      web-search.search:
+        records:
+          - input:
+              that:
+                - body.objective.endsWith("How tall is Aconcagua?")
+                - body.queries == ["Aconcagua height metres", "Aconcagua elevation survey"]
+
+  - name: a question with no searches of its own is the search
+    input:
+      data: { question: "How tall is Aconcagua?" }
+    mocks:
+      web-search.search:
+        cases:
+          - when: "true"
+            body: { results: [] }
+    expect:
+      that:
+        - body.results.size() == 0
+    spies:
+      web-search.search:
+        records:
+          - input:
+              that:
+                - body.queries == ["How tall is Aconcagua?"]
+
+  - name: an empty list of searches is the same as none
+    input:
+      data: { question: "How tall is Aconcagua?", queries: [] }
+    mocks:
+      web-search.search:
+        cases:
+          - when: "true"
+            body: { results: [] }
+    spies:
+      web-search.search:
+        records:
+          - input:
+              that:
+                - body.queries == ["How tall is Aconcagua?"]
