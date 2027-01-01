@@ -1,0 +1,30 @@
+# `chat-context`, handed each finished model turn of a conversation.
+#
+# Tells the reader how full the agent's context is with a `context` frame:
+# {"used", "max"} in tokens, where `max` is the size past which the older part
+# of the conversation is summarized. Only those two numbers leave here: the turn
+# also carries the answer over again and what the call cost.
+#
+# A provider that does not count tokens reports no size, and then there is no
+# frame rather than a made-up one.
+flows:
+  - name: chat-context
+    process:
+      - type: if
+        name: was-measured
+        condition: >
+          has(body.contextTokens) && has(body.contextMaxTokens)
+          && has(vars.sseStream) && vars.sseStream != ""
+        then:
+          process:
+            - type: set-payload
+              name: only-the-size
+              settings:
+                value: '{"used": body.contextTokens, "max": body.contextMaxTokens}'
+            # Nobody reading is for the events that follow to notice.
+            - type: sse-event
+              name: context-frame
+              settings:
+                event: context
+                data: toJson(body)
+                ifClosed: ignore

@@ -2,6 +2,7 @@
 
 import { createContext, type Dispatch } from "react";
 import { useContextNullSafe, type ReducerAction } from "@eetr/react-reducer-utils";
+import type { ContextUse } from "./context_use";
 import { NO_STEPS, closedSteps, withToolFrame, type ToolFrame, type ToolStep } from "./tool_steps";
 import type { Turn } from "./types";
 
@@ -52,6 +53,11 @@ export interface ChatUiState {
   turns: ChatTurn[];
   error: ChatError | null;
   /**
+   * How full the agent's context was when the model last answered. For now null
+   * until it has answered here: the record of a conversation does not hold it.
+   */
+  context: ContextUse | null;
+  /**
    * How many transient turns this panel has minted, ever.
    *
    * Counting the list instead would reuse an id: a run that ends with nothing
@@ -70,6 +76,7 @@ export enum ChatActionType {
   Delta = "delta",
   Reasoning = "reasoning",
   Tool = "tool",
+  Measured = "measured",
   Answered = "answered",
   Settled = "settled",
   Aborted = "aborted",
@@ -84,6 +91,7 @@ export function initialChatState(threadId: string, turns: Turn[] = []): ChatUiSt
     status: "idle",
     turns: turns.map(chatTurnFrom),
     error: null,
+    context: null,
     issued: 0,
   };
 }
@@ -219,6 +227,11 @@ const handlers: Record<ChatActionType, (state: ChatUiState, action: ChatAction) 
       ...turn,
       tools: withToolFrame(turn.tools, action.data as ToolFrame),
     })),
+
+  [ChatActionType.Measured]: (state, action) => ({
+    ...state,
+    context: action.data as ContextUse,
+  }),
 
   // The final frame carries the last model turn's text, which is not always the
   // whole answer: an agent that speaks, reaches for a tool and speaks again

@@ -1,0 +1,41 @@
+# The frame is stood in for: there is no stream under test to write it to. What
+# is worth proving is what it is handed, and when there is none.
+flow: chat-context
+
+cases:
+  - name: a measured turn tells the reader the two sizes and nothing else
+    input:
+      data:
+        type: turn_end
+        text: The whole answer again.
+        contextTokens: 7581
+        contextMaxTokens: 120000
+        usage: { promptTokens: 7562, reportedCostUSD: 0.0006 }
+      vars: { sseStream: dolphin-reader }
+    mocks:
+      chat-context.was-measured[then].context-frame:
+        default: { body: {} }
+    spies:
+      chat-context.was-measured[then].context-frame:
+        count: 1
+        records:
+          - input:
+              that:
+                - body.used == 7581
+                - body.max == 120000
+                - size(body) == 2
+
+  - name: a turn nobody measured sends nothing
+    input:
+      data: { type: turn_end, text: Hello. }
+      vars: { sseStream: dolphin-reader }
+    spies:
+      chat-context.was-measured[then].context-frame:
+        count: 0
+
+  - name: a turn nobody is reading sends nothing
+    input:
+      data: { type: turn_end, contextTokens: 7581, contextMaxTokens: 120000 }
+    spies:
+      chat-context.was-measured[then].context-frame:
+        count: 0

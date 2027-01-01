@@ -59,6 +59,8 @@ function actionFor(frame: AgentFrame): { type: ChatActionType; data?: unknown } 
       return { type: ChatActionType.Reasoning, data: frame.text };
     case "tool":
       return { type: ChatActionType.Tool, data: frame };
+    case "context":
+      return { type: ChatActionType.Measured, data: frame.use };
     case "answer":
       return { type: ChatActionType.Answered, data: frame.text };
     default:

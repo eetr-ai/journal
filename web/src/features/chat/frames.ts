@@ -1,5 +1,6 @@
 import { entryFromEntity, type EntryEntity } from "@/features/entries/types";
 import { isLayout } from "@/features/shell/layout";
+import { contextUseFrom } from "./context_use";
 import type { AgentFrame } from "./types";
 import type { ToolFrame } from "./tool_steps";
 import type { SseEvent } from "./sse";
@@ -111,6 +112,12 @@ function layoutFrame(body: unknown): AgentFrame | null {
   return isLayout(layout) ? { kind: "layout", layout } : null;
 }
 
+function contextFrame(body: unknown): AgentFrame | null {
+  const use = contextUseFrom(body);
+
+  return use ? { kind: "context", use } : null;
+}
+
 export function frameFrom(event: SseEvent): AgentFrame | null {
   const body = parsed(event.data);
 
@@ -132,6 +139,10 @@ export function frameFrom(event: SseEvent): AgentFrame | null {
 
   if (event.name === "layout") {
     return layoutFrame(body);
+  }
+
+  if (event.name === "context") {
+    return contextFrame(body);
   }
 
   if (typeof body !== "object" || body === null) {

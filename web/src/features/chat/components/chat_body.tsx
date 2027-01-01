@@ -3,6 +3,7 @@
 import { TrashIcon } from "@phosphor-icons/react";
 import NewChatLink from "./new_chat_link";
 import ChatNotice from "./chat_notice";
+import ContextGauge from "./context_gauge";
 import MoreMenu, { MORE_ITEM } from "@/components/more_menu";
 import PanelToggle from "@/features/shell/components/panel_toggle";
 import ConfirmDialog from "@/components/confirm_dialog";
@@ -15,6 +16,7 @@ import { useComposerHeight } from "../use_composer_height";
 import { useStickToBottom } from "../use_stick_to_bottom";
 import { useOpenedTurns } from "../use_opened_turns";
 import { useForgetting } from "../use_forgetting";
+import type { ContextUse } from "../context_use";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
 
@@ -45,6 +47,7 @@ export default function ChatBody(options: ChatBodyOptions) {
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-background [--bar-fade:var(--background)]">
       <ChatHeader
+        context={state.context}
         locale={options.locale}
         onForget={going.ask}
         started={state.turns.length > 0 || options.unavailable}
@@ -153,6 +156,7 @@ interface ChatHeaderOptions {
    *  readable, and that is a reason to want it gone rather than to hide the
    *  way out. */
   started: boolean;
+  context: ContextUse | null;
   onForget: () => void;
 }
 
@@ -165,6 +169,9 @@ function ChatHeader(options: ChatHeaderOptions) {
       <h2 className="min-w-0 flex-1 text-sm font-semibold max-md:sr-only">{t.title}</h2>
       <PanelToggle floating panel="entry" t={options.t} />
       <MoreMenu label={options.t.shell.chatOptions}>
+        {options.context && (
+          <ContextGauge locale={options.locale} t={options.t} use={options.context} />
+        )}
         {options.started && (
           <button
             aria-label={t.delete}

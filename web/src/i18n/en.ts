@@ -151,6 +151,10 @@ const en = {
     you: "You said",
     journal: "The journal said",
     reacted: "The journal reacted with {emoji}",
+    context: {
+      used: "Context used: {percent}%",
+      detail: "{used} of {max} tokens. When it fills up, the older part is summarized.",
+    },
     noConversations: "No conversations yet.",
     delete: "Forget this conversation",
     deleteConfirm: {

@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { Entry } from "@/features/entries/types";
 import type { Attachment } from "@/features/images/types";
 import type { Layout } from "@/features/shell/layout";
+import type { ContextUse } from "./context_use";
 import type { ToolFrame } from "./tool_steps";
 
 /**
@@ -154,4 +155,6 @@ export type AgentFrame =
   | { kind: "image"; entryId: string }
   // The agent rearranging the page, because the reader asked it to.
   | { kind: "layout"; layout: Layout }
+  // How full the agent's context is, after each time the model answers.
+  | { kind: "context"; use: ContextUse }
   | { kind: "done" };
