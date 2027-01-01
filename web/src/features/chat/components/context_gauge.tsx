@@ -12,9 +12,14 @@ export interface ContextGaugeOptions {
   locale: Locale;
 }
 
+// Only ever see-through, never hidden, so a screen reader has it throughout.
+const EXPLANATION =
+  "md:pointer-events-none md:absolute md:top-full md:right-0 md:z-10 md:mt-2 md:w-64 md:rounded-lg md:border md:border-border md:bg-surface md:p-3 md:text-muted md:opacity-0 md:shadow-lg md:transition-opacity md:group-hover:opacity-100 md:group-focus:opacity-100";
+
 /**
- * How full the conversation's context is: a ring and a percentage in a bar, and
- * on a phone a row that also says what the number means.
+ * How full the conversation's context is: a ring and a percentage in a bar,
+ * explained when it is pointed at or focused. On a phone, a row that always
+ * says what the number means.
  */
 export default function ContextGauge(options: ContextGaugeOptions) {
   const t = options.t.chat.context;
@@ -27,19 +32,19 @@ export default function ContextGauge(options: ContextGaugeOptions) {
   });
 
   return (
-    <div
-      className={`flex shrink-0 items-center gap-1.5 text-xs max-md:min-h-11 max-md:gap-3 max-md:px-3 max-md:py-2 ${percent >= NEARLY_FULL ? "text-accent" : "text-muted"}`}
-      title={`${used}. ${detail}`}
+    <button
+      className={`group relative flex shrink-0 items-center gap-1.5 text-left text-xs max-md:min-h-11 max-md:gap-3 max-md:px-3 max-md:py-2 md:rounded md:p-1 ${percent >= NEARLY_FULL ? "text-accent" : "text-muted"}`}
+      type="button"
     >
       <Ring percent={percent} />
       <span aria-hidden className="tabular-nums max-md:hidden">
         {percent}%
       </span>
-      <span className="md:sr-only">
+      <span className={EXPLANATION}>
         <span className="block text-sm text-foreground">{used}</span>
         <span className="block">{detail}</span>
       </span>
-    </div>
+    </button>
   );
 }
 
