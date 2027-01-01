@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.34](https://github.com/eetr-ai/journal/compare/v0.0.33...v0.0.34) (2027-01-01)
+
+
+### Bug Fixes
+
+* **chat:** react when a message calls for it ([#115](https://github.com/eetr-ai/journal/issues/115)) ([c8df220](https://github.com/eetr-ai/journal/commit/c8df2200896625b2e51169593e4f9003c9990905))
+
 ## [0.0.33](https://github.com/eetr-ai/journal/compare/v0.0.32...v0.0.33) (2027-01-01)
 
 
