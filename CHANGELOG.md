@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.35](https://github.com/eetr-ai/journal/compare/v0.0.34...v0.0.35) (2027-01-01)
+
+
+### Features
+
+* **chat:** show how much of the context a conversation uses ([#117](https://github.com/eetr-ai/journal/issues/117)) ([0bf74b5](https://github.com/eetr-ai/journal/commit/0bf74b5e1ee860d39dfc6d1e3315b82446201839))
+
 ## [0.0.34](https://github.com/eetr-ai/journal/compare/v0.0.33...v0.0.34) (2027-01-01)
 
 
