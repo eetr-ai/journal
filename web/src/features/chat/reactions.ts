@@ -13,7 +13,11 @@ import type { Speaker } from "./types";
  * stopped to use a tool is joined to what came before with nothing in between.
  */
 
-const TAG = /:{2,3}react\{\s*emoji=["']?([^"'}\n]*)["']?\s*\}[ \t]*\n*/gu;
+const TAG = /:{2,3}react\{\s*emoji=["']?([^"'}\n]*)["']?\s*\}/gu;
+
+// Lines with nothing on them before the answer starts. Not its own indentation,
+// which Markdown reads.
+const BLANK_START = /^(?:[ \t]*\n)+|^\s+$/u;
 
 // The end of a reply that could still become the tag.
 const COMING = /:(?::{1,2}(?:r(?:e(?:a(?:c(?:t(?:\{[^}\n]*)?)?)?)?)?)?)?$/u;
@@ -30,7 +34,7 @@ export function splitReaction(reply: string): SplitReply {
     .map((found) => found[1].trim())
     .find((held) => held !== "" && isIcon(held));
 
-  return { emoji: emoji ?? "", text: reply.replaceAll(TAG, "").trimStart() };
+  return { emoji: emoji ?? "", text: reply.replaceAll(TAG, "").replace(BLANK_START, "") };
 }
 
 /** A reply mid-stream, short of a tag that is still arriving. */

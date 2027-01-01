@@ -86,9 +86,9 @@ export default function DeleteWidget(options: DeleteWidgetOptions) {
     >
       <Going opened={held.opened} opening={options.t.widgets.memory.opening} />
       <p className="text-xs text-muted">{t.warning}</p>
-      {going.failed ? (
+      {going.trouble ? (
         <p className="text-xs text-accent" role="alert">
-          {t.failed}
+          {t.trouble[going.trouble]}
         </p>
       ) : null}
     </WidgetFrame>

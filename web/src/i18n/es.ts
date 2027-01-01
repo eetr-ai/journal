@@ -106,8 +106,11 @@ const es: Dictionary = {
       confirm: "Tirarla",
       cancel: "Conservarla",
     },
-    deleteFailed:
-      "No se pudo tirar esta entrada. Sigue aqu\u00ed: prob\u00e1 de nuevo en un momento.",
+    deleteTrouble: {
+      failed: "No se pudo tirar esta entrada. Sigue aqu\u00ed: prob\u00e1 de nuevo en un momento.",
+      unknown:
+        "El diario no respondió, así que esta entrada puede seguir aquí o no. Revisá tu conexión y volvé a tirarla.",
+    },
     search: {
       open: "Buscar en el diario",
       close: "Cerrar la b\u00fasqueda",

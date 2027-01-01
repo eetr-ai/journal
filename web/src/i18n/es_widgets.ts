@@ -78,7 +78,11 @@ const widgets: WidgetsDictionary = {
     missing: "Esta entrada ya no está en tu diario.",
     unreachable:
       "No se pudo abrir esta entrada, así que no se tiró. Recargá la página para probar de nuevo.",
-    failed: "No se pudo tirar esta entrada. Sigue aquí. Probá de nuevo en un momento.",
+    trouble: {
+      failed: "No se pudo tirar esta entrada. Sigue aquí. Probá de nuevo en un momento.",
+      unknown:
+        "El diario no respondió, así que esta entrada puede seguir aquí o no. Revisá tu conexión y volvé a tirarla.",
+    },
   },
   birthdays: {
     label: "Se acercan",

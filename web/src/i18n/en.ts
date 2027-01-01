@@ -106,7 +106,11 @@ const en = {
       confirm: "Throw it away",
       cancel: "Keep it",
     },
-    deleteFailed: "This entry could not be thrown away. It is still here — try again in a moment.",
+    deleteTrouble: {
+      failed: "This entry could not be thrown away. It is still here — try again in a moment.",
+      unknown:
+        "The journal did not answer, so this entry may or may not be gone. Check your connection and throw it away again to be sure.",
+    },
     search: {
       open: "Search the journal",
       close: "Close the search",

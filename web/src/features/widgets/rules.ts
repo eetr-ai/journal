@@ -191,7 +191,7 @@ export function widgetFrom(found: Found, place: Place): Widget | null {
 
 // Words a tag can run on from: joined to it, or on its line before a space. What
 // opens a list item or a quotation is not words, and a card may start one.
-const WORDS_BEFORE = "(?<=[^\\s:`]|[^\\s`>|+*-][ \\t]+)(?<!^[ \\t]*\\d+[.)][ \\t]+)";
+const WORDS_BEFORE = "(?<=[^\\s:`]|[^\\s`>|+*-][ \\t]+)(?<!^(?:[ \\t>+*-]*\\d+[.)])+[ \\t]+)";
 const TAG_ENDING_LINE = `:{2,3}(?:${Object.keys(CATALOG).join("|")})\\{[^}\\n]*\\}[ \\t]*$`;
 const RUN_ON_TAG = new RegExp(`${WORDS_BEFORE}(?=${TAG_ENDING_LINE})`, "gmu");
 

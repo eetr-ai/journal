@@ -86,7 +86,7 @@ export default function EntryPanel(options: EntryPanelOptions) {
           saveSlot={setSaveSlot}
         />
         <div className="floating-note empty:hidden">
-          {going.failed && <Failure text={options.t.entries.deleteFailed} />}
+          {going.trouble && <Failure text={options.t.entries.deleteTrouble[going.trouble]} />}
           {keeping.failed && <Failure text={options.t.entries.bookmarkFailed} />}
         </div>
         <EntryContent

@@ -77,7 +77,11 @@ const widgets = {
     missing: "This entry isn't in your journal any more.",
     unreachable:
       "This entry could not be opened, so it was not thrown away. Reload the page to try again.",
-    failed: "This entry could not be thrown away. It is still here. Try again in a moment.",
+    trouble: {
+      failed: "This entry could not be thrown away. It is still here. Try again in a moment.",
+      unknown:
+        "The journal did not answer, so this entry may or may not be gone. Check your connection and throw it away again to be sure.",
+    },
   },
   birthdays: {
     label: "Coming up",
