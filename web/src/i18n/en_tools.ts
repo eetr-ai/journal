@@ -71,6 +71,11 @@ const tools = {
     done: "Looked it up on Wikipedia",
     failed: "Could not reach Wikipedia",
   },
+  search_web: {
+    running: "Searching the web...",
+    done: "Searched the web",
+    failed: "Could not search the web",
+  },
   search_scripture: {
     running: "Finding the verse...",
     done: "Found the verse",

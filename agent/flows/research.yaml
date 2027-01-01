@@ -44,6 +44,27 @@ flows:
               - type: set-payload
                 settings: { value: '{"results": []}' }
 
+  # Any page at all, for a fact. Slower than the searches that know which site
+  # they want: with nothing narrowing it, the ranking is all there is.
+  # Without `queries`, the question is the search.
+  - name: web-search
+    process:
+      - type: set-payload
+        name: what-to-ask
+        settings:
+          value: >
+            {"objective": "Find reliable, current sources that answer this: " + body.question,
+             "queries": has(body.queries) && size(body.queries) > 0 ? body.queries : [body.question]}
+      - type: parallel-search
+        name: search
+        settings:
+          connector: research
+          objective: body.objective
+          searchQueries: body.queries
+          mode: advanced
+          maxResults: 6
+          maxCharsTotal: 9000
+
   # Sources that print the words with who said them, so `text` can be copied
   # rather than remembered.
   - name: research-quotes

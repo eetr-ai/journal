@@ -71,6 +71,11 @@ const tools: ToolDictionary = {
     done: "Busqué en Wikipedia",
     failed: "No pude llegar a Wikipedia",
   },
+  search_web: {
+    running: "Buscando en la web...",
+    done: "Busqué en la web",
+    failed: "No pude buscar en la web",
+  },
   search_scripture: {
     running: "Buscando el versículo...",
     done: "Encontré el versículo",
