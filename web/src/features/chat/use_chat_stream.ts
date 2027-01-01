@@ -9,6 +9,7 @@ import { useAgentKey } from "./use_agent_key";
 import { ChatActionType, useChat, type ChatError, type SentMessage } from "./chat_state";
 import { EntriesActionType, useEntries } from "@/features/entries/entries_state";
 import { useOpenEntry } from "@/features/entries/use_open_entry";
+import { ShellActionType, useShell, type ShellAction } from "@/features/shell/shell_state";
 import { viewHref } from "@/features/shell/view_url";
 import { chooseLayout } from "@/features/shell/layout_store";
 import type { AgentFrame, ChatAsk } from "./types";
@@ -109,14 +110,24 @@ function refusal(status: number): ChatError {
 }
 
 type Dispatcher = (action: { type: ChatActionType; data?: unknown }) => void;
-type PanelDispatcher = (action: { type: EntriesActionType; data?: unknown }) => void;
 
-/** Drains one run into the two reducers it feeds, and the page's layout. */
-async function pump(
-  body: ReadableStream<Uint8Array>,
-  dispatch: Dispatcher,
-  panel: PanelDispatcher,
-): Promise<void> {
+/** What a run moves: the conversation, the journal beside it, and the page around both. */
+interface Outlets {
+  chat: Dispatcher;
+  panel: (action: { type: EntriesActionType; data?: unknown }) => void;
+  shell: (action: ShellAction) => void;
+}
+
+// Where the entry is a cover, one the reader asked to be taken to is raised over
+// the conversation. One brought up unasked never covers what they are reading.
+function raise(frame: AgentFrame, shell: Outlets["shell"]): void {
+  if (frame.kind === "open" && frame.asked) {
+    shell({ type: ShellActionType.EntryRaised });
+  }
+}
+
+/** Drains one run into the reducers it feeds, and the page's layout. */
+async function pump(body: ReadableStream<Uint8Array>, outlets: Outlets): Promise<void> {
   for await (const frame of readFrames(body)) {
     // Kept on this device as if they had chosen it themselves: they asked.
     if (frame.kind === "layout") {
@@ -128,7 +139,8 @@ async function pump(
     const moved = panelAction(frame);
 
     if (moved) {
-      panel(moved);
+      outlets.panel(moved);
+      raise(frame, outlets.shell);
 
       continue;
     }
@@ -136,29 +148,24 @@ async function pump(
     const action = actionFor(frame);
 
     if (action) {
-      dispatch(action);
+      outlets.chat(action);
     }
   }
 }
 
 /** Opens a run and drains it. False when it never opened. */
-async function run(
-  ask: ChatAsk,
-  signal: AbortSignal,
-  dispatch: Dispatcher,
-  panel: PanelDispatcher,
-): Promise<boolean> {
+async function run(ask: ChatAsk, signal: AbortSignal, outlets: Outlets): Promise<boolean> {
   const { status, body } = await openChat({ ask, signal });
 
   if (!body) {
-    dispatch({ type: ChatActionType.Failed, data: refusal(status) });
+    outlets.chat({ type: ChatActionType.Failed, data: refusal(status) });
 
     return false;
   }
 
-  dispatch({ type: ChatActionType.Started });
+  outlets.chat({ type: ChatActionType.Started });
   markConversation(ask.threadId);
-  await pump(body, dispatch, panel);
+  await pump(body, outlets);
 
   return true;
 }
@@ -167,19 +174,18 @@ async function run(
 async function runToEnd(
   ask: ChatAsk,
   controller: AbortController,
-  dispatch: Dispatcher,
-  panel: PanelDispatcher,
+  outlets: Outlets,
 ): Promise<void> {
   try {
     // Settled only for a run that opened. It moves any status to idle, so
     // dispatching it after a failure would wipe the reason off the screen.
-    if (await run(ask, controller.signal, dispatch, panel)) {
-      dispatch({ type: ChatActionType.Settled });
+    if (await run(ask, controller.signal, outlets)) {
+      outlets.chat({ type: ChatActionType.Settled });
     }
   } catch (error) {
     // Stopping deliberately is not a failure, and what streamed before it stays
     // on screen.
-    dispatch(
+    outlets.chat(
       (error as Error)?.name === ABORTED
         ? { type: ChatActionType.Aborted }
         : { type: ChatActionType.Failed, data: "failed" satisfies ChatError },
@@ -228,6 +234,7 @@ function useRun(ask: Ask) {
   // The journal beside the conversation. The agent writes into it mid-run, so
   // the stream that carries the answer carries those frames too.
   const { dispatch: panel } = useEntries();
+  const { dispatch: shell } = useShell();
   const router = useRouter();
 
   /** A message already judged sendable, taps and all. */
@@ -261,7 +268,11 @@ function useRun(ask: Ask) {
       running.current = new AbortController();
 
       try {
-        await runToEnd(ask(message, "say", images, toToday), running.current, dispatch, panel);
+        await runToEnd(ask(message, "say", images, toToday), running.current, {
+          chat: dispatch,
+          panel,
+          shell,
+        });
       } finally {
         running.current = null;
         // The conversation may be new, and the drawer beside this panel was
@@ -269,7 +280,7 @@ function useRun(ask: Ask) {
         router.refresh();
       }
     },
-    [ask, dispatch, panel, router],
+    [ask, dispatch, panel, router, shell],
   );
 
   /**

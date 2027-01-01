@@ -18,7 +18,8 @@ export interface ThrowAway {
   failed: boolean;
   ask: () => void;
   cancel: () => void;
-  confirm: (going: Entry) => void;
+  /** Settles once the agent has answered: true when the entry is gone. */
+  confirm: (going: Entry) => Promise<boolean>;
 }
 
 export function useThrowAway(): ThrowAway {
@@ -26,20 +27,30 @@ export function useThrowAway(): ThrowAway {
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function throwAway(going: Entry) {
+  async function throwAway(going: Entry): Promise<boolean> {
     setAsking(false);
     setFailed(false);
     dispatch({ type: EntriesActionType.Removed, data: going });
 
-    if ((await deleteEntryAction(going.id)) === "failed") {
+    // Not reaching the server is a refusal like any other: the entry is still there.
+    const outcome = await deleteEntryAction(going.id).catch(() => "failed" as const);
+
+    if (outcome === "failed") {
       dispatch({ type: EntriesActionType.Restored, data: going });
       setFailed(true);
 
-      return;
+      return false;
     }
 
     // Only the agent knows whether that was the last thing written on its day.
-    dispatch({ type: EntriesActionType.DaysArrived, data: await writtenDaysAction() });
+    // Not hearing back leaves the calendar as it was, and the entry still gone.
+    const days = await writtenDaysAction().catch(() => null);
+
+    if (days) {
+      dispatch({ type: EntriesActionType.DaysArrived, data: days });
+    }
+
+    return true;
   }
 
   return {
@@ -47,6 +58,6 @@ export function useThrowAway(): ThrowAway {
     failed,
     ask: () => setAsking(true),
     cancel: () => setAsking(false),
-    confirm: (going: Entry) => void throwAway(going),
+    confirm: throwAway,
   };
 }

@@ -1,0 +1,56 @@
+# See entries_test.yaml. This suite owns the tool that asks whether to delete an
+# entry. It reads the rows other suites read: if it ever removed one, they would
+# be the ones to fail.
+flow: entry-delete-ask
+
+env:
+  POSTGRES_DSN: postgres://journal:journal@localhost:5432/journal?sslmode=disable
+  OPENROUTER_API_KEY: dolphin-not-a-key
+  PARALLEL_API_KEY: dolphin-not-a-key
+
+cases:
+  - name: asking names the entry, hands back its card, and says nothing is deleted
+    input:
+      data: { id: aaaaaaaa-0000-4000-8000-000000000001 }
+      vars: { subject: dolphin-entries, threadId: dolphin-ask, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.asked == true
+        - body.deleted == false
+        - body.date == "2026-09-15"
+        - body.title == "A slow, good morning"
+        - 'body.card == "::delete{id=\"aaaaaaaa-0000-4000-8000-000000000001\"}"'
+
+  - name: without an id it is the entry open on the page
+    input:
+      data: {}
+      vars:
+        subject: dolphin-entries
+        threadId: dolphin-ask
+        entryId: aaaaaaaa-0000-4000-8000-000000000002
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+    expect:
+      that:
+        - body.asked == true
+        - body.id == "aaaaaaaa-0000-4000-8000-000000000002"
+
+  - name: another person's entry cannot be asked about with its id alone
+    input:
+      data: { id: bbbbbbbb-0000-4000-8000-000000000001 }
+      vars: { subject: dolphin-entries, threadId: dolphin-ask, dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE= }
+    expect:
+      that:
+        - body.asked == false
+        - '!has(body.card)'
+
+  - name: a page nobody has written on has nothing to delete
+    input:
+      data: {}
+      vars:
+        subject: dolphin-entries
+        threadId: dolphin-ask-nothing
+        dataKey: ZG9scGhpbi1lbnRyaWVzLWZpeHR1cmUta2V5LTMyYiE=
+    expect:
+      that:
+        - body.asked == false
+        - body.reason != ""

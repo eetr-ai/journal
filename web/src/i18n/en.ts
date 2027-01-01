@@ -146,6 +146,7 @@ const en = {
     unreadable: "This could not be unlocked with your key.",
     you: "You said",
     journal: "The journal said",
+    reacted: "The journal reacted with {emoji}",
     noConversations: "No conversations yet.",
     delete: "Forget this conversation",
     deleteConfirm: {

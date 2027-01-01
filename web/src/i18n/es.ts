@@ -146,6 +146,7 @@ const es: Dictionary = {
     unreadable: "Esto no se pudo abrir con tu clave.",
     you: "Vos dijiste",
     journal: "El diario dijo",
+    reacted: "El diario reaccionó con {emoji}",
     noConversations: "Todavía no hay charlas.",
     delete: "Olvidar esta charla",
     deleteConfirm: {

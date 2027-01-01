@@ -121,7 +121,7 @@ function ThrowAwayDialog(options: ThrowAwayDialogOptions) {
       cancelLabel={labels.cancel}
       confirmLabel={labels.confirm}
       onCancel={options.going.cancel}
-      onConfirm={() => options.going.confirm(options.entry)}
+      onConfirm={() => void options.going.confirm(options.entry)}
       title={labels.title}
     />
   );

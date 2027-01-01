@@ -21,6 +21,7 @@ import { diagramFrom, type Diagram } from "./diagram";
 
 export type Widget =
   | { name: "memory"; id: string }
+  | { name: "delete"; id: string }
   | { name: "search"; query: string; ids: string[] }
   | { name: "quote"; text: string; by: string; source: string; href: string }
   | { name: "lyrics"; title: string; by: string; lines: string[]; href: string; cut: boolean }
@@ -34,7 +35,8 @@ export type Shape = "leaf" | "container";
 
 /**
  * Where the words being drawn live. An entry is kept, so it holds only cards
- * that still mean something when reread: a search is a question asked once.
+ * that still mean something when reread: a search, or whether to throw an
+ * entry away, is a question asked once.
  */
 export type Place = "chat" | "entry";
 
@@ -156,6 +158,12 @@ const CATALOG: Record<string, Listing> = {
       isEntryId(attributes.id) ? { name: "memory", id: attributes.id } : null,
   },
   search: { shape: "leaf", places: ["chat"], read: searchFrom },
+  delete: {
+    shape: "leaf",
+    places: ["chat"],
+    read: ({ attributes }) =>
+      isEntryId(attributes.id) ? { name: "delete", id: attributes.id } : null,
+  },
   quote: { shape: "container", places: ANYWHERE, read: quoteFrom },
   lyrics: { shape: "container", places: ANYWHERE, read: lyricsFrom },
   constellation: { shape: "container", places: ANYWHERE, read: constellationFrom },
@@ -181,9 +189,24 @@ export function widgetFrom(found: Found, place: Place): Widget | null {
   return listing.read({ attributes: found.attributes ?? {}, body: found.body ?? "" });
 }
 
-// The last line, when it could be a tag still arriving: colons, a name, and
-// braces not yet closed.
-const TRAILING_TAG = /(?:^|\n):{2,3}([a-z][\w-]*)(\{[^}\n]*)?$/u;
+// Words a tag can run on from: joined to it, or on its line before a space. What
+// opens a list item or a quotation is not words, and a card may start one.
+const WORDS_BEFORE = "(?<=[^\\s:`]|[^\\s`>|+*-][ \\t]+)(?<!^[ \\t]*\\d+[.)][ \\t]+)";
+const TAG_ENDING_LINE = `:{2,3}(?:${Object.keys(CATALOG).join("|")})\\{[^}\\n]*\\}[ \\t]*$`;
+const RUN_ON_TAG = new RegExp(`${WORDS_BEFORE}(?=${TAG_ENDING_LINE})`, "gmu");
+
+/**
+ * A reply with every card on lines of its own. One that stopped to use a tool is
+ * joined to what came before with nothing in between, and a card is only a card
+ * at the start of a line. A tag with more words after it is left as text.
+ */
+export function withCardsApart(text: string): string {
+  return text.replaceAll(RUN_ON_TAG, "\n\n");
+}
+
+// The end of the text, when it could be a tag still arriving: colons, a name,
+// and braces not yet closed.
+const TRAILING_TAG = /(?<!:):{2,3}([a-z][\w-]*)(\{[^}\n]*)?$/u;
 
 const WHOLE_ONLY_OPENING = /(?:^|\n):::(?:constellation|mermaid)\{/gu;
 const CLOSING_FENCE = /\n:::[ \t]*(?:\n|$)/u;

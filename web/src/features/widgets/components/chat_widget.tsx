@@ -1,6 +1,7 @@
 "use client";
 
 import ConstellationWidget from "./constellation_widget";
+import DeleteWidget from "./delete_widget";
 import DiagramWidget from "./diagram_widget";
 import LyricsWidget from "./lyrics_widget";
 import MemoryWidget from "./memory_widget";
@@ -39,6 +40,10 @@ export default function ChatWidget(options: ChatWidgetOptions) {
       return <MemoryWidget id={widget.id} locale={options.locale} place={place} t={options.t} />;
     case "search":
       return <SearchWidget locale={options.locale} search={widget} t={options.t} />;
+    case "delete":
+      return (
+        <DeleteWidget id={widget.id} live={options.live} locale={options.locale} t={options.t} />
+      );
     case "quote":
       return <QuoteWidget live={options.live} place={place} quote={widget} t={options.t} />;
     case "lyrics":

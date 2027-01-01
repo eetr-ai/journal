@@ -4,14 +4,16 @@ import { useCallback } from "react";
 import Image from "next/image";
 import Markdown from "@/components/markdown";
 import Moment from "./moment";
+import Reaction from "./reaction";
 import ReasoningPanel from "./reasoning_panel";
 import ToolSteps from "./tool_steps";
 import TypingDots from "./typing_dots";
 import ChatWidget from "@/features/widgets/components/chat_widget";
-import { withoutUnfinished } from "@/features/widgets/rules";
+import { withCardsApart, withoutUnfinished } from "@/features/widgets/rules";
 import { splitTaps, tapLine, tapText } from "@/features/widgets/taps";
 import { useChat, type ChatTurn } from "../chat_state";
 import { endsARun } from "../moments";
+import { reactionTo, splitReaction, withoutUnfinishedReaction } from "../reactions";
 import type { Dictionary } from "@/i18n/en";
 import type { Locale } from "@/i18n/config";
 
@@ -46,6 +48,7 @@ export default function TurnList(options: TurnListOptions) {
             key={turn.id}
             locale={options.locale}
             next={state.turns[at + 1]}
+            reaction={reactionTo(state.turns, at)}
             t={options.t}
             timezone={options.timezone}
             turn={turn}
@@ -73,6 +76,8 @@ interface YourTurnOptions {
   turn: ChatTurn;
   /** The turn after this one, which decides whether it carries the time. */
   next?: ChatTurn;
+  /** What the journal answered this with besides words: one emoji, or empty. */
+  reaction: string;
 }
 
 // The pictures sit above the words, the way a message with a photo reads.
@@ -98,6 +103,7 @@ function YourTurn(options: YourTurnOptions) {
           {typed}
         </div>
       )}
+      <Reaction emoji={options.reaction} overlaps={typed !== ""} t={options.t} />
       {endsARun(turn.at, options.next, turn.from) ? (
         <Moment
           className="px-1 text-xs text-muted"
@@ -146,23 +152,28 @@ interface JournalTurnOptions {
 function JournalTurn(options: JournalTurnOptions) {
   const turn = options.turn;
   const { locale, t, live } = options;
+  const reply = splitReaction(live ? withoutUnfinishedReaction(turn.text) : turn.text);
+  const text = withCardsApart(reply.text);
   const drawWidget = useCallback(
     (encoded: string) => <ChatWidget encoded={encoded} live={live} locale={locale} t={t} />,
     [live, locale, t],
   );
 
+  // Answered with a reaction alone: that is on the reader's message, not here.
+  if (!live && text === "" && turn.reasoning === "" && turn.tools.length === 0) {
+    return null;
+  }
+
   return (
     <div aria-label={options.t.chat.journal} className="text-sm motion-safe:animate-rise-in">
       <ReasoningPanel live={options.live} reasoning={turn.reasoning} t={options.t} />
       <ToolSteps steps={turn.tools} t={options.t} />
-      {turn.text === "" ? (
+      {text === "" ? (
         <Waiting live={options.live} t={options.t} turn={turn} />
       ) : (
         <>
           <div className={options.live ? "live-caret" : undefined}>
-            <Markdown widget={drawWidget}>
-              {options.live ? withoutUnfinished(turn.text) : turn.text}
-            </Markdown>
+            <Markdown widget={drawWidget}>{options.live ? withoutUnfinished(text) : text}</Markdown>
           </div>
           {endsARun(turn.at, options.next, turn.from) ? (
             <Moment

@@ -66,6 +66,19 @@ const widgets = {
   search: {
     label: "From your journal",
   },
+  // The journal asking before an entry goes. Nothing is gone until it is answered here.
+  delete: {
+    label: "Throw this entry away?",
+    warning: "It goes for good. This cannot be undone.",
+    confirm: "Throw it away",
+    deleting: "Throwing it away...",
+    keep: "Keep it",
+    kept: "You kept this entry.",
+    missing: "This entry isn't in your journal any more.",
+    unreachable:
+      "This entry could not be opened, so it was not thrown away. Reload the page to try again.",
+    failed: "This entry could not be thrown away. It is still here. Try again in a moment.",
+  },
   birthdays: {
     label: "Coming up",
     today: "Today",
@@ -85,6 +98,8 @@ const widgets = {
     talk: "You chose to talk about the memory from {date}",
     write: "You started writing from the memory from {date}",
     open: "You opened the memory from {date}",
+    deleted: "You threw away the entry from {date}",
+    kept: "You kept the entry from {date}",
     birthdayTalk: "You asked for help with the birthday on {date}",
     dateTalk: "You asked for help with the day on {date}",
     quotesThemes: "You asked what the quotes and songs you kept have in common",
