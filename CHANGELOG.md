@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.33](https://github.com/eetr-ai/journal/compare/v0.0.32...v0.0.33) (2027-01-01)
+
+
+### Features
+
+* **chat:** create, delete and open entries from the chat, and react to messages ([#112](https://github.com/eetr-ai/journal/issues/112)) ([c171d15](https://github.com/eetr-ai/journal/commit/c171d1512f41acc895101675c9469a6847d87652))
+* **chat:** search the web to check a fact ([#113](https://github.com/eetr-ai/journal/issues/113)) ([89b478d](https://github.com/eetr-ai/journal/commit/89b478db6477540970ee47f8adec063dbbc12970))
+
 ## [0.0.32](https://github.com/eetr-ai/journal/compare/v0.0.31...v0.0.32) (2026-12-26)
 
 
